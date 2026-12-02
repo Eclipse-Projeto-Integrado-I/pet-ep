@@ -78,7 +78,14 @@ export default async function HomePage() {
           >
             Painel de Líderes
           </Link>
+          <Link
+            href="/podio"
+            className="rounded-lg border border-[#12192B] text-[#12192B] font-medium px-5 py-2.5 hover:bg-gray-50 transition-colors"
+          >
+            Pódio do Semestre
+          </Link>
         </div>
+
 
         <form action={logout} className="mt-4">
           <button
