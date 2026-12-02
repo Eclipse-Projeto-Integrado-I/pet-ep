@@ -48,6 +48,12 @@ export default async function HomePage() {
               Gerenciar atividades
             </Link>
             <Link
+              href="/semestres"
+              className="rounded-lg bg-[#12192B] text-white font-medium px-5 py-2.5 hover:opacity-90 transition-opacity"
+            >
+              Semestres
+            </Link>
+            <Link
               href="/lancamentos"
               className="rounded-lg border border-[#12192B] text-[#12192B] font-medium px-5 py-2.5 hover:bg-gray-50 transition-colors"
             >
