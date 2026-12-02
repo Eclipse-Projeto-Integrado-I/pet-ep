@@ -2,6 +2,7 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { formatarData } from "@/lib/formatar-data"
+import SecaoConquistas from "./secao-conquistas"
 import {
   lerPagina,
   intervaloDaPagina,
@@ -128,6 +129,7 @@ export default async function ExtratoPage({ searchParams }) {
             {total} {total === 1 ? "lançamento" : "lançamentos"}
           </p>
         </div>
+        <SecaoConquistas />
 
         <div className="border border-gray-200 rounded-xl overflow-hidden">
           <table className="w-full text-left">

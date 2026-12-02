@@ -59,6 +59,12 @@ export default async function HomePage() {
             >
               Gerenciar lançamentos
             </Link>
+            <Link
+              href="/conquistas"
+              className="rounded-lg bg-[#12192B] text-white font-medium px-5 py-2.5 hover:opacity-90 transition-opacity"
+            >
+              Conquistas
+            </Link>
           </div>
         )}
         {perfil?.papel === "membro" && (
