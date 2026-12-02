@@ -97,7 +97,7 @@ Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
 | RF19 | Visualizar Solicitações de Ajuste | Permitir que o coordenador visualize a lista de solicitações de ajuste de pontos enviadas pelos membros, com seus respectivos status. | Média | RF18 | Não iniciado |
 | RF20 | Aprovar Solicitação de Ajuste | Permitir que o coordenador aprove uma solicitação de ajuste, atualizando automaticamente a pontuação do membro conforme o pedido. | Média | RF18 | Não iniciado |
 | RF21 | Rejeitar Solicitação de Ajuste | Permitir que o coordenador rejeite uma solicitação de ajuste, mantendo a pontuação original e informando o motivo ao membro. | Média | RF18 | Não iniciado |
-| RF22 | Configurar Semestre Letivo | Permitir que o coordenador defina as datas de início e término do semestre letivo, incluindo a configuração do zeramento automático do ranking. | Alta | Nenhum | Não iniciado |
+| RF22 | Configurar Semestre Letivo | Permitir que o coordenador defina as datas de início e término do semestre letivo, incluindo a configuração do zeramento automático do ranking. | Alta | Nenhum | Concluído |
 | RF23 | Editar Lançamento de Pontuação | Permitir que o coordenador corrija um lançamento de pontuação realizado com erro de digitação. | Alta | RF10 | Concluído |
 | RF24 | Excluir Lançamento de Pontuação | Permitir que o coordenador exclua um lançamento de pontuação realizado indevidamente. | Alta | RF10 |Concluído |
 | RF25 | Exibir Pódio do Semestre | Exibir uma interface em destaque com os três primeiros colocados (1º, 2º e 3º lugares) ao final do período letivo, oficializando os vencedores do semestre. | Alta | RF13, RF22 | Não iniciado |
