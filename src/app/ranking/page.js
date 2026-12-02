@@ -2,11 +2,17 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { formatarData } from "@/lib/formatar-data"
+import { periodoDoMes } from "@/lib/periodos"
 import AtualizarRanking from "./atualizar-ranking"
+import SeletorPeriodo from "./seletor-periodo"
 
-// Painel de Líderes: ranking dos membros ativos no semestre.
+// Painel de Líderes: ranking dos membros ativos em um período.
+// Períodos: mês atual, semestre corrente e semestres anteriores.
 // Visível para qualquer usuário logado (membros e coordenadores).
-export default async function RankingPage() {
+export default async function RankingPage({ searchParams }) {
+  // No Next 16, searchParams é uma Promise.
+  const { periodo } = await searchParams
+
   const supabase = await createClient()
 
   const {
@@ -22,42 +28,61 @@ export default async function RankingPage() {
     timeZone: "America/Fortaleza",
   })
 
-  // Semestre em andamento e, como alternativa, o último encerrado. As duas
-  // consultas rodam juntas para o painel carregar rápido (RNF03).
-  const [{ data: atual }, { data: ultimoEncerrado }] = await Promise.all([
-    supabase
-      .from("semestres")
-      .select("nome, data_inicio, data_fim")
-      .lte("data_inicio", hoje)
-      .gte("data_fim", hoje)
-      .maybeSingle(),
-    supabase
-      .from("semestres")
-      .select("nome, data_inicio, data_fim")
-      .lt("data_fim", hoje)
-      .order("data_fim", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ])
+  // Semestres que já começaram (os futuros não têm ranking), do mais recente
+  // para o mais antigo. Uma consulta só serve para o seletor e o padrão.
+  const { data: semestresBusca } = await supabase
+    .from("semestres")
+    .select("id, nome, data_inicio, data_fim")
+    .lte("data_inicio", hoje)
+    .order("data_inicio", { ascending: false })
 
-  // Entre semestres (ex: férias), mantém visível o último que terminou, para
-  // os vencedores continuarem aparecendo.
-  const semestre = atual ?? ultimoEncerrado
-  const encerrado = !atual && Boolean(ultimoEncerrado)
+  const semestres = semestresBusca ?? []
+  const mes = periodoDoMes(hoje)
 
-  let ranking = []
-  let erro = null
+  // Padrão: semestre em andamento; se não houver, o último encerrado (o
+  // primeiro da lista, que está em ordem decrescente).
+  const semestreAtual = semestres.find((s) => s.data_fim >= hoje)
+  const padrao = semestreAtual ?? semestres[0] ?? null
 
-  if (semestre) {
-    // A função roda no banco com privilégios elevados e devolve só nome,
-    // pontos e quantidade de lançamentos, já ordenados (RN03 incluída).
-    const { data, error } = await supabase.rpc("ranking_periodo", {
-      p_inicio: semestre.data_inicio,
-      p_fim: semestre.data_fim,
-    })
-    ranking = data ?? []
-    erro = error
+  // Resolve o que a URL pediu. Valor desconhecido cai no padrão; sem nenhum
+  // semestre cadastrado, o padrão passa a ser o mês atual.
+  let escolhido = null
+  if (periodo === "mes") {
+    escolhido = { tipo: "mes" }
+  } else if (typeof periodo === "string") {
+    const achado = semestres.find((s) => String(s.id) === periodo)
+    if (achado) escolhido = { tipo: "semestre", semestre: achado }
   }
+  if (!escolhido) {
+    escolhido = padrao
+      ? { tipo: "semestre", semestre: padrao }
+      : { tipo: "mes" }
+  }
+
+  const ehMes = escolhido.tipo === "mes"
+  const inicio = ehMes ? mes.inicio : escolhido.semestre.data_inicio
+  const fim = ehMes ? mes.fim : escolhido.semestre.data_fim
+  const titulo = ehMes ? `Mês de ${mes.nome}` : `Semestre ${escolhido.semestre.nome}`
+  const encerrado = !ehMes && escolhido.semestre.data_fim < hoje
+  const valorSelecionado = ehMes ? "mes" : String(escolhido.semestre.id)
+
+  const opcoes = [
+    { valor: "mes", rotulo: `Mês atual (${mes.nome})` },
+    ...semestres.map((s) => ({
+      valor: String(s.id),
+      rotulo: `Semestre ${s.nome} (${
+        s.data_fim >= hoje ? "corrente" : "encerrado"
+      })`,
+    })),
+  ]
+
+  // A função roda no banco com privilégios elevados e devolve só nome,
+  // pontos e quantidade de lançamentos, já ordenados (RN03 incluída).
+  const { data, error: erro } = await supabase.rpc("ranking_periodo", {
+    p_inicio: inicio,
+    p_fim: fim,
+  })
+  const ranking = data ?? []
 
   return (
     <div className="min-h-screen bg-white px-8 py-12">
@@ -75,26 +100,25 @@ export default async function RankingPage() {
             Painel de Líderes
           </h1>
 
-          {semestre && (
-            <>
-              <p className="mt-2 text-[#8892A6]">
-                Semestre {semestre.nome}, de {formatarData(semestre.data_inicio)}{" "}
-                a {formatarData(semestre.data_fim)}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-                    encerrado
-                      ? "bg-gray-100 text-gray-500"
-                      : "bg-green-50 text-green-700"
-                  }`}
-                >
-                  {encerrado ? "Semestre encerrado" : "Em andamento"}
-                </span>
-                <AtualizarRanking />
-              </div>
-            </>
-          )}
+          <div className="mt-4">
+            <SeletorPeriodo opcoes={opcoes} valorAtual={valorSelecionado} />
+          </div>
+
+          <p className="mt-3 text-[#8892A6]">
+            {titulo}, de {formatarData(inicio)} a {formatarData(fim)}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+                encerrado
+                  ? "bg-gray-100 text-gray-500"
+                  : "bg-green-50 text-green-700"
+              }`}
+            >
+              {encerrado ? "Semestre encerrado" : "Em andamento"}
+            </span>
+            <AtualizarRanking />
+          </div>
         </div>
 
         {erro && (
@@ -103,14 +127,7 @@ export default async function RankingPage() {
           </p>
         )}
 
-        {!semestre && !erro && (
-          <p className="text-[#8892A6] py-10">
-            Ainda não há um semestre cadastrado para exibir o ranking. Peça a um
-            coordenador para cadastrá-lo.
-          </p>
-        )}
-
-        {semestre && !erro && ranking.length === 0 && (
+        {!erro && ranking.length === 0 && (
           <p className="text-[#8892A6] py-10">
             Nenhum membro ativo para exibir no ranking.
           </p>
