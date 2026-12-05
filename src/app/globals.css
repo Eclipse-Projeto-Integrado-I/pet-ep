@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-pet-escuro: #0c2b31;
+  --color-pet-destaque-1: #17b3c0;
+  --color-pet-destaque-1-escuro: #0597a3;
+  --color-pet-destaque-2: #ffd43d;
+  --color-pet-cinza-escuro: #989d9d;
+  --color-pet-cinza-claro: #e1e5e5;
+  --color-pet-branco: #ffffff;
+  --color-pet-sucesso: #1f8a5c;
+  --color-pet-erro: #c93c3c;
+  --color-pet-marca-verde: #1f7a68;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-manrope), sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+  --shadow-card: 0 6px 18px rgba(13, 43, 49, 0.08);
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --text-display: 56px;
+  --text-display--font-weight: 800;
+  --text-display-m: 44px;
+  --text-display-m--font-weight: 800;
+
+  --text-h1: 40px;
+  --text-h1--font-weight: 700;
+  --text-h1-m: 26px;
+  --text-h1-m--font-weight: 700;
+
+  --text-h2: 30px;
+  --text-h2--font-weight: 700;
+  --text-h2-m: 22px;
+  --text-h2-m--font-weight: 700;
+
+  --text-h3: 22px;
+  --text-h3--font-weight: 700;
+  --text-h3-m: 18px;
+  --text-h3-m--font-weight: 700;
+
+  --text-body: 18px;
+  --text-body--font-weight: 500;
+  --text-body-m: 15px;
+  --text-body-m--font-weight: 500;
+
+  --text-small: 16px;
+  --text-small--font-weight: 500;
+  --text-small-m: 13px;
+  --text-small-m--font-weight: 500;
+
+  --text-caption: 14px;
+  --text-caption--font-weight: 700;
+  --text-caption-m: 12px;
+  --text-caption-m--font-weight: 700;
+
+  --text-table-head: 17px;
+  --text-table-head--font-weight: 800;
+  --text-table-head--letter-spacing: 0.04em;
 }
