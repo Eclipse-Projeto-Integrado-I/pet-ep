@@ -6,7 +6,7 @@ import Botao from "@/components/ui/botao"
 import { FOCO, HOVER } from "@/components/ui/estados-interacao"
 import { IconeCalendar, IconeCheck } from "@/components/icones"
 
-export default function FiltroPeriodo({ opcoes, valorAtual }) {
+export default function FiltroPeriodo({ opcoes, valorAtual, caminho = "/extrato" }) {
   const [aberto, setAberto] = useState(false)
   const caixa = useRef(null)
 
@@ -50,7 +50,7 @@ export default function FiltroPeriodo({ opcoes, valorAtual }) {
             return (
               <Link
                 key={opcao.valor}
-                href={`/extrato?periodo=${encodeURIComponent(opcao.valor)}`}
+                href={`${caminho}?periodo=${encodeURIComponent(opcao.valor)}`}
                 aria-current={selecionada ? "true" : undefined}
                 onClick={() => setAberto(false)}
                 className={`flex items-center gap-[10px] rounded-[10px] p-3 text-[16px] ${

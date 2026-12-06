@@ -16,7 +16,14 @@ function pontosSemSinal(pontos) {
   return pontos < 0 ? pontosComSinal(pontos) : `${pontos} pts`
 }
 
-export default async function ConteudoExtrato({ userId, periodo, paginaPedida }) {
+export default async function ConteudoExtrato({
+  userId,
+  periodo,
+  paginaPedida,
+  caminho = "/extrato",
+  nomeMembro,
+  abaReservada = true,
+}) {
   const supabase = await createClient()
   const { inicio, fim, valor, noPeriodo } = periodo
 
@@ -38,7 +45,7 @@ export default async function ConteudoExtrato({ userId, periodo, paginaPedida })
   const creditos = positivos.reduce((soma, l) => soma + l.pontos, 0)
   const debitos = negativos.reduce((soma, l) => soma + l.pontos, 0)
   const saldo = creditos + debitos
-  const eu = (ranking.data ?? []).find((item) => item.eh_voce)
+  const eu = (ranking.data ?? []).find((item) => (nomeMembro ? item.nome === nomeMembro : item.eh_voce))
 
   const totalPaginas = totalDePaginas(total)
   const pagina = Math.min(lerPagina(paginaPedida), totalPaginas)
@@ -46,7 +53,7 @@ export default async function ConteudoExtrato({ userId, periodo, paginaPedida })
   if (!resumo.error && pagina !== lerPagina(paginaPedida)) {
     const params = new URLSearchParams({ periodo: valor })
     if (pagina > 1) params.set("pagina", String(pagina))
-    redirect(`/extrato?${params.toString()}`)
+    redirect(`${caminho}?${params.toString()}`)
   }
 
   let lancamentos = []
@@ -117,7 +124,7 @@ export default async function ConteudoExtrato({ userId, periodo, paginaPedida })
         <p className="flex flex-1 items-center justify-center rounded-[10px] bg-pet-destaque-1 p-[10px] text-[14px] font-extrabold">
           Lançamentos ({total})
         </p>
-        <div className="flex-1" />
+        {abaReservada && <div className="flex-1" />}
       </div>
 
       {total === 0 && !erro && (
@@ -144,7 +151,7 @@ export default async function ConteudoExtrato({ userId, periodo, paginaPedida })
 
       <Paginacao
         className="md:hidden"
-        caminho="/extrato"
+        caminho={caminho}
         parametros={{ periodo: valor }}
         pagina={pagina}
         totalPaginas={totalPaginas}
@@ -193,7 +200,7 @@ export default async function ConteudoExtrato({ userId, periodo, paginaPedida })
 
         <Paginacao
           className="px-8 py-4"
-          caminho="/extrato"
+          caminho={caminho}
           parametros={{ periodo: valor }}
           pagina={pagina}
           totalPaginas={totalPaginas}
