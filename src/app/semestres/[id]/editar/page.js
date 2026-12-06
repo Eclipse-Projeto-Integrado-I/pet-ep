@@ -1,6 +1,7 @@
-import Link from "next/link"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import CascaApp from "@/components/navegacao/casca-app"
+import PainelFormulario from "@/components/ui/painel-formulario"
 import { editarSemestre } from "../../actions"
 import FormularioSemestre from "../../formulario-semestre"
 
@@ -9,6 +10,7 @@ export default async function EditarSemestrePage({ params, searchParams }) {
   const { erro, nome, data_inicio, data_fim } = await searchParams
 
   const supabase = await createClient()
+
   const { data: semestre } = await supabase
     .from("semestres")
     .select("id, nome, data_inicio, data_fim")
@@ -19,7 +21,6 @@ export default async function EditarSemestrePage({ params, searchParams }) {
     notFound()
   }
 
-  // Se voltou de um erro, mostra o que foi digitado; senão, os dados salvos.
   const valores = {
     nome: nome ?? semestre.nome,
     data_inicio: data_inicio ?? semestre.data_inicio,
@@ -27,19 +28,14 @@ export default async function EditarSemestrePage({ params, searchParams }) {
   }
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-xl mx-auto">
-        <Link
-          href="/semestres"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para semestres
-        </Link>
-
-        <h1 className="mt-4 mb-8 font-bold text-3xl text-[#12192B]">
-          Editar semestre
-        </h1>
-
+    <CascaApp eyebrow="Configurações" titulo="Semestre letivo" voltarMobile="/semestres">
+      <PainelFormulario
+        eyebrow="Edição"
+        titulo={`Editar semestre ${semestre.nome}`}
+        descricao="Corrija o nome ou as datas do semestre."
+        voltarPara="/semestres"
+        className="-mx-4 md:mx-auto"
+      >
         <FormularioSemestre
           action={editarSemestre.bind(null, id)}
           erro={erro}
@@ -47,7 +43,7 @@ export default async function EditarSemestrePage({ params, searchParams }) {
           textoBotao="Salvar alterações"
           aviso="Alterar as datas muda quais lançamentos entram no ranking deste semestre. Lançamentos que ficarem fora do período deixam de contar."
         />
-      </div>
-    </div>
+      </PainelFormulario>
+    </CascaApp>
   )
 }
