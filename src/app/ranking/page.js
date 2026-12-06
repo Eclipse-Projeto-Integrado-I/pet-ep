@@ -1,16 +1,17 @@
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { formatarData } from "@/lib/formatar-data"
 import { periodoDoMes } from "@/lib/periodos"
+import CascaApp from "@/components/navegacao/casca-app"
+import Podio from "@/components/podio"
+import Avatar from "@/components/ui/avatar"
+import Aviso from "@/components/ui/aviso"
+import EstadoVazio from "@/components/ui/estado-vazio"
+import { IconeChart } from "@/components/icones"
+import { hojeEmFortaleza, numero, primeiroNome } from "@/components/formatos"
 import AtualizarRanking from "./atualizar-ranking"
-import SeletorPeriodo from "./seletor-periodo"
+import FiltroRanking from "./filtro-ranking"
 
-// Painel de Líderes: ranking dos membros ativos em um período.
-// Períodos: mês atual, semestre corrente e semestres anteriores.
-// Visível para qualquer usuário logado (membros e coordenadores).
 export default async function RankingPage({ searchParams }) {
-  // No Next 16, searchParams é uma Promise.
   const { periodo } = await searchParams
 
   const supabase = await createClient()
@@ -23,13 +24,8 @@ export default async function RankingPage({ searchParams }) {
     redirect("/login")
   }
 
-  // "Hoje" no fuso de Fortaleza (AAAA-MM-DD).
-  const hoje = new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/Fortaleza",
-  })
+  const hoje = hojeEmFortaleza()
 
-  // Semestres que já começaram (os futuros não têm ranking), do mais recente
-  // para o mais antigo. Uma consulta só serve para o seletor e o padrão.
   const { data: semestresBusca } = await supabase
     .from("semestres")
     .select("id, nome, data_inicio, data_fim")
@@ -38,142 +34,136 @@ export default async function RankingPage({ searchParams }) {
 
   const semestres = semestresBusca ?? []
   const mes = periodoDoMes(hoje)
+  const nomeMes = mes.nome.split(" de ")[0]
 
-  // Padrão: semestre em andamento; se não houver, o último encerrado (o
-  // primeiro da lista, que está em ordem decrescente).
   const semestreAtual = semestres.find((s) => s.data_fim >= hoje)
   const padrao = semestreAtual ?? semestres[0] ?? null
 
-  // Resolve o que a URL pediu. Valor desconhecido cai no padrão; sem nenhum
-  // semestre cadastrado, o padrão passa a ser o mês atual.
   let escolhido = null
   if (periodo === "mes") {
     escolhido = { tipo: "mes" }
   } else if (typeof periodo === "string") {
     const achado = semestres.find((s) => String(s.id) === periodo)
-    if (achado) escolhido = { tipo: "semestre", semestre: achado }
+    if (achado) escolhido = { tipo: "semestre", semestre: achado, pedido: true }
   }
   if (!escolhido) {
-    escolhido = padrao
-      ? { tipo: "semestre", semestre: padrao }
-      : { tipo: "mes" }
+    escolhido = padrao ? { tipo: "semestre", semestre: padrao } : { tipo: "mes" }
   }
 
   const ehMes = escolhido.tipo === "mes"
   const inicio = ehMes ? mes.inicio : escolhido.semestre.data_inicio
   const fim = ehMes ? mes.fim : escolhido.semestre.data_fim
-  const titulo = ehMes ? `Mês de ${mes.nome}` : `Semestre ${escolhido.semestre.nome}`
-  const encerrado = !ehMes && escolhido.semestre.data_fim < hoje
-  const valorSelecionado = ehMes ? "mes" : String(escolhido.semestre.id)
 
-  const opcoes = [
-    { valor: "mes", rotulo: `Mês atual (${mes.nome})` },
-    ...semestres.map((s) => ({
-      valor: String(s.id),
-      rotulo: `Semestre ${s.nome} (${
-        s.data_fim >= hoje ? "corrente" : "encerrado"
-      })`,
-    })),
-  ]
+  let ativo = "semestre"
+  if (ehMes) ativo = "mes"
+  else if (escolhido.pedido && escolhido.semestre.data_fim < hoje && escolhido.semestre !== padrao) ativo = "anteriores"
 
-  // A função roda no banco com privilégios elevados e devolve só nome,
-  // pontos e quantidade de lançamentos, já ordenados (RN03 incluída).
+  const anteriores = semestres
+    .filter((s) => s.data_fim < hoje)
+    .sort((a, b) => (a.data_fim < b.data_fim ? 1 : -1))
+    .map((s) => ({ valor: String(s.id), rotulo: `Semestre ${s.nome}` }))
+
+  const rotuloAoVivo = ehMes ? `mês de ${nomeMes}` : `semestre ${escolhido.semestre.nome}`
+  const rotuloAoVivoMobile = ehMes ? nomeMes : escolhido.semestre.nome
+
   const { data, error: erro } = await supabase.rpc("ranking_periodo", {
     p_inicio: inicio,
     p_fim: fim,
   })
   const ranking = data ?? []
 
+  const vencedores = ranking.filter((item) => item.posicao <= 3 && item.pontos > 0)
+  const degraus = [1, 2, 3].map((posicao) => ({
+    posicao,
+    membros: vencedores
+      .filter((item) => item.posicao === posicao)
+      .map((item) => ({
+        ...item,
+        rotuloCurto: item.eh_voce ? "Você" : primeiroNome(item.nome),
+        rotuloLongo: item.eh_voce ? "Você" : primeiroNome(item.nome),
+      })),
+  }))
+
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-2xl mx-auto">
-        <Link
-          href="/"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para o início
-        </Link>
+    <CascaApp
+      eyebrow="Gamificação em tempo real"
+      titulo="Ranking do semestre"
+      descricao="Atualizado automaticamente a cada novo lançamento de pontos."
+      acoes={<FiltroRanking ativo={ativo} anteriores={anteriores} />}
+    >
+      <FiltroRanking variante="mobile" ativo={ativo} anteriores={anteriores} />
 
-        <div className="mt-4 mb-8">
-          <p className="text-sm text-[#8892A6]">PET-EP Gamifica</p>
-          <h1 className="mt-1 font-bold text-3xl text-[#12192B]">
-            Painel de Líderes
-          </h1>
+      {erro && <Aviso>Erro ao carregar o ranking: {erro.message}</Aviso>}
 
-          <div className="mt-4">
-            <SeletorPeriodo opcoes={opcoes} valorAtual={valorSelecionado} />
-          </div>
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-[600fr_794fr] md:items-start md:gap-[29px]">
+        <section className="flex flex-col gap-[10px] rounded-2xl bg-pet-branco p-4 shadow-card md:gap-5 md:rounded-[20px] md:px-6 md:pt-7 md:pb-0">
+          <AtualizarRanking rotulo={rotuloAoVivo} rotuloMobile={rotuloAoVivoMobile} />
+          <Podio degraus={degraus} variante="ranking" />
+        </section>
 
-          <p className="mt-3 text-[#8892A6]">
-            {titulo}, de {formatarData(inicio)} a {formatarData(fim)}
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-                encerrado
-                  ? "bg-gray-100 text-gray-500"
-                  : "bg-green-50 text-green-700"
-              }`}
-            >
-              {encerrado ? "Semestre encerrado" : "Em andamento"}
-            </span>
-            <AtualizarRanking />
-          </div>
-        </div>
+        <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:self-stretch md:rounded-[20px]">
+          <header className="hidden flex-col gap-1 px-8 py-6 md:flex">
+            <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Classificação geral</p>
+            <h2 className="text-[26px] font-bold">Todos os membros</h2>
+          </header>
 
-        {erro && (
-          <p className="mb-6 text-sm text-red-600">
-            Erro ao carregar o ranking: {erro.message}
-          </p>
-        )}
+          {!erro && ranking.length === 0 ? (
+            <EstadoVazio icone={IconeChart} titulo="Nenhum membro ativo para exibir no ranking." />
+          ) : (
+            <>
+              <table className="hidden w-full table-fixed md:table">
+                <colgroup>
+                  <col style={{ width: "92px" }} />
+                  <col />
+                  <col style={{ width: "212px" }} />
+                </colgroup>
+                <thead className="bg-pet-destaque-1 text-left">
+                  <tr>
+                    <th className="py-5 pl-8 text-table-head">#</th>
+                    <th className="py-5 text-table-head uppercase">Membro</th>
+                    <th className="py-5 pr-8 text-table-head uppercase">Pontos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ranking.map((item, indice) => (
+                    <tr
+                      key={`${item.posicao}-${indice}`}
+                      className={`border-b-[1.5px] border-pet-cinza-claro ${item.eh_voce ? "bg-pet-destaque-1/8" : ""}`}
+                    >
+                      <td className="py-4 pr-4 pl-8 text-[18px] font-medium">{item.posicao}</td>
+                      <td className="py-4 pr-4">
+                        <div className="flex items-center gap-3">
+                          <Avatar nome={item.nome} tamanho={40} />
+                          <span className="min-w-0 text-[18px] font-bold">
+                            {item.eh_voce ? `Você (${item.nome})` : item.nome}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-4 pr-8 text-[18px] font-bold whitespace-nowrap">{numero(item.pontos)} pts</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
 
-        {!erro && ranking.length === 0 && (
-          <p className="text-[#8892A6] py-10">
-            Nenhum membro ativo para exibir no ranking.
-          </p>
-        )}
-
-        {ranking.length > 0 && (
-          <ol className="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
-            {ranking.map((item, indice) => (
-              <li
-                key={`${item.posicao}-${indice}`}
-                className={`flex items-center gap-4 px-5 py-4 ${
-                  item.eh_voce ? "bg-[#E8A33D]/10" : ""
-                }`}
-              >
-                {/* Empates compartilham a posição (ex: dois "2º"). */}
-                <span
-                  className={`w-10 shrink-0 font-bold text-lg ${
-                    item.posicao <= 3 ? "text-[#B5791F]" : "text-[#8892A6]"
-                  }`}
-                >
-                  {item.posicao}º
-                </span>
-
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-[#12192B]">
-                    {item.nome}
-                    {item.eh_voce && (
-                      <span className="ml-2 text-xs font-medium text-[#B5791F]">
-                        você
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-sm text-[#8892A6]">
-                    {item.total_lancamentos}{" "}
-                    {item.total_lancamentos === 1 ? "lançamento" : "lançamentos"}
-                  </p>
-                </div>
-
-                <span className="shrink-0 rounded-full bg-[#E8A33D]/15 text-[#B5791F] text-sm font-medium px-3 py-1">
-                  {item.pontos} pts
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
+              <ol className="md:hidden">
+                {ranking.map((item, indice) => (
+                  <li
+                    key={`${item.posicao}-${indice}`}
+                    className={`flex items-center gap-3 border-b border-pet-cinza-claro px-4 py-[10px] last:border-b-0 ${
+                      item.eh_voce ? "bg-pet-destaque-1/14" : ""
+                    }`}
+                  >
+                    <span className="text-[15px] font-extrabold">{item.posicao}</span>
+                    <Avatar nome={item.nome} tamanho={34} />
+                    <span className="min-w-0 flex-1 text-[15px] font-bold">{item.eh_voce ? "Você" : item.nome}</span>
+                    <span className="text-[15px] font-extrabold whitespace-nowrap">{numero(item.pontos)} pts</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </section>
       </div>
-    </div>
+    </CascaApp>
   )
 }
