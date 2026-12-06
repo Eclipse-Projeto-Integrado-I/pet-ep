@@ -11,6 +11,7 @@ import { nomeParaExibir } from "@/components/formatos"
 export default async function CascaApp({
   eyebrow,
   titulo,
+  tituloMobile,
   descricao,
   acoes,
   topoMobile = "titulo",
@@ -43,7 +44,7 @@ export default async function CascaApp({
           nome={nome}
           variante={topoMobile}
           eyebrow={eyebrow}
-          titulo={titulo}
+          titulo={tituloMobile ?? titulo}
           descricao={descricao}
         />
 

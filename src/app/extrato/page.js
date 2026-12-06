@@ -1,30 +1,15 @@
-import Link from "next/link"
+import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { formatarData } from "@/lib/formatar-data"
-import SecaoConquistas from "./secao-conquistas"
-import {
-  lerPagina,
-  intervaloDaPagina,
-  totalDePaginas,
-  montarUrl,
-} from "@/lib/paginacao"
-// Componente compartilhado com as telas de lançamentos.
-import ControlesPaginacao from "@/app/lancamentos/controles-paginacao"
+import { periodoDoMes } from "@/lib/periodos"
+import CascaApp from "@/components/navegacao/casca-app"
+import { hojeEmFortaleza } from "@/components/formatos"
+import FiltroPeriodo from "./filtro-periodo"
+import ConteudoExtrato from "./conteudo-extrato"
+import ExtratoCarregando from "./extrato-carregando"
 
-const CAMINHO = "/extrato"
-
-// Extrato individual: o membro vê o histórico dos PRÓPRIOS pontos.
-//
-// Segurança em duas camadas:
-// 1) RLS: o membro só consegue ler lançamentos com membro_id = auth.uid() e
-//    não excluídos (policy "membros_veem_proprios_lancamentos").
-// 2) Filtros explícitos aqui. O RLS sozinho NÃO basta: o coordenador enxerga
-//    todas as linhas, então sem o .eq("membro_id", user.id) um coordenador
-//    veria os lançamentos de todo mundo. Por isso eles também são redirecionados.
 export default async function ExtratoPage({ searchParams }) {
   const sp = await searchParams
-  const paginaPedida = lerPagina(sp?.pagina)
 
   const supabase = await createClient()
 
@@ -38,142 +23,64 @@ export default async function ExtratoPage({ searchParams }) {
 
   const { data: perfil } = await supabase
     .from("perfis")
-    .select("nome, email, papel")
+    .select("papel")
     .eq("id", user.id)
     .single()
 
-  // Coordenadores não têm pontuação: o extrato existe só para membros.
   if (perfil?.papel !== "membro") {
     redirect("/")
   }
 
-  // 1) Todos os pontos válidos do membro: dá o total de lançamentos
-  // (todos.length) e o total geral de pontos, de uma vez.
-  // Obs.: o Supabase devolve no máximo 1000 linhas por consulta. Muito acima
-  // do volume esperado para um membro, mas se isso um dia for um problema, a
-  // soma deve passar para uma função ou view no banco.
-  const { data: todos, error: erroResumo } = await supabase
-    .from("lancamentos")
-    .select("pontos")
-    .eq("membro_id", user.id)
-    .is("excluido_em", null)
+  const hoje = hojeEmFortaleza()
+  const mes = periodoDoMes(hoje)
+  const nomeMes = mes.nome.split(" de ")[0]
 
-  const total = todos?.length ?? 0
-  const totalPontos = (todos ?? []).reduce((soma, l) => soma + l.pontos, 0)
+  const { data: semestresBusca } = await supabase
+    .from("semestres")
+    .select("id, nome, data_inicio, data_fim")
+    .lte("data_inicio", hoje)
+    .order("data_inicio", { ascending: false })
 
-  // 2) Página inexistente (URL editada à mão, ou lançamento excluído que
-  // esvaziou a última página) => leva para a última válida.
-  const totalPaginas = totalDePaginas(total)
-  const pagina = Math.min(paginaPedida, totalPaginas)
+  const semestres = semestresBusca ?? []
+  const semestreAtual = semestres.find((s) => s.data_fim >= hoje)
+  const padrao = semestreAtual ?? semestres[0] ?? null
 
-  if (!erroResumo && pagina !== paginaPedida) {
-    redirect(montarUrl(CAMINHO, { pagina }))
+  let semestre = null
+  let ehMes = false
+  if (sp?.periodo === "mes") {
+    ehMes = true
+  } else {
+    semestre = semestres.find((s) => String(s.id) === sp?.periodo) ?? padrao
+    ehMes = !semestre
   }
 
-  // 3) Só as linhas da página atual.
-  let lancamentos = []
-  let erroLista = null
+  const periodo = ehMes
+    ? { inicio: mes.inicio, fim: mes.fim, valor: "mes", noPeriodo: "mês" }
+    : { inicio: semestre.data_inicio, fim: semestre.data_fim, valor: String(semestre.id), noPeriodo: "semestre" }
 
-  if (total > 0) {
-    const { de, ate } = intervaloDaPagina(pagina)
+  const descricao = ehMes
+    ? `Acompanhe seus lançamentos do mês de ${nomeMes}.`
+    : `Acompanhe seus lançamentos do semestre ${semestre.nome}.`
 
-    const { data, error } = await supabase
-      .from("lancamentos")
-      .select("id, pontos, data_execucao, atividade:atividades ( nome )")
-      .eq("membro_id", user.id)
-      .is("excluido_em", null)
-      .order("data_execucao", { ascending: false })
-      .order("created_at", { ascending: false })
-      // Desempate obrigatório para a paginação (lançamentos em lote
-      // compartilham o mesmo created_at).
-      .order("id", { ascending: false })
-      .range(de, ate)
-
-    lancamentos = data ?? []
-    erroLista = error
-  }
-
-  const error = erroResumo || erroLista
+  const opcoes = [
+    { valor: "mes", rotulo: `Mês atual (${nomeMes})` },
+    ...semestres.map((s) => ({
+      valor: String(s.id),
+      rotulo: s.data_fim >= hoje ? `Semestre corrente (${s.nome})` : `Semestre ${s.nome}`,
+    })),
+  ]
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-3xl mx-auto">
-        <Link
-          href="/"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para o início
-        </Link>
-
-        <div className="mt-4 mb-8">
-          <p className="text-sm text-[#8892A6]">PET-EP Gamifica</p>
-          <h1 className="mt-1 font-bold text-3xl text-[#12192B]">Meu extrato</h1>
-          <p className="mt-2 text-[#8892A6]">{perfil.nome || perfil.email}</p>
-        </div>
-
-        {error && (
-          <p className="mb-6 text-sm text-red-600">
-            Erro ao carregar o extrato: {error.message}
-          </p>
-        )}
-
-        {/* "Total geral": soma de todos os lançamentos válidos. O total por
-            semestre virá com as configurações de semestre. */}
-        <div className="mb-8 rounded-xl border border-gray-200 px-6 py-5">
-          <p className="text-sm text-[#8892A6]">Total geral</p>
-          <p className="mt-1 font-bold text-4xl text-[#12192B]">
-            {totalPontos}{" "}
-            <span className="text-base font-medium text-[#8892A6]">pts</span>
-          </p>
-          <p className="mt-1 text-sm text-[#8892A6]">
-            {total} {total === 1 ? "lançamento" : "lançamentos"}
-          </p>
-        </div>
-        <SecaoConquistas />
-
-        <div className="border border-gray-200 rounded-xl overflow-hidden">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50 text-sm text-[#8892A6]">
-              <tr>
-                <th className="px-5 py-3 font-medium">Data</th>
-                <th className="px-5 py-3 font-medium">Atividade</th>
-                <th className="px-5 py-3 font-medium">Pontos</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {lancamentos.map((lancamento) => (
-                <tr key={lancamento.id}>
-                  <td className="px-5 py-3 text-[#8892A6]">
-                    {formatarData(lancamento.data_execucao)}
-                  </td>
-                  <td className="px-5 py-3 text-[#12192B]">
-                    {lancamento.atividade?.nome ?? "—"}
-                  </td>
-                  <td className="px-5 py-3">
-                    <span className="rounded-full bg-[#E8A33D]/15 text-[#B5791F] text-xs font-medium px-2.5 py-1">
-                      {lancamento.pontos} pts
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {total === 0 && !error && (
-            <p className="text-center text-[#8892A6] py-10 px-6">
-              Você ainda não tem pontos lançados. Quando um coordenador registrar
-              sua participação em uma atividade, ela aparecerá aqui.
-            </p>
-          )}
-        </div>
-
-        <ControlesPaginacao
-          caminho={CAMINHO}
-          pagina={pagina}
-          totalPaginas={totalPaginas}
-          total={total}
-        />
-      </div>
-    </div>
+    <CascaApp
+      eyebrow="Jornada individual"
+      titulo="Meu extrato de pontos"
+      tituloMobile="Meu extrato"
+      descricao={descricao}
+      acoes={<FiltroPeriodo opcoes={opcoes} valorAtual={periodo.valor} />}
+    >
+      <Suspense key={`${periodo.valor}-${sp?.pagina ?? ""}`} fallback={<ExtratoCarregando />}>
+        <ConteudoExtrato userId={user.id} periodo={periodo} paginaPedida={sp?.pagina} />
+      </Suspense>
+    </CascaApp>
   )
 }
