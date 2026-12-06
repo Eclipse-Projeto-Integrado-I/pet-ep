@@ -1,137 +1,296 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { alternarStatusMembro } from "./actions"
-import { formatarData } from "@/lib/formatar-data"
 import { limparBusca } from "@/lib/limpar-busca"
+import { lerPagina, intervaloDaPagina, totalDePaginas } from "@/lib/paginacao"
+import CascaApp from "@/components/navegacao/casca-app"
+import Avatar from "@/components/ui/avatar"
+import Badge from "@/components/ui/badge"
+import Botao from "@/components/ui/botao"
+import CardIndicador from "@/components/ui/card-indicador"
+import EstadoVazio from "@/components/ui/estado-vazio"
+import ModalConfirmacao from "@/components/ui/modal-confirmacao"
+import Paginacao from "@/components/ui/paginacao"
+import { FOCO, HOVER } from "@/components/ui/estados-interacao"
+import { IconeCheck, IconeClock, IconeClose, IconeEdit, IconePlus, IconeSearch, IconeTrash, IconeUsers } from "@/components/icones"
+import { dataComAno, dataCurta, hojeEmFortaleza, numero } from "@/components/formatos"
+import { alternarStatusMembro } from "./actions"
+import BuscaMembros from "./busca-membros"
+import SheetMembro from "./sheet-membro"
+
+const STATUS_VALIDOS = ["ativo", "inativo"]
 
 export default async function MembrosPage({ searchParams }) {
   const params = await searchParams
   const busca = limparBusca(params?.busca)
+  const status = STATUS_VALIDOS.includes(params?.status) ? params.status : ""
+  const paginaPedida = lerPagina(params?.pagina)
 
   const supabase = await createClient()
+  const hoje = hojeEmFortaleza()
+
+  const [{ data: todos }, { data: semestres }] = await Promise.all([
+    supabase.from("perfis").select("id, status, data_ingresso").eq("papel", "membro"),
+    supabase
+      .from("semestres")
+      .select("id, nome, data_inicio, data_fim")
+      .lte("data_inicio", hoje)
+      .order("data_inicio", { ascending: false }),
+  ])
+
+  const lista = todos ?? []
+  const ativos = lista.filter((m) => m.status === "ativo").length
+  const inativos = lista.filter((m) => m.status !== "ativo").length
+
+  const semestre = (semestres ?? []).find((s) => s.data_fim >= hoje) ?? (semestres ?? [])[0] ?? null
+  const ingressantes = semestre
+    ? lista.filter((m) => m.data_ingresso && m.data_ingresso >= semestre.data_inicio && m.data_ingresso <= semestre.data_fim)
+    : []
+  const ultimoIngresso = ingressantes.map((m) => m.data_ingresso).sort().at(-1)
+
+  const { de, ate } = intervaloDaPagina(paginaPedida)
 
   let query = supabase
     .from("perfis")
-    .select("id, nome, email, curso, papel, status, data_ingresso")
+    .select("id, nome, email, curso, papel, status, data_ingresso", { count: "exact" })
     .eq("papel", "membro")
     .order("nome", { ascending: true })
+    .range(de, ate)
 
   if (busca) {
     query = query.or(`nome.ilike.%${busca}%,email.ilike.%${busca}%`)
   }
+  if (status) {
+    query = query.eq("status", status)
+  }
 
-  const { data: membros } = await query
+  const { data: membrosBusca, count } = await query
+  const membros = membrosBusca ?? []
+  const total = count ?? 0
+  const totalPaginas = totalDePaginas(total)
+
+  if (paginaPedida > totalPaginas) {
+    const paramsUrl = new URLSearchParams()
+    if (busca) paramsUrl.set("busca", busca)
+    if (status) paramsUrl.set("status", status)
+    if (totalPaginas > 1) paramsUrl.set("pagina", String(totalPaginas))
+    const texto = paramsUrl.toString()
+    redirect(texto ? `/membros?${texto}` : "/membros")
+  }
+
+  const pontosPorMembro = {}
+  const idsAtivos = membros.filter((m) => m.status === "ativo").map((m) => m.id)
+
+  if (semestre && idsAtivos.length > 0) {
+    const { data: lancamentos } = await supabase
+      .from("lancamentos")
+      .select("membro_id, pontos")
+      .in("membro_id", idsAtivos)
+      .is("excluido_em", null)
+      .gte("data_execucao", semestre.data_inicio)
+      .lte("data_execucao", semestre.data_fim)
+
+    for (const l of lancamentos ?? []) {
+      pontosPorMembro[l.membro_id] = (pontosPorMembro[l.membro_id] ?? 0) + l.pontos
+    }
+  }
+
+  function pontosDe(membro) {
+    if (membro.status !== "ativo" || !semestre) return "—"
+    return `${numero(pontosPorMembro[membro.id] ?? 0)} pts`
+  }
+
+  const vazio = membros.length === 0
+  const acaoLimpar = busca ? (
+    <Botao variante="secundario" pequeno icone={<IconeClose tamanho={20} />} href={status ? `/membros?status=${status}` : "/membros"}>
+      Limpar busca
+    </Botao>
+  ) : null
+  const estadoVazio = (
+    <EstadoVazio
+      icone={IconeSearch}
+      titulo="Nenhum membro encontrado"
+      descricao={busca ? `Não há resultados para “${busca}”. Confira a grafia ou busque pelo e-mail.` : null}
+      acao={acaoLimpar}
+    />
+  )
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-5xl mx-auto">
-        <Link
-          href="/"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para o início
-        </Link>
-
-        <div className="flex items-center justify-between mt-4 mb-8">
-          <div>
-            <p className="text-sm text-[#8892A6]">PET-EP Gamifica</p>
-            <h1 className="mt-1 font-bold text-3xl text-[#12192B]">Membros</h1>
-          </div>
-          <Link
-            href="/membros/novo"
-            className="rounded-lg bg-[#12192B] text-white font-medium px-5 py-2.5 hover:bg-[#1c2740] transition-colors"
-          >
-            + Novo membro
-          </Link>
-        </div>
-
-        <form className="mb-6 flex items-center gap-4">
-          <input
-            type="text"
-            name="busca"
-            defaultValue={busca}
-            placeholder="Buscar por nome ou e-mail..."
-            className="w-full max-w-sm rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
+    <CascaApp
+      eyebrow="Gestão do grupo"
+      titulo="Membros PET"
+      descricao="Cadastre, edite e desative membros. O histórico de pontos é sempre preservado."
+      voltarMobile="/mais"
+      acoes={
+        <Botao href="/membros/novo" icone={IconePlus}>
+          Cadastrar membro
+        </Botao>
+      }
+    >
+      <div className="hidden grid-cols-3 gap-[29px] md:grid">
+        <CardIndicador rotulo="Membros ativos" valor={numero(ativos)} nota="Participando do ranking" icone={IconeUsers} />
+        <CardIndicador rotulo="Inativos" valor={numero(inativos)} nota="Histórico preservado" icone={IconeClock} />
+        {semestre && (
+          <CardIndicador
+            rotulo={`Ingressaram em ${semestre.nome}`}
+            valor={numero(ingressantes.length)}
+            nota={ultimoIngresso ? `Último em ${dataCurta(ultimoIngresso)}` : null}
+            icone={IconePlus}
           />
-          {busca && (
-            <Link
-              href="/membros"
-              className="text-sm text-[#8892A6] underline underline-offset-2 hover:text-[#12192B]"
-            >
-              Limpar busca
-            </Link>
-          )}
-        </form>
-
-        <div className="border border-gray-200 rounded-xl overflow-hidden">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50 text-sm text-[#8892A6]">
-              <tr>
-                <th className="px-5 py-3 font-medium">Nome</th>
-                <th className="px-5 py-3 font-medium">E-mail</th>
-                <th className="px-5 py-3 font-medium">Curso</th>
-                <th className="px-5 py-3 font-medium">Papel</th>
-                <th className="px-5 py-3 font-medium">Ingresso</th>
-                <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium">Ações</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {membros?.map((membro) => (
-                <tr key={membro.id}>
-                  <td className="px-5 py-3 text-[#12192B]">{membro.nome}</td>
-                  <td className="px-5 py-3 text-[#8892A6]">{membro.email}</td>
-                  <td className="px-5 py-3 text-[#8892A6]">{membro.curso}</td>
-                  <td className="px-5 py-3 text-[#8892A6] capitalize">{membro.papel}</td>
-                  <td className="px-5 py-3 text-[#8892A6]">
-                    {formatarData(membro.data_ingresso)}
-                  </td>
-                  <td className="px-5 py-3">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${membro.status === "ativo"
-                        ? "bg-green-50 text-green-700"
-                        : "bg-gray-100 text-gray-500"
-                        }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${membro.status === "ativo" ? "bg-green-500" : "bg-gray-400"
-                          }`}
-                      />
-                      {membro.status}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3">
-                    <div className="flex items-center gap-3">
-                      <Link
-                        href={`/membros/${membro.id}/editar`}
-                        className="text-sm text-[#12192B] underline underline-offset-2 hover:text-[#E8A33D]"
-                      >
-                        Editar
-                      </Link>
-                      <form action={alternarStatusMembro}>
-                        <input type="hidden" name="id" value={membro.id} />
-                        <input type="hidden" name="statusAtual" value={membro.status} />
-                        <button
-                          type="submit"
-                          className="text-sm text-[#8892A6] underline underline-offset-2 hover:text-[#12192B]"
-                        >
-                          {membro.status === "ativo" ? "Inativar" : "Reativar"}
-                        </button>
-                      </form>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {membros?.length === 0 && (
-            <p className="text-center text-[#8892A6] py-10">
-              Nenhum membro encontrado.
-            </p>
-          )}
-        </div>
+        )}
       </div>
-    </div>
+
+      <div className="flex items-center gap-[10px] md:hidden">
+        <p className="flex-1 text-[14px] font-semibold opacity-75">
+          {ativos} {ativos === 1 ? "ativo" : "ativos"} · {inativos} {inativos === 1 ? "inativo" : "inativos"}
+        </p>
+        <Link
+          href="/membros/novo"
+          className={`inline-flex items-center gap-[10px] rounded-full bg-pet-destaque-2 px-4 py-[10px] text-[15px] font-bold text-pet-escuro ${HOVER} ${FOCO}`}
+        >
+          <IconePlus tamanho={22} />
+          Cadastrar
+        </Link>
+      </div>
+
+      <BuscaMembros variante="mobile" busca={busca} status={status} total={total} />
+
+      {vazio ? (
+        <div className="md:hidden">{estadoVazio}</div>
+      ) : (
+        <>
+          <ul className="overflow-hidden rounded-2xl bg-pet-branco shadow-card md:hidden">
+            {membros.map((membro) => (
+              <li key={membro.id} className="border-b border-pet-cinza-claro last:border-b-0">
+                <SheetMembro membro={membro} detalhe={`${membro.email} · ${pontosDe(membro)}`} />
+              </li>
+            ))}
+          </ul>
+          <p className="text-center text-[13px] font-medium opacity-65 md:hidden">
+            Toque em um membro para editar, desativar ou reativar.
+          </p>
+          <Paginacao
+            className="md:hidden"
+            caminho="/membros"
+            parametros={{ busca, status }}
+            pagina={paginaPedida}
+            totalPaginas={totalPaginas}
+            total={total}
+            rotuloItens="membros"
+          />
+        </>
+      )}
+
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card md:block">
+        <BuscaMembros busca={busca} status={status} total={total} />
+
+        {vazio ? (
+          estadoVazio
+        ) : (
+          <>
+            <table className="w-full table-fixed">
+              <colgroup>
+                <col />
+                <col style={{ width: "250px" }} />
+                <col style={{ width: "190px" }} />
+                <col style={{ width: "150px" }} />
+                <col style={{ width: "150px" }} />
+                <col style={{ width: "231px" }} />
+              </colgroup>
+              <thead className="bg-pet-destaque-1 text-left">
+                <tr>
+                  <th className="py-5 pl-8 text-table-head uppercase">Membro</th>
+                  <th className="py-5 text-table-head uppercase">Curso</th>
+                  <th className="py-5 text-table-head uppercase">Ingresso no PET</th>
+                  <th className="py-5 text-table-head uppercase">Pontos</th>
+                  <th className="py-5 text-table-head uppercase">Status</th>
+                  <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {membros.map((membro) => {
+                  const ativo = membro.status === "ativo"
+                  return (
+                    <tr key={membro.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                      <td className="py-4 pr-4 pl-8">
+                        <Link href={`/membros/${membro.id}`} className={`flex items-center gap-3 rounded-lg ${HOVER} ${FOCO}`}>
+                          <Avatar nome={membro.nome} tamanho={40} />
+                          <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                            <span className="text-[18px] font-bold">{membro.nome}</span>
+                            <span className="truncate text-[15px] font-medium opacity-65">{membro.email}</span>
+                          </span>
+                        </Link>
+                      </td>
+                      <td className="py-4 pr-4 text-[18px] font-medium">{membro.curso ?? "—"}</td>
+                      <td className="py-4 pr-4 text-[18px] font-medium">{dataComAno(membro.data_ingresso)}</td>
+                      <td className={`py-4 pr-4 ${ativo ? "text-[18px] font-bold" : "text-[16px] font-medium opacity-60"}`}>
+                        {pontosDe(membro)}
+                      </td>
+                      <td className="py-4 pr-4">
+                        <Badge status={ativo ? "ativo" : "inativo"} />
+                      </td>
+                      <td className="py-4 pr-8">
+                        <div className="flex items-center gap-3">
+                          <Link
+                            href={`/membros/${membro.id}/editar`}
+                            aria-label={`Editar ${membro.nome}`}
+                            className={`flex size-11 items-center justify-center rounded-xl bg-pet-destaque-1/15 ${HOVER} ${FOCO}`}
+                          >
+                            <IconeEdit tamanho={22} />
+                          </Link>
+                          <form action={alternarStatusMembro}>
+                            <input type="hidden" name="id" value={membro.id} />
+                            <input type="hidden" name="statusAtual" value={membro.status} />
+                            {ativo ? (
+                              <ModalConfirmacao
+                                gatilho={<IconeTrash tamanho={22} />}
+                                rotuloGatilho={`Desativar ${membro.nome}`}
+                                classeGatilho={`flex size-11 items-center justify-center rounded-xl bg-pet-erro/15 text-pet-erro ${HOVER}`}
+                                eyebrow="Confirmar ação"
+                                titulo={`Desativar ${membro.nome}?`}
+                                descricao="Ele deixará de pontuar e de aparecer no ranking do semestre. Todo o histórico de pontos será mantido e o membro poderá ser reativado."
+                                aviso="Esta ação será registrada no histórico de auditoria."
+                                tipoAviso="alerta"
+                                textoConfirmar="Desativar membro"
+                                iconeConfirmar={<IconeTrash tamanho={22} />}
+                                variante="perigo"
+                                textoEnviando="Desativando..."
+                              />
+                            ) : (
+                              <ModalConfirmacao
+                                gatilho={<IconeCheck tamanho={22} />}
+                                rotuloGatilho={`Reativar ${membro.nome}`}
+                                classeGatilho={`flex size-11 items-center justify-center rounded-xl bg-pet-sucesso/15 text-pet-sucesso ${HOVER}`}
+                                eyebrow="Confirmar ação"
+                                titulo={`Reativar ${membro.nome}?`}
+                                descricao="Ele volta a pontuar e a aparecer no ranking a partir de hoje. O histórico anterior continua disponível."
+                                textoConfirmar="Reativar membro"
+                                iconeConfirmar={<IconeCheck tamanho={22} />}
+                                variante="primario"
+                                textoEnviando="Reativando..."
+                              />
+                            )}
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+
+            <Paginacao
+              className="px-8 py-4"
+              caminho="/membros"
+              parametros={{ busca, status }}
+              pagina={paginaPedida}
+              totalPaginas={totalPaginas}
+              total={total}
+              rotuloItens="membros"
+            />
+          </>
+        )}
+      </section>
+    </CascaApp>
   )
 }

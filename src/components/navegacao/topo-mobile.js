@@ -2,17 +2,27 @@ import Image from "next/image"
 import Link from "next/link"
 import Avatar from "@/components/ui/avatar"
 import { FOCO } from "@/components/ui/estados-interacao"
+import { IconeChevron } from "@/components/icones"
 
-export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo, descricao }) {
+export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo, descricao, voltar }) {
   const saudacao = variante === "saudacao"
 
   return (
     <header
-      className={`sticky top-0 z-30 flex flex-col gap-[14px] bg-pet-escuro px-5 pt-[14px] text-pet-branco md:hidden ${
+      className={`sticky top-0 z-30 flex flex-col gap-[14px] bg-pet-escuro px-5 ${voltar ? "pt-[18px]" : "pt-[14px]"} text-pet-branco md:hidden ${
         saudacao ? "rounded-b-3xl pb-[22px]" : "pb-4"
       }`}
     >
       <div className="flex items-center gap-[10px]">
+        {voltar && (
+          <Link
+            href={voltar}
+            aria-label="Voltar"
+            className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-pet-branco/12 ${FOCO}`}
+          >
+            <IconeChevron tamanho={20} className="rotate-180" />
+          </Link>
+        )}
         <Image
           src="/logo/logo-pet-producao.svg"
           alt="PET Produção"

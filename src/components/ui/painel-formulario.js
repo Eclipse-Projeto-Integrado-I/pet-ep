@@ -2,9 +2,9 @@ import Link from "next/link"
 import { IconeClose } from "@/components/icones"
 import { FOCO } from "./estados-interacao"
 
-export default function PainelFormulario({ eyebrow, titulo, descricao, voltarPara, children }) {
+export default function PainelFormulario({ eyebrow, titulo, descricao, voltarPara, className = "", children }) {
   return (
-    <section className="flex min-h-full w-full flex-col gap-4 rounded-t-3xl bg-pet-branco px-5 pt-3 pb-[34px] text-pet-escuro md:mx-auto md:my-10 md:min-h-0 md:max-w-[760px] md:gap-6 md:rounded-3xl md:p-10 md:shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
+    <section className={`flex min-h-full flex-col gap-4 rounded-t-3xl bg-pet-branco px-5 pt-3 pb-[34px] text-pet-escuro md:mx-auto md:my-10 md:min-h-0 md:w-full md:max-w-[760px] md:gap-6 md:rounded-3xl md:p-10 md:shadow-[0_20px_60px_rgba(0,0,0,0.25)] ${className}`}>
       <div aria-hidden="true" className="flex justify-center md:hidden">
         <span className="h-[5px] w-10 rounded-[3px] bg-pet-cinza-escuro/60" />
       </div>

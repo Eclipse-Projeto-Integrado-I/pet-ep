@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useId, useRef } from "react"
 import { useFormStatus } from "react-dom"
 import { IconeClose } from "@/components/icones"
 import Botao from "./botao"
@@ -31,6 +31,7 @@ export default function ModalConfirmacao({
   textoEnviando = "Enviando...",
 }) {
   const dialogo = useRef(null)
+  const idTitulo = useId()
 
   const abrir = () => dialogo.current?.showModal()
   const fechar = () => dialogo.current?.close()
@@ -53,7 +54,7 @@ export default function ModalConfirmacao({
       <dialog
         ref={dialogo}
         onClick={aoClicar}
-        aria-labelledby="titulo-modal-confirmacao"
+        aria-labelledby={idTitulo}
         className="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl bg-pet-branco p-0 text-pet-escuro backdrop:bg-pet-escuro/60 md:m-auto md:max-w-[640px] md:rounded-3xl md:shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
       >
         <div className="flex flex-col gap-4 px-5 pt-3 pb-[34px] md:gap-6 md:p-10">
@@ -68,7 +69,7 @@ export default function ModalConfirmacao({
                   {eyebrow}
                 </p>
               )}
-              <h2 id="titulo-modal-confirmacao" className="text-[22px] md:text-[30px] font-bold">
+              <h2 id={idTitulo} className="text-[22px] md:text-[30px] font-bold">
                 {titulo}
               </h2>
               {descricao && (

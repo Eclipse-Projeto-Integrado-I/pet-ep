@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation"
-import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
+import CascaApp from "@/components/navegacao/casca-app"
+import PainelFormulario from "@/components/ui/painel-formulario"
+import Aviso from "@/components/ui/aviso"
+import Botao from "@/components/ui/botao"
+import Campo from "@/components/ui/campo"
+import { IconeMail } from "@/components/icones"
 import { atualizarMembro } from "../../actions"
 import BotaoSalvar from "./botao-salvar"
 
@@ -22,82 +27,62 @@ export default async function EditarMembroPage({ params, searchParams }) {
   }
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-md mx-auto">
-        <Link
-          href="/membros"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para membros
-        </Link>
-
-        <h1 className="mt-4 font-bold text-3xl text-[#12192B]">Editar membro</h1>
-
-        <form action={atualizarMembro} className="mt-8 space-y-5">
+    <CascaApp eyebrow="Gestão do grupo" titulo="Membros PET" voltarMobile="/membros">
+      <PainelFormulario
+        eyebrow="Edição"
+        titulo="Editar membro"
+        descricao={`Atualize os dados de ${membro.nome}. O histórico de pontos não muda.`}
+        voltarPara="/membros"
+        className="-mx-4 md:mx-auto"
+      >
+        <form action={atualizarMembro} className="flex flex-col gap-4 md:gap-6">
           <input type="hidden" name="id" value={membro.id} />
 
-          <div>
-            <label htmlFor="nome" className="block text-sm font-medium text-[#12192B] mb-1.5">
-              Nome completo
-            </label>
-            <input
-              id="nome"
-              name="nome"
-              type="text"
-              required
-              defaultValue={membro.nome}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
-            />
-          </div>
+          {erro && <Aviso>{erro}</Aviso>}
 
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-[#12192B] mb-1.5">
-              E-mail institucional
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              defaultValue={membro.email}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
-            />
-          </div>
+          <Campo rotulo="Nome completo *" name="nome" type="text" required defaultValue={membro.nome} />
 
-          <div>
-            <label htmlFor="curso" className="block text-sm font-medium text-[#12192B] mb-1.5">
-              Curso
-            </label>
-            <select
-              id="curso"
+          <Campo
+            rotulo="E-mail institucional *"
+            name="email"
+            type="email"
+            required
+            defaultValue={membro.email}
+            icone={IconeMail}
+          />
+
+          <div className="flex flex-col gap-4 md:flex-row md:gap-5">
+            <Campo
+              rotulo="Curso *"
               name="curso"
+              como="select"
               required
-              defaultValue={membro.curso}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
+              defaultValue={membro.curso ?? "Engenharia de Produção"}
+              className="md:flex-1"
             >
               <option value="Engenharia de Produção">Engenharia de Produção</option>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="dataIngresso" className="block text-sm font-medium text-[#12192B] mb-1.5">
-              Data de ingresso no PET
-            </label>
-            <input
-              id="dataIngresso"
+            </Campo>
+            <Campo
+              rotulo="Ingresso no PET *"
               name="dataIngresso"
+              id="dataIngresso"
               type="date"
               required
               defaultValue={membro.data_ingresso}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
+              className="md:flex-1"
             />
           </div>
 
-          {erro && <p className="text-sm text-red-600">{erro}</p>}
+          <Aviso tipo="info">Se o e-mail mudar, o membro passa a entrar com o novo endereço.</Aviso>
 
-          <BotaoSalvar />
+          <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+            <BotaoSalvar />
+            <Botao variante="secundario" href="/membros" className="w-full md:w-auto">
+              Cancelar
+            </Botao>
+          </div>
         </form>
-      </div>
-    </div>
+      </PainelFormulario>
+    </CascaApp>
   )
 }
