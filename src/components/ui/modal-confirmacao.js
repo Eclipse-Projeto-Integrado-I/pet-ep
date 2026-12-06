@@ -29,6 +29,7 @@ export default function ModalConfirmacao({
   iconeConfirmar,
   variante = "perigo",
   textoEnviando = "Enviando...",
+  children,
 }) {
   const dialogo = useRef(null)
   const idTitulo = useId()
@@ -86,7 +87,12 @@ export default function ModalConfirmacao({
             </button>
           </header>
 
-          {aviso && <Aviso tipo={tipoAviso}>{aviso}</Aviso>}
+          {(aviso || children) && (
+            <div className="flex flex-col gap-4 lg:gap-6">
+              {aviso && <Aviso tipo={tipoAviso}>{aviso}</Aviso>}
+              {children && <div className="order-first lg:order-last">{children}</div>}
+            </div>
+          )}
 
           <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
             <BotaoConfirmar

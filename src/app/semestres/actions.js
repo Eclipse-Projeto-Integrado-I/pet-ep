@@ -69,7 +69,7 @@ export async function criarSemestre(formData) {
     // Lista e ranking dependem dos semestres.
     revalidatePath("/semestres")
     revalidatePath("/ranking")
-    redirect("/semestres")
+    redirect("/semestres?ok=semestre-cadastrado")
 }
 
 // O id chega por bind() na página: editarSemestre.bind(null, id).
@@ -101,7 +101,7 @@ export async function editarSemestre(id, formData) {
 
     revalidatePath("/semestres")
     revalidatePath("/ranking")
-    redirect("/semestres")
+    redirect("/semestres?ok=semestre-salvo")
 }
 // Exclui um semestre. A policy do banco só permite excluir semestres que
 // ainda não começaram; aqui apenas traduzimos o resultado.
@@ -130,5 +130,5 @@ export async function excluirSemestre(id) {
 
     revalidatePath("/semestres")
     revalidatePath("/ranking")
-    redirect("/semestres")
+    redirect("/semestres?ok=semestre-excluido")
 }

@@ -8,7 +8,7 @@ import { IconeActivity, IconeClock, IconeSearch } from "@/components/icones"
 import { hojeEmFortaleza } from "@/components/formatos"
 import TabelaLancamentos from "../tabela-lancamentos"
 import FormularioLancamento from "./formulario-lancamento"
-import { DescartarSinal } from "../sinal-lancamento"
+import { saldosDoSemestre } from "../saldos"
 
 export default async function NovoLancamentoPage({ searchParams }) {
   const sp = await searchParams
@@ -36,6 +36,7 @@ export default async function NovoLancamentoPage({ searchParams }) {
         id,
         pontos,
         data_execucao,
+        membro_id,
         membro:perfis!membro_id ( nome, email ),
         atividade:atividades ( nome )
       `
@@ -46,6 +47,8 @@ export default async function NovoLancamentoPage({ searchParams }) {
       .order("id", { ascending: false })
       .limit(5),
   ])
+
+  const saldo = await saldosDoSemestre(supabase, ultimos)
 
   const hoje = hojeEmFortaleza()
   const semDados = !membros?.length || !atividades?.length
@@ -67,7 +70,6 @@ export default async function NovoLancamentoPage({ searchParams }) {
       }
     >
       {erro && <Aviso>{erro}</Aviso>}
-      {erro && <DescartarSinal />}
 
       {semDados ? (
         <EstadoVazio
@@ -99,7 +101,7 @@ export default async function NovoLancamentoPage({ searchParams }) {
 
         {ultimos?.length ? (
           <>
-            <TabelaLancamentos lancamentos={ultimos} />
+            <TabelaLancamentos lancamentos={ultimos} saldo={saldo} />
             <div className="flex justify-end px-8 py-4">
               <Link href="/lancamentos" className={`rounded-lg text-[16px] font-bold underline underline-offset-2 ${HOVER} ${FOCO}`}>
                 Ver histórico completo

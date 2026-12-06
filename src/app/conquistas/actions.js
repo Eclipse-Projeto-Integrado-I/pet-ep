@@ -81,7 +81,7 @@ export async function criarConquista(formData) {
   // As medalhas aparecem no extrato dos membros.
   revalidatePath("/conquistas")
   revalidatePath("/extrato")
-  redirect("/conquistas")
+  redirect("/conquistas?ok=conquista-cadastrada")
 }
 
 // O id chega por bind() na página: editarConquista.bind(null, id).
@@ -112,7 +112,7 @@ export async function editarConquista(id, formData) {
 
   revalidatePath("/conquistas")
   revalidatePath("/extrato")
-  redirect("/conquistas")
+  redirect("/conquistas?ok=conquista-salva")
 }
 
 // Inativa ou reativa uma medalha. Não há exclusão: a policy do banco não
@@ -138,5 +138,5 @@ export async function alterarStatusConquista(id, novoStatus) {
 
   revalidatePath("/conquistas")
   revalidatePath("/extrato")
-  redirect("/conquistas")
+  redirect(`/conquistas?ok=${novoStatus === "ativa" ? "conquista-ativada" : "conquista-inativada"}`)
 }

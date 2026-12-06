@@ -17,14 +17,19 @@ export async function alternarStatusMembro(formData) {
 
   const novoStatus = statusAtual === "ativo" ? "inativo" : "ativo"
 
-  await supabase
+  const { error } = await supabase
     .from("perfis")
     .update({ status: novoStatus })
     .eq("id", id)
 
+  if (error) {
+    redirect(`/membros?erro=${encodeURIComponent(error.message)}`)
+  }
+
   // Avisa o Next.js que os dados de /membros mudaram, forçando
   // a página a buscar a versão atualizada na próxima renderização.
   revalidatePath("/membros")
+  redirect(`/membros?ok=${novoStatus === "inativo" ? "membro-desativado" : "membro-reativado"}`)
 }
 
 // Atualiza os dados cadastrais de um membro já existente.
@@ -65,5 +70,5 @@ export async function atualizarMembro(formData) {
   }
 
   revalidatePath("/membros")
-  redirect("/membros")
+  redirect("/membros?ok=membro-salvo")
 }

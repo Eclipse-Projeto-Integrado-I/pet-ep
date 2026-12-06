@@ -54,7 +54,7 @@ export async function atualizarAtividade(formData) {
 
   // Avisa o Next.js que a listagem mudou, para buscar dados novos.
   revalidatePath("/atividades")
-  redirect("/atividades")
+  redirect("/atividades?ok=atividade-salva")
 }
 
 // Alterna o status da atividade entre "ativo" e "inativo".
@@ -71,10 +71,15 @@ export async function alternarStatusAtividade(formData) {
 
   const novoStatus = statusAtual === "ativo" ? "inativo" : "ativo"
 
-  await supabase
+  const { error } = await supabase
     .from("atividades")
     .update({ status: novoStatus })
     .eq("id", id)
 
+  if (error) {
+    redirect(`/atividades?erro=${encodeURIComponent(error.message)}`)
+  }
+
   revalidatePath("/atividades")
+  redirect(`/atividades?ok=${novoStatus === "inativo" ? "atividade-inativada" : "atividade-reativada"}`)
 }

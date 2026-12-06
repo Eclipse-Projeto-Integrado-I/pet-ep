@@ -1,7 +1,9 @@
+import { Suspense } from "react"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import Avatar from "@/components/ui/avatar"
+import ToastOk from "@/components/ui/toast-ok"
 import { FOCO } from "@/components/ui/estados-interacao"
 import Sidebar from "./sidebar"
 import TopoMobile from "./topo-mobile"
@@ -72,6 +74,9 @@ export default async function CascaApp({
           </header>
 
           {children}
+          <Suspense>
+            <ToastOk />
+          </Suspense>
         </main>
       </div>
 

@@ -1,0 +1,590 @@
+{
+	"colunas": [
+		{
+			"t": "atividades",
+			"c": "id",
+			"tipo": "bigint",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "atividades",
+			"c": "created_at",
+			"tipo": "timestamp with time zone",
+			"null": "NO",
+			"default": "now()"
+		},
+		{
+			"t": "atividades",
+			"c": "nome",
+			"tipo": "text",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "atividades",
+			"c": "descricao",
+			"tipo": "text",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "atividades",
+			"c": "foto_url",
+			"tipo": "text",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "atividades",
+			"c": "pontuacao",
+			"tipo": "integer",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "atividades",
+			"c": "status",
+			"tipo": "text",
+			"null": "YES",
+			"default": "'ativo'::text"
+		},
+		{
+			"t": "conquistas",
+			"c": "id",
+			"tipo": "bigint",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "conquistas",
+			"c": "created_at",
+			"tipo": "timestamp with time zone",
+			"null": "NO",
+			"default": "now()"
+		},
+		{
+			"t": "conquistas",
+			"c": "nome",
+			"tipo": "text",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "conquistas",
+			"c": "descricao",
+			"tipo": "text",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "conquistas",
+			"c": "pontos_meta",
+			"tipo": "integer",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "conquistas",
+			"c": "cor",
+			"tipo": "text",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "conquistas",
+			"c": "status",
+			"tipo": "text",
+			"null": "NO",
+			"default": "'ativa'::text"
+		},
+		{
+			"t": "lancamentos",
+			"c": "id",
+			"tipo": "bigint",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "lancamentos",
+			"c": "created_at",
+			"tipo": "timestamp with time zone",
+			"null": "NO",
+			"default": "now()"
+		},
+		{
+			"t": "lancamentos",
+			"c": "membro_id",
+			"tipo": "uuid",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "lancamentos",
+			"c": "pontos",
+			"tipo": "integer",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "lancamentos",
+			"c": "data_execucao",
+			"tipo": "date",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "lancamentos",
+			"c": "lancado_por",
+			"tipo": "uuid",
+			"null": "YES",
+			"default": "auth.uid()"
+		},
+		{
+			"t": "lancamentos",
+			"c": "excluido_em",
+			"tipo": "timestamp with time zone",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "lancamentos",
+			"c": "excluido_por",
+			"tipo": "uuid",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "lancamentos",
+			"c": "atividade_id",
+			"tipo": "bigint",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "perfis",
+			"c": "id",
+			"tipo": "uuid",
+			"null": "NO",
+			"default": "auth.uid()"
+		},
+		{
+			"t": "perfis",
+			"c": "created_at",
+			"tipo": "timestamp with time zone",
+			"null": "NO",
+			"default": "now()"
+		},
+		{
+			"t": "perfis",
+			"c": "email",
+			"tipo": "text",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "perfis",
+			"c": "papel",
+			"tipo": "text",
+			"null": "YES",
+			"default": "'membro'::text"
+		},
+		{
+			"t": "perfis",
+			"c": "status",
+			"tipo": "text",
+			"null": "YES",
+			"default": "'ativo'::text"
+		},
+		{
+			"t": "perfis",
+			"c": "nome",
+			"tipo": "text",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "perfis",
+			"c": "curso",
+			"tipo": "text",
+			"null": "YES",
+			"default": "'Engenharia de Produção'::text"
+		},
+		{
+			"t": "perfis",
+			"c": "data_ingresso",
+			"tipo": "date",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "semestres",
+			"c": "id",
+			"tipo": "bigint",
+			"null": "NO",
+			"default": null
+		},
+		{
+			"t": "semestres",
+			"c": "created_at",
+			"tipo": "timestamp with time zone",
+			"null": "NO",
+			"default": "now()"
+		},
+		{
+			"t": "semestres",
+			"c": "nome",
+			"tipo": "text",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "semestres",
+			"c": "data_inicio",
+			"tipo": "date",
+			"null": "YES",
+			"default": null
+		},
+		{
+			"t": "semestres",
+			"c": "data_fim",
+			"tipo": "date",
+			"null": "YES",
+			"default": null
+		}
+	],
+	"restricoes": [
+		{
+			"t": "atividades",
+			"nome": "atividades_pkey",
+			"def": "PRIMARY KEY (id)"
+		},
+		{
+			"t": "atividades",
+			"nome": "atividades_status_check",
+			"def": "CHECK ((status = ANY (ARRAY['ativo'::text, 'inativo'::text])))"
+		},
+		{
+			"t": "conquistas",
+			"nome": "conquistas_cor_valida",
+			"def": "CHECK ((cor = ANY (ARRAY['bronze'::text, 'prata'::text, 'ouro'::text, 'azul'::text, 'verde'::text, 'vermelho'::text])))"
+		},
+		{
+			"t": "conquistas",
+			"nome": "conquistas_nome_nao_vazio",
+			"def": "CHECK ((length(TRIM(BOTH FROM nome)) > 0))"
+		},
+		{
+			"t": "conquistas",
+			"nome": "conquistas_pkey",
+			"def": "PRIMARY KEY (id)"
+		},
+		{
+			"t": "conquistas",
+			"nome": "conquistas_pontos_meta_positivo",
+			"def": "CHECK ((pontos_meta > 0))"
+		},
+		{
+			"t": "conquistas",
+			"nome": "conquistas_status_valido",
+			"def": "CHECK ((status = ANY (ARRAY['ativa'::text, 'inativa'::text])))"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "lancamentos_atividade_id_fkey",
+			"def": "FOREIGN KEY (atividade_id) REFERENCES atividades(id)"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "lancamentos_excluido_por_fkey",
+			"def": "FOREIGN KEY (excluido_por) REFERENCES perfis(id)"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "lancamentos_lancado_por_fkey",
+			"def": "FOREIGN KEY (lancado_por) REFERENCES perfis(id)"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "lancamentos_membro_id_fkey",
+			"def": "FOREIGN KEY (membro_id) REFERENCES perfis(id)"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "lancamentos_pkey",
+			"def": "PRIMARY KEY (id)"
+		},
+		{
+			"t": "perfis",
+			"nome": "perfis_curso_check",
+			"def": "CHECK ((curso = 'Engenharia de Produção'::text))"
+		},
+		{
+			"t": "perfis",
+			"nome": "perfis_id_fkey",
+			"def": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+		},
+		{
+			"t": "perfis",
+			"nome": "perfis_papel_check",
+			"def": "CHECK ((papel = ANY (ARRAY['membro'::text, 'coordenador'::text])))"
+		},
+		{
+			"t": "perfis",
+			"nome": "perfis_pkey",
+			"def": "PRIMARY KEY (id)"
+		},
+		{
+			"t": "perfis",
+			"nome": "perfis_status_check",
+			"def": "CHECK ((status = ANY (ARRAY['ativo'::text, 'inativo'::text])))"
+		},
+		{
+			"t": "semestres",
+			"nome": "semestre_datas_validas",
+			"def": "CHECK ((data_fim >= data_inicio))"
+		},
+		{
+			"t": "semestres",
+			"nome": "semestres_nome_key",
+			"def": "UNIQUE (nome)"
+		},
+		{
+			"t": "semestres",
+			"nome": "semestres_pkey",
+			"def": "PRIMARY KEY (id)"
+		},
+		{
+			"t": "semestres",
+			"nome": "semestres_sem_sobreposicao",
+			"def": "EXCLUDE USING gist (daterange(data_inicio, data_fim, '[]'::text) WITH &&)"
+		}
+	],
+	"policies": [
+		{
+			"t": "perfis",
+			"nome": "coordenadores_atualizam_todos_perfis",
+			"cmd": "UPDATE",
+			"using": "usuario_e_coordenador()",
+			"check": "usuario_e_coordenador()"
+		},
+		{
+			"t": "perfis",
+			"nome": "coordenadores_veem_todos_perfis",
+			"cmd": "SELECT",
+			"using": "usuario_e_coordenador()",
+			"check": null
+		},
+		{
+			"t": "perfis",
+			"nome": "usuarios_veem_proprio_perfil",
+			"cmd": "SELECT",
+			"using": "(auth.uid() = id)",
+			"check": null
+		},
+		{
+			"t": "atividades",
+			"nome": "coordenadores_atualizam_atividades",
+			"cmd": "UPDATE",
+			"using": "usuario_e_coordenador()",
+			"check": "usuario_e_coordenador()"
+		},
+		{
+			"t": "atividades",
+			"nome": "coordenadores_criam_atividades",
+			"cmd": "INSERT",
+			"using": null,
+			"check": "usuario_e_coordenador()"
+		},
+		{
+			"t": "atividades",
+			"nome": "coordenadores_veem_atividades",
+			"cmd": "SELECT",
+			"using": "usuario_e_coordenador()",
+			"check": null
+		},
+		{
+			"t": "atividades",
+			"nome": "membros_veem_atividades_dos_proprios_lancamentos",
+			"cmd": "SELECT",
+			"using": "(EXISTS ( SELECT 1\n   FROM lancamentos\n  WHERE ((lancamentos.atividade_id = atividades.id) AND (lancamentos.membro_id = auth.uid()) AND (lancamentos.excluido_em IS NULL))))",
+			"check": null
+		},
+		{
+			"t": "lancamentos",
+			"nome": "coordenadores_atualizam_lancamentos",
+			"cmd": "UPDATE",
+			"using": "usuario_e_coordenador()",
+			"check": "usuario_e_coordenador()"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "coordenadores_criam_lancamentos",
+			"cmd": "INSERT",
+			"using": null,
+			"check": "(usuario_e_coordenador() AND (lancado_por = auth.uid()))"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "coordenadores_veem_lancamentos",
+			"cmd": "SELECT",
+			"using": "usuario_e_coordenador()",
+			"check": null
+		},
+		{
+			"t": "lancamentos",
+			"nome": "membros_veem_proprios_lancamentos",
+			"cmd": "SELECT",
+			"using": "((membro_id = auth.uid()) AND (excluido_em IS NULL))",
+			"check": null
+		},
+		{
+			"t": "semestres",
+			"nome": "coordenadores_criam_semestres",
+			"cmd": "INSERT",
+			"using": null,
+			"check": "usuario_e_coordenador()"
+		},
+		{
+			"t": "semestres",
+			"nome": "coordenadores_editam_semestres",
+			"cmd": "UPDATE",
+			"using": "usuario_e_coordenador()",
+			"check": "usuario_e_coordenador()"
+		},
+		{
+			"t": "semestres",
+			"nome": "coordenadores_excluem_semestres_futuros",
+			"cmd": "DELETE",
+			"using": "(usuario_e_coordenador() AND (data_inicio > ((now() AT TIME ZONE 'America/Fortaleza'::text))::date))",
+			"check": null
+		},
+		{
+			"t": "semestres",
+			"nome": "usuarios_veem_semestres",
+			"cmd": "SELECT",
+			"using": "true",
+			"check": null
+		},
+		{
+			"t": "conquistas",
+			"nome": "coordenadores_criam_conquistas",
+			"cmd": "INSERT",
+			"using": null,
+			"check": "usuario_e_coordenador()"
+		},
+		{
+			"t": "conquistas",
+			"nome": "coordenadores_editam_conquistas",
+			"cmd": "UPDATE",
+			"using": "usuario_e_coordenador()",
+			"check": "usuario_e_coordenador()"
+		},
+		{
+			"t": "conquistas",
+			"nome": "coordenadores_veem_conquistas",
+			"cmd": "SELECT",
+			"using": "usuario_e_coordenador()",
+			"check": null
+		},
+		{
+			"t": "conquistas",
+			"nome": "usuarios_veem_conquistas_ativas",
+			"cmd": "SELECT",
+			"using": "(status = 'ativa'::text)",
+			"check": null
+		}
+	],
+	"rls": [
+		{
+			"t": "perfis",
+			"ativo": true
+		},
+		{
+			"t": "atividades",
+			"ativo": true
+		},
+		{
+			"t": "lancamentos",
+			"ativo": true
+		},
+		{
+			"t": "semestres",
+			"ativo": true
+		},
+		{
+			"t": "conquistas",
+			"ativo": true
+		}
+	],
+	"funcoes": [
+		{
+			"nome": "avisar_mudanca_ranking",
+			"def": "CREATE OR REPLACE FUNCTION public.avisar_mudanca_ranking()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\nbegin\r\n  begin\r\n    perform realtime.send(\r\n      payload => jsonb_build_object('mudou', true),\r\n      event => 'mudou',\r\n      topic => 'ranking',\r\n      private => true\r\n    );\r\n  exception when others then\r\n    -- Avisar o painel é secundário: se o envio falhar (ex: partição diária\r\n    -- ainda não criada), o lançamento precisa ser gravado mesmo assim.\r\n    null;\r\n  end;\r\n  return null;\r\nend;\r\n$function$\n"
+		},
+		{
+			"nome": "conquistas_do_membro",
+			"def": "CREATE OR REPLACE FUNCTION public.conquistas_do_membro()\n RETURNS TABLE(id bigint, nome text, descricao text, pontos_meta integer, cor text, conquistada boolean, pontos_atuais bigint)\n LANGUAGE sql\n STABLE\n SET search_path TO 'public'\nAS $function$\r\n  with total as (\r\n    select coalesce(sum(l.pontos), 0) as pontos\r\n    from public.lancamentos l\r\n    where l.membro_id = auth.uid()\r\n      and l.excluido_em is null\r\n  )\r\n  select\r\n    c.id,\r\n    c.nome,\r\n    c.descricao,\r\n    c.pontos_meta,\r\n    c.cor,\r\n    (t.pontos >= c.pontos_meta) as conquistada,\r\n    t.pontos as pontos_atuais\r\n  from public.conquistas c\r\n  cross join total t\r\n  where c.status = 'ativa'\r\n  order by c.pontos_meta, c.nome;\r\n$function$\n"
+		},
+		{
+			"nome": "criar_perfil_novo_usuario",
+			"def": "CREATE OR REPLACE FUNCTION public.criar_perfil_novo_usuario()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\nbegin\r\n  insert into public.perfis (id, email, papel, status)\r\n  values (new.id, new.email, 'membro', 'ativo');\r\n  return new;\r\nend;\r\n$function$\n"
+		},
+		{
+			"nome": "lancamentos_fora_de_semestre",
+			"def": "CREATE OR REPLACE FUNCTION public.lancamentos_fora_de_semestre()\n RETURNS bigint\n LANGUAGE sql\n STABLE\n SET search_path TO 'public'\nAS $function$\r\n  select count(*)\r\n  from public.lancamentos l\r\n  where l.excluido_em is null\r\n    and not exists (\r\n      select 1\r\n      from public.semestres s\r\n      where l.data_execucao between s.data_inicio and s.data_fim\r\n    );\r\n$function$\n"
+		},
+		{
+			"nome": "ranking_periodo",
+			"def": "CREATE OR REPLACE FUNCTION public.ranking_periodo(p_inicio date, p_fim date)\n RETURNS TABLE(posicao bigint, nome text, pontos bigint, total_lancamentos bigint, eh_voce boolean)\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\n  with totais as (\r\n    select\r\n      p.id,\r\n      coalesce(nullif(trim(p.nome), ''), 'Membro sem nome') as nome,\r\n      coalesce(sum(l.pontos), 0) as pontos,\r\n      count(l.id) as total_lancamentos\r\n    from public.perfis p\r\n    left join public.lancamentos l\r\n      on l.membro_id = p.id\r\n     and l.excluido_em is null\r\n     and l.data_execucao between p_inicio and p_fim\r\n    where p.papel = 'membro'\r\n      and p.status = 'ativo'\r\n    group by p.id, p.nome\r\n  )\r\n  select\r\n    rank() over (order by pontos desc, total_lancamentos desc) as posicao,\r\n    nome,\r\n    pontos,\r\n    total_lancamentos,\r\n    (id = auth.uid()) as eh_voce\r\n  from totais\r\n  order by posicao, nome, id;\r\n$function$\n"
+		},
+		{
+			"nome": "usuario_e_coordenador",
+			"def": "CREATE OR REPLACE FUNCTION public.usuario_e_coordenador()\n RETURNS boolean\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\r\n  select exists (\r\n    select 1 from public.perfis\r\n    where id = auth.uid()\r\n    and papel = 'coordenador'\r\n    and status = 'ativo'\r\n  );\r\n$function$\n"
+		}
+	],
+	"triggers": [
+		{
+			"t": "lancamentos",
+			"nome": "ao_mudar_lancamento_avisar_ranking",
+			"quando": "AFTER",
+			"evento": "INSERT",
+			"acao": "EXECUTE FUNCTION avisar_mudanca_ranking()"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "ao_mudar_lancamento_avisar_ranking",
+			"quando": "AFTER",
+			"evento": "DELETE",
+			"acao": "EXECUTE FUNCTION avisar_mudanca_ranking()"
+		},
+		{
+			"t": "lancamentos",
+			"nome": "ao_mudar_lancamento_avisar_ranking",
+			"quando": "AFTER",
+			"evento": "UPDATE",
+			"acao": "EXECUTE FUNCTION avisar_mudanca_ranking()"
+		},
+		{
+			"t": "perfis",
+			"nome": "ao_mudar_perfil_avisar_ranking",
+			"quando": "AFTER",
+			"evento": "INSERT",
+			"acao": "EXECUTE FUNCTION avisar_mudanca_ranking()"
+		},
+		{
+			"t": "perfis",
+			"nome": "ao_mudar_perfil_avisar_ranking",
+			"quando": "AFTER",
+			"evento": "DELETE",
+			"acao": "EXECUTE FUNCTION avisar_mudanca_ranking()"
+		},
+		{
+			"t": "perfis",
+			"nome": "ao_mudar_perfil_avisar_ranking",
+			"quando": "AFTER",
+			"evento": "UPDATE",
+			"acao": "EXECUTE FUNCTION avisar_mudanca_ranking()"
+		}
+	]
+}
