@@ -11,14 +11,6 @@ import {
   IconeSettings,
 } from "@/components/icones"
 
-// Itens de navegação do Figma (Sidebar 151:256 e Barra de abas 162:3003).
-//
-// href   → para onde o item leva
-// ativoEm → caminhos que deixam o item marcado como ativo
-//           ("/" só vale para a página inicial exata)
-//
-// Escondidos até haver back-end (handoff §0.13): "Solicitações" e o sino.
-
 export const MENU_MEMBRO = [
   { rotulo: "Visão geral", href: "/", icone: IconeHome, ativoEm: ["/", "/minhas-conquistas"] },
   { rotulo: "Meu extrato", href: "/extrato", icone: IconeActivity, ativoEm: ["/extrato"] },
@@ -55,14 +47,12 @@ export const ABAS_COORDENADOR = [
   },
 ]
 
-// Diz se um item deve aparecer como ativo para o caminho atual.
 export function estaAtivo(item, caminho) {
   return item.ativoEm.some((prefixo) =>
     prefixo === "/" ? caminho === "/" : caminho === prefixo || caminho.startsWith(prefixo + "/")
   )
 }
 
-// Texto do cargo exibido abaixo do nome (handoff §0.12).
 export function rotuloPapel(papel) {
   return papel === "coordenador" ? "Coordenação" : "Membro PET"
 }

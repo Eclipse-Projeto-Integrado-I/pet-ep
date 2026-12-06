@@ -1,4 +1,3 @@
-// Ícones do PET-EP Gamifica.
 function Icone({ tamanho = 24, className = "", children }) {
   return (
     <svg
@@ -19,7 +18,6 @@ function Icone({ tamanho = 24, className = "", children }) {
   )
 }
 
-// ícone/home
 export function IconeHome(props) {
   return (
     <Icone {...props}>
@@ -30,7 +28,6 @@ export function IconeHome(props) {
   )
 }
 
-// ícone/chart
 export function IconeChart(props) {
   return (
     <Icone {...props}>
@@ -42,7 +39,6 @@ export function IconeChart(props) {
   )
 }
 
-// ícone/users
 export function IconeUsers(props) {
   return (
     <Icone {...props}>
@@ -54,7 +50,6 @@ export function IconeUsers(props) {
   )
 }
 
-// ícone/activity
 export function IconeActivity(props) {
   return (
     <Icone {...props}>
@@ -64,7 +59,6 @@ export function IconeActivity(props) {
   )
 }
 
-// ícone/plus
 export function IconePlus(props) {
   return (
     <Icone {...props}>
@@ -74,7 +68,6 @@ export function IconePlus(props) {
   )
 }
 
-// ícone/award
 export function IconeAward(props) {
   return (
     <Icone {...props}>
@@ -84,7 +77,6 @@ export function IconeAward(props) {
   )
 }
 
-// ícone/inbox
 export function IconeInbox(props) {
   return (
     <Icone {...props}>
@@ -94,7 +86,6 @@ export function IconeInbox(props) {
   )
 }
 
-// ícone/search
 export function IconeSearch(props) {
   return (
     <Icone {...props}>
@@ -104,7 +95,6 @@ export function IconeSearch(props) {
   )
 }
 
-// ícone/bell
 export function IconeBell(props) {
   return (
     <Icone {...props}>
@@ -114,7 +104,6 @@ export function IconeBell(props) {
   )
 }
 
-// ícone/chevron (aponta para a direita; use rotate-180 para "Voltar")
 export function IconeChevron(props) {
   return (
     <Icone {...props}>
@@ -123,7 +112,6 @@ export function IconeChevron(props) {
   )
 }
 
-// ícone/chevronDown
 export function IconeChevronDown(props) {
   return (
     <Icone {...props}>
@@ -132,7 +120,6 @@ export function IconeChevronDown(props) {
   )
 }
 
-// ícone/arrow
 export function IconeArrow(props) {
   return (
     <Icone {...props}>
@@ -142,7 +129,6 @@ export function IconeArrow(props) {
   )
 }
 
-// ícone/logout
 export function IconeLogout(props) {
   return (
     <Icone {...props}>
@@ -153,7 +139,6 @@ export function IconeLogout(props) {
   )
 }
 
-// ícone/calendar
 export function IconeCalendar(props) {
   return (
     <Icone {...props}>
@@ -163,7 +148,6 @@ export function IconeCalendar(props) {
   )
 }
 
-// ícone/trophy
 export function IconeTrophy(props) {
   return (
     <Icone {...props}>
@@ -174,7 +158,6 @@ export function IconeTrophy(props) {
   )
 }
 
-// ícone/sparkles
 export function IconeSparkles(props) {
   return (
     <Icone {...props}>
@@ -184,7 +167,6 @@ export function IconeSparkles(props) {
   )
 }
 
-// ícone/clock
 export function IconeClock(props) {
   return (
     <Icone {...props}>
@@ -194,7 +176,6 @@ export function IconeClock(props) {
   )
 }
 
-// ícone/edit
 export function IconeEdit(props) {
   return (
     <Icone {...props}>
@@ -204,7 +185,6 @@ export function IconeEdit(props) {
   )
 }
 
-// ícone/trash
 export function IconeTrash(props) {
   return (
     <Icone {...props}>
@@ -213,7 +193,6 @@ export function IconeTrash(props) {
   )
 }
 
-// ícone/check
 export function IconeCheck(props) {
   return (
     <Icone {...props}>
@@ -222,7 +201,6 @@ export function IconeCheck(props) {
   )
 }
 
-// ícone/close
 export function IconeClose(props) {
   return (
     <Icone {...props}>
@@ -231,7 +209,6 @@ export function IconeClose(props) {
   )
 }
 
-// ícone/upload
 export function IconeUpload(props) {
   return (
     <Icone {...props}>
@@ -241,7 +218,6 @@ export function IconeUpload(props) {
   )
 }
 
-// ícone/file
 export function IconeFile(props) {
   return (
     <Icone {...props}>
@@ -251,7 +227,6 @@ export function IconeFile(props) {
   )
 }
 
-// ícone/settings
 export function IconeSettings(props) {
   return (
     <Icone {...props}>
@@ -261,7 +236,6 @@ export function IconeSettings(props) {
   )
 }
 
-// ícone/alert
 export function IconeAlert(props) {
   return (
     <Icone {...props}>
@@ -271,7 +245,6 @@ export function IconeAlert(props) {
   )
 }
 
-// ícone/filter
 export function IconeFilter(props) {
   return (
     <Icone {...props}>
@@ -280,7 +253,6 @@ export function IconeFilter(props) {
   )
 }
 
-// ícone/mail
 export function IconeMail(props) {
   return (
     <Icone {...props}>
@@ -290,7 +262,6 @@ export function IconeMail(props) {
   )
 }
 
-// ícone/eye
 export function IconeEye(props) {
   return (
     <Icone {...props}>
@@ -300,7 +271,6 @@ export function IconeEye(props) {
   )
 }
 
-// ícone/lock
 export function IconeLock(props) {
   return (
     <Icone {...props}>
@@ -310,7 +280,6 @@ export function IconeLock(props) {
   )
 }
 
-// ícone/help
 export function IconeHelp(props) {
   return (
     <Icone {...props}>

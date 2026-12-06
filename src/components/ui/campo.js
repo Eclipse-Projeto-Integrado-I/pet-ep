@@ -1,34 +1,17 @@
 import { IconeAlert, IconeChevronDown } from "@/components/icones"
 import { FOCO_CAMPO } from "./estados-interacao"
 
-// Campo do Figma (componente "Campo"): rótulo + caixa.
-// Desktop: rótulo 18, texto 18, caixa 20×16. Mobile: rótulo 15, texto 16, caixa 20×13.
-//
-// O campo de verdade (input, select ou textarea) continua sendo do formulário:
-// TODAS as props extras (name, defaultValue, required, type, placeholder…)
-// são repassadas para ele sem mudança.
-//
-// Exemplos:
-//   <Campo rotulo="Nome completo *" name="nome" defaultValue={membro.nome} />
-//   <Campo rotulo="E-mail *" name="email" type="email" icone={IconeMail} />
-//   <Campo rotulo="Data *" name="data" type="date" />
-//   <Campo como="select" rotulo="Atividade *" name="atividade">
-//     <option value="1">…</option>
-//   </Campo>
-//   <Campo como="textarea" rotulo="Descrição" name="descricao" />
-//   <Campo rotulo="Nome *" name="nome" erro="Informe o nome completo." />
-
 export default function Campo({
   rotulo,
   id,
   como = "input",
   icone: Icone = null,
+  acessorio = null,
   erro,
   children,
   className = "",
   ...resto
 }) {
-  // O id liga o <label> ao campo. Se não vier, usa o name.
   const idCampo = id ?? resto.name
 
   const borda = erro ? "border-2 border-pet-erro" : "border-[1.5px] border-pet-cinza-escuro"
@@ -72,10 +55,11 @@ export default function Campo({
             <IconeChevronDown tamanho={22} className="pointer-events-none" />
           )}
           {Icone && <Icone tamanho={22} />}
+          {acessorio}
         </div>
       </div>
 
-      {erro && (
+      {typeof erro === "string" && erro && (
         <p className="flex items-center gap-[6px] text-[13px] md:text-[14px] font-semibold text-pet-erro">
           <IconeAlert tamanho={14} className="md:size-4" />
           {erro}

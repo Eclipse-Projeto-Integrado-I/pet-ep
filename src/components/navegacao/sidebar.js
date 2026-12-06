@@ -7,8 +7,6 @@ import { logout } from "@/app/login/actions"
 import MenuSidebar from "./menu-sidebar"
 import { rotuloPapel } from "./itens-menu"
 
-// Sidebar do desktop (componente "Sidebar" 151:256, perfis Membro e Coordenador).
-// Largura 355px, fundo escuro, fixa na altura da tela.
 export default function Sidebar({ nome, papel }) {
   const coordenador = papel === "coordenador"
   const IconePerfil = coordenador ? IconeSettings : IconeUsers
@@ -24,7 +22,6 @@ export default function Sidebar({ nome, papel }) {
         unoptimized
       />
 
-      {/* Perfil de acesso */}
       <div className="mt-10 flex w-full items-center gap-[10px] rounded-xl bg-pet-branco/8 px-4 py-[10px]">
         <IconePerfil tamanho={20} />
         <p className="text-[16px] font-bold">
@@ -38,10 +35,8 @@ export default function Sidebar({ nome, papel }) {
 
       <MenuSidebar papel={papel} />
 
-      {/* Espaçador: empurra o bloco do usuário para o rodapé */}
       <div className="flex-1" />
 
-      {/* Bloco do usuário: abre o Perfil; o ícone ao lado faz logout */}
       <div className="flex w-full items-center gap-[14px] border-t border-pet-branco pt-5">
         <Link href="/perfil" className={`flex min-w-0 flex-1 items-center gap-[14px] rounded-xl ${FOCO}`}>
           <Avatar nome={nome} />

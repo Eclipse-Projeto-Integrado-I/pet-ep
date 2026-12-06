@@ -1,11 +1,3 @@
-// Avatar do Figma: iniciais sobre turquesa.
-// As iniciais ocupam 36% do diâmetro (handoff §2).
-//
-// Exemplos:
-//   <Avatar nome="Lucas Almeida" />            → "LA", 48px
-//   <Avatar nome="Mariana Costa" tamanho={36} />
-
-// Pega a primeira letra do primeiro e do último nome.
 function iniciaisDe(nome = "") {
   const partes = nome.trim().split(/\s+/).filter(Boolean)
   if (partes.length === 0) return "?"

@@ -4,13 +4,6 @@ import { useState } from "react"
 import { IconeAlert, IconeCheck, IconeClose } from "@/components/icones"
 import { FOCO } from "./estados-interacao"
 
-// Toast do Figma (componente "Toast"): Sucesso ou Erro.
-// Desktop: canto inferior direito. Mobile: acima da barra de abas.
-// Fecha só pelo X (sem tempo automático). Sem "Desfazer" (handoff §6).
-//
-// Exemplo (erro que já vem na URL, ex.: ?erro=...):
-//   {erro && <Toast tipo="erro" mensagem={erro} />}
-
 export default function Toast({ tipo = "sucesso", mensagem }) {
   const [aberto, setAberto] = useState(true)
 
