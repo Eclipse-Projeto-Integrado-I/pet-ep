@@ -7,7 +7,7 @@ import { logout } from "@/app/login/actions"
 import MenuSidebar from "./menu-sidebar"
 import { rotuloPapel } from "./itens-menu"
 
-export default function Sidebar({ nome, papel }) {
+export default function Sidebar({ nome, papel, pendentes = 0 }) {
   const coordenador = papel === "coordenador"
   const IconePerfil = coordenador ? IconeSettings : IconeUsers
 
@@ -23,7 +23,7 @@ export default function Sidebar({ nome, papel }) {
           unoptimized
           className="mb-5"
         />
-        <MenuSidebar papel={papel} compacto />
+        <MenuSidebar papel={papel} pendentes={pendentes} compacto />
         <div className="flex-1" />
         <Link href="/perfil" aria-label="Meu perfil" title={nome} className={`rounded-full ${FOCO}`}>
           <Avatar nome={nome} tamanho={40} />
@@ -40,7 +40,7 @@ export default function Sidebar({ nome, papel }) {
 
         <p className="mt-8 mb-[14px] text-[14px] font-bold tracking-[0.1em] uppercase">Menu principal</p>
 
-        <MenuSidebar papel={papel} />
+        <MenuSidebar papel={papel} pendentes={pendentes} />
 
         <div className="flex-1" />
 

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { ABAS_COORDENADOR, ABAS_MEMBRO, estaAtivo } from "./itens-menu"
 import { FOCO } from "@/components/ui/estados-interacao"
 
-export default function BarraAbas({ papel }) {
+export default function BarraAbas({ papel, pendentes = 0 }) {
   const caminho = usePathname()
   const abas = papel === "coordenador" ? ABAS_COORDENADOR : ABAS_MEMBRO
 
@@ -26,11 +26,16 @@ export default function BarraAbas({ papel }) {
             className={`flex h-[60px] min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl text-pet-escuro ${FOCO}`}
           >
             <span
-              className={`flex h-8 w-14 items-center justify-center rounded-2xl ${
+              className={`relative flex h-8 w-14 items-center justify-center rounded-2xl ${
                 ativo ? "bg-pet-destaque-1" : ""
               }`}
             >
               <Icone tamanho={22} />
+              {aba.contador && pendentes > 0 && (
+                <span className="absolute -top-1 right-2 flex size-[18px] items-center justify-center rounded-full bg-pet-destaque-2 text-[11px] font-extrabold">
+                  {pendentes}
+                </span>
+              )}
             </span>
             <span className={`text-[12px] ${ativo ? "font-extrabold" : "font-semibold opacity-70"}`}>
               {aba.rotulo}

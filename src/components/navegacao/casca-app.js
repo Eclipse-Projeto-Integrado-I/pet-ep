@@ -39,9 +39,18 @@ export default async function CascaApp({
   const nome = nomeParaExibir(perfil)
   const papel = perfil?.papel
 
+  let pendentes = 0
+  if (papel === "coordenador") {
+    const { count } = await supabase
+      .from("solicitacoes_ajuste")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pendente")
+    pendentes = count ?? 0
+  }
+
   return (
     <div className="flex min-h-screen w-full lg:grid lg:grid-cols-[auto_1fr]">
-      <Sidebar nome={nome} papel={papel} />
+      <Sidebar nome={nome} papel={papel} pendentes={pendentes} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopoMobile
@@ -80,7 +89,7 @@ export default async function CascaApp({
         </main>
       </div>
 
-      <BarraAbas papel={papel} />
+      <BarraAbas papel={papel} pendentes={pendentes} />
     </div>
   )
 }

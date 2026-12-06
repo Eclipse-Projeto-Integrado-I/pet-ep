@@ -9,6 +9,7 @@ import {
   IconeAward,
   IconeCalendar,
   IconeSettings,
+  IconeInbox,
 } from "@/components/icones"
 
 export const MENU_MEMBRO = [
@@ -25,6 +26,7 @@ export const MENU_COORDENADOR = [
   { rotulo: "Atividades", href: "/atividades", icone: IconeFile, ativoEm: ["/atividades"] },
   { rotulo: "Lançar pontos", href: "/lancamentos/novo", icone: IconePlus, ativoEm: ["/lancamentos"] },
   { rotulo: "Conquistas", href: "/conquistas", icone: IconeAward, ativoEm: ["/conquistas"] },
+  { rotulo: "Solicitações", href: "/solicitacoes", icone: IconeInbox, ativoEm: ["/solicitacoes"], contador: true },
   { rotulo: "Semestre letivo", href: "/semestres", icone: IconeCalendar, ativoEm: ["/semestres"] },
 ]
 
@@ -38,6 +40,7 @@ export const ABAS_MEMBRO = [
 export const ABAS_COORDENADOR = [
   { rotulo: "Início", href: "/", icone: IconeHome, ativoEm: ["/"] },
   { rotulo: "Lançar", href: "/lancamentos/novo", icone: IconePlus, ativoEm: ["/lancamentos"] },
+  { rotulo: "Solicitações", href: "/solicitacoes", icone: IconeInbox, ativoEm: ["/solicitacoes"], contador: true },
   { rotulo: "Ranking", href: "/ranking", icone: IconeChart, ativoEm: ["/ranking", "/podio"] },
   {
     rotulo: "Mais",
