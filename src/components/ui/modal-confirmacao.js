@@ -7,10 +7,10 @@ import Botao from "./botao"
 import Aviso from "./aviso"
 import { FOCO } from "./estados-interacao"
 
-function BotaoConfirmar({ variante, icone, texto, textoEnviando }) {
+function BotaoConfirmar({ variante, icone, texto, textoEnviando, desabilitado }) {
   const { pending } = useFormStatus()
   return (
-    <Botao type="submit" variante={variante} icone={icone} disabled={pending} className="w-full lg:w-auto">
+    <Botao type="submit" variante={variante} icone={icone} disabled={pending || desabilitado} className="w-full lg:w-auto">
       {pending ? textoEnviando : texto}
     </Botao>
   )
@@ -25,6 +25,9 @@ export default function ModalConfirmacao({
   descricao,
   aviso,
   tipoAviso = "alerta",
+  iconeAviso,
+  avisoPrimeiro = false,
+  desabilitado = false,
   textoConfirmar,
   iconeConfirmar,
   variante = "perigo",
@@ -89,8 +92,12 @@ export default function ModalConfirmacao({
 
           {(aviso || children) && (
             <div className="flex flex-col gap-4 lg:gap-6">
-              {aviso && <Aviso tipo={tipoAviso}>{aviso}</Aviso>}
-              {children && <div className="order-first lg:order-last">{children}</div>}
+              {aviso && (
+                <Aviso tipo={tipoAviso} icone={iconeAviso}>
+                  {aviso}
+                </Aviso>
+              )}
+              {children && <div className={avisoPrimeiro ? "" : "order-first lg:order-last"}>{children}</div>}
             </div>
           )}
 
@@ -100,6 +107,7 @@ export default function ModalConfirmacao({
               icone={iconeConfirmar}
               texto={textoConfirmar}
               textoEnviando={textoEnviando}
+              desabilitado={desabilitado}
             />
             <Botao variante="secundario" onClick={fechar} className="w-full lg:w-auto">
               Cancelar

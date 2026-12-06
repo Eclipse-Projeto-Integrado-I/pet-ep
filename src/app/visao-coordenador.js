@@ -5,15 +5,78 @@ import CascaApp from "@/components/navegacao/casca-app"
 import CardIndicador from "@/components/ui/card-indicador"
 import Botao from "@/components/ui/botao"
 import { FOCO } from "@/components/ui/estados-interacao"
+import Avatar from "@/components/ui/avatar"
+import Badge from "@/components/ui/badge"
 import {
   IconeActivity,
   IconeCalendar,
   IconeChevron,
   IconeFile,
+  IconeInbox,
   IconePlus,
   IconeUsers,
 } from "@/components/icones"
-import { diasEntre, hojeEmFortaleza, numero, periodoCurto, primeiroNome, semestreAtivo } from "@/components/formatos"
+import {
+  dataCurta,
+  diaDoMomento,
+  diasEntre,
+  hojeEmFortaleza,
+  nomeParaExibir,
+  numero,
+  periodoCurto,
+  primeiroNome,
+  semestreAtivo,
+} from "@/components/formatos"
+
+function quandoFoi(momento, hoje) {
+  const dia = diaDoMomento(momento)
+  const dias = diasEntre(dia, hoje)
+  if (dias === 0) return "Hoje"
+  if (dias === 1) return "Ontem"
+  return dataCurta(dia)
+}
+
+function SolicitacoesRecentes({ solicitacoes, hoje }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-[20px] bg-pet-branco px-8 py-7 text-pet-escuro shadow-card">
+      <div className="flex items-end gap-4">
+        <div className="flex flex-1 flex-col gap-1">
+          <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Aguardando revisão</p>
+          <h2 className="text-h2">Solicitações recentes</h2>
+        </div>
+        <Link href="/solicitacoes" className={`rounded text-[17px] font-bold underline underline-offset-4 ${FOCO}`}>
+          Ver todas
+        </Link>
+      </div>
+      {solicitacoes.length === 0 ? (
+        <p className="py-4 text-[17px] font-medium opacity-65">Nenhuma solicitação aguardando sua decisão.</p>
+      ) : (
+        <ul className="flex flex-col">
+          {solicitacoes.map((s) => (
+            <li
+              key={s.id}
+              className="flex items-center gap-4 border-b-[1.5px] border-pet-cinza-claro py-4 last:border-b-0"
+            >
+              <Avatar nome={nomeParaExibir(s.membro)} tamanho={44} />
+              <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                <p className="truncate text-[18px] font-bold">{nomeParaExibir(s.membro)}</p>
+                <p className="truncate text-[15px] font-medium opacity-60">
+                  {s.lancamento?.atividade?.nome ?? "—"} · {quandoFoi(s.created_at, hoje)}
+                </p>
+              </div>
+              <Badge status="pendente" />
+              <p className="w-[130px] text-right text-[17px] font-extrabold whitespace-nowrap">
+                {s.pontos_sugeridos === null
+                  ? `${numero(s.pontos_atuais)} pts`
+                  : `${numero(s.pontos_atuais)} → ${numero(s.pontos_sugeridos)} pts`}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
 
 const ATALHOS = [
   { titulo: "Lançar pontuação", texto: "Individual ou em lote", href: "/lancamentos/novo", icone: IconePlus },
@@ -23,7 +86,7 @@ const ATALHOS = [
 
 function saudacaoPorHorario() {
   const hora = Number(
-    new Date().toLocaleString("en-US", { timeZone: "America/Fortaleza", hour: "numeric", hour12: false })
+    new Date().toLocaleString("en-US", { timeZone: "America/Fortaleza", hour: "numeric", hour12: false }),
   )
   if (hora < 12) return "Bom dia"
   if (hora < 18) return "Boa tarde"
@@ -66,19 +129,15 @@ export default async function VisaoCoordenador({ nome }) {
 
   const { data: semestresBusca } = await supabase
     .from("semestres")
-    .select("id, nome, data_inicio, data_fim")
+    .select("id, nome, data_inicio, data_fim, encerrado_em")
     .lte("data_inicio", hoje)
     .order("data_inicio", { ascending: false })
 
   const semestres = semestresBusca ?? []
   const semestre = semestreAtivo(semestres, hoje)
 
-  const [ativos, novosNoSemestre, pontosMes, pontosMesAnterior] = await Promise.all([
-    supabase
-      .from("perfis")
-      .select("id", { count: "exact", head: true })
-      .eq("papel", "membro")
-      .eq("status", "ativo"),
+  const [ativos, novosNoSemestre, pontosMes, pontosMesAnterior, pendentes] = await Promise.all([
+    supabase.from("perfis").select("id", { count: "exact", head: true }).eq("papel", "membro").eq("status", "ativo"),
     semestre
       ? supabase
           .from("perfis")
@@ -100,7 +159,18 @@ export default async function VisaoCoordenador({ nome }) {
       .is("excluido_em", null)
       .gte("data_execucao", anterior.inicio)
       .lte("data_execucao", anterior.fim),
+    supabase
+      .from("solicitacoes_ajuste")
+      .select(
+        "id, created_at, pontos_atuais, pontos_sugeridos, membro:perfis!membro_id ( nome, email ), lancamento:lancamentos ( atividade:atividades ( nome ) )",
+        { count: "exact" },
+      )
+      .eq("status", "pendente")
+      .order("created_at", { ascending: false })
+      .limit(3),
   ])
+
+  const totalPendentes = pendentes.count ?? 0
 
   const totalAtivos = ativos.count ?? 0
   const notaAtivos = novosNoSemestre.count ? `+${novosNoSemestre.count} neste semestre` : null
@@ -147,6 +217,14 @@ export default async function VisaoCoordenador({ nome }) {
           <p className="text-[22px] font-extrabold">{numero(totalMes)}</p>
           <p className="text-[12px] font-semibold opacity-75">Pontos no mês</p>
         </div>
+        <Link
+          href="/solicitacoes"
+          className={`flex flex-col gap-[6px] rounded-2xl bg-pet-branco p-3 text-pet-escuro shadow-card ${FOCO}`}
+        >
+          <IconeInbox tamanho={20} />
+          <p className="text-[22px] font-extrabold">{numero(totalPendentes)}</p>
+          <p className="text-[12px] font-semibold opacity-75">Pendentes</p>
+        </Link>
       </div>
 
       <div className="lg:hidden">
@@ -157,7 +235,18 @@ export default async function VisaoCoordenador({ nome }) {
 
       <div className="hidden grid-cols-3 gap-5 lg:grid 3xl:gap-[29px]">
         <CardIndicador rotulo="Membros ativos" valor={numero(totalAtivos)} nota={notaAtivos} icone={IconeUsers} />
-        <CardIndicador rotulo="Pontos lançados no mês" valor={numero(totalMes)} nota={notaPontos} icone={IconeActivity} />
+        <CardIndicador
+          rotulo="Pontos lançados no mês"
+          valor={numero(totalMes)}
+          nota={notaPontos}
+          icone={IconeActivity}
+        />
+        <CardIndicador
+          rotulo="Ajustes pendentes"
+          valor={numero(totalPendentes)}
+          nota={totalPendentes > 0 ? "Requer sua atenção" : "Nenhuma pendência"}
+          icone={IconeInbox}
+        />
       </div>
 
       <div className="hidden grid-cols-3 gap-5 lg:grid 3xl:gap-[29px]">
@@ -183,12 +272,10 @@ export default async function VisaoCoordenador({ nome }) {
       </div>
 
       <div className="hidden gap-5 lg:grid 3xl:grid-cols-[924fr_470fr] 3xl:gap-[29px]">
-        <div aria-hidden="true" className="hidden 3xl:block" />
+        <SolicitacoesRecentes solicitacoes={pendentes.data ?? []} hoje={hoje} />
         {semestre && andamento ? (
           <section className="flex flex-col gap-[14px] rounded-[20px] bg-pet-escuro px-8 py-7 text-pet-branco shadow-card">
-            <p className="text-[14px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">
-              Semestre atual
-            </p>
+            <p className="text-[14px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">Semestre atual</p>
             <p className="text-display">{semestre.nome}</p>
             <div className="flex items-center gap-3">
               <IconeCalendar className="text-pet-destaque-2" />

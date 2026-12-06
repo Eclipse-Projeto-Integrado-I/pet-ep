@@ -6,13 +6,13 @@ const FUNDOS = {
   info: "bg-pet-destaque-1/14",
 }
 
-export default function Aviso({ tipo = "erro", children, className = "" }) {
+export default function Aviso({ tipo = "erro", icone: Icone = IconeAlert, children, className = "" }) {
   return (
     <div
       role={tipo === "erro" ? "alert" : undefined}
       className={`flex items-center gap-[10px] lg:gap-[14px] rounded-xl lg:rounded-[14px] px-[14px] py-3 lg:px-5 lg:py-4 ${FUNDOS[tipo]} ${className}`}
     >
-      <IconeAlert tamanho={20} className="lg:size-6" />
+      <Icone tamanho={20} className="shrink-0 lg:size-6" />
       <p className="flex-1 text-[14px] lg:text-[17px] font-semibold text-pet-escuro">{children}</p>
     </div>
   )

@@ -24,6 +24,10 @@ const MENSAGENS = {
   "semestre-cadastrado": "Semestre cadastrado.",
   "semestre-salvo": "Configurações salvas.",
   "semestre-excluido": "Semestre excluído.",
+  "semestre-encerrado": "Semestre encerrado.",
+  "solicitacao-enviada": "Solicitação enviada.",
+  "solicitacao-aprovada": "Solicitação aprovada. Pontos atualizados.",
+  "solicitacao-rejeitada": "Solicitação rejeitada.",
 }
 
 export default function ToastOk() {
