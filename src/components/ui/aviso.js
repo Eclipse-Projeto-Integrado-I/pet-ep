@@ -3,6 +3,7 @@ import { IconeAlert } from "@/components/icones"
 const FUNDOS = {
   erro: "bg-pet-erro/16 md:bg-pet-erro/12",
   alerta: "bg-pet-destaque-2/35",
+  info: "bg-pet-destaque-1/14",
 }
 
 export default function Aviso({ tipo = "erro", children, className = "" }) {
