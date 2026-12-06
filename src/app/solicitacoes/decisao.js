@@ -110,7 +110,7 @@ export function AprovarSolicitacao({ solicitacao, saldo, variante = "desktop" })
           {saldo !== null && valido && (
             <Aviso tipo="info" icone={IconeSparkles}>
               Saldo de {nome} no semestre: {numero(saldo)} → {numero(saldo - solicitacao.pontos_atuais + novo)} pts. O
-              ranking será atualizado em tempo real.
+              ranking será atualizado em tempo real e o membro será avisado no sistema.
             </Aviso>
           )}
 

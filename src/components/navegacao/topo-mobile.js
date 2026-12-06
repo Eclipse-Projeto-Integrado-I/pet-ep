@@ -3,8 +3,18 @@ import Link from "next/link"
 import Avatar from "@/components/ui/avatar"
 import { FOCO } from "@/components/ui/estados-interacao"
 import { IconeChevron } from "@/components/icones"
+import Sino from "./sino"
 
-export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo, descricao, voltar, acaoTitulo }) {
+export default function TopoMobile({
+  nome,
+  variante = "titulo",
+  eyebrow,
+  titulo,
+  descricao,
+  voltar,
+  acaoTitulo,
+  naoLidas = 0,
+}) {
   const saudacao = variante === "saudacao"
 
   return (
@@ -32,6 +42,7 @@ export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo,
           unoptimized
         />
         <div className="flex-1" />
+        <Sino naoLidas={naoLidas} />
         <Link href="/perfil" aria-label="Meu perfil" className={`rounded-full ${FOCO}`}>
           <Avatar nome={nome} tamanho={36} />
         </Link>
@@ -40,9 +51,7 @@ export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo,
       {saudacao ? (
         <div className="flex flex-col gap-1">
           {eyebrow && (
-            <p className="text-[12px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">
-              {eyebrow}
-            </p>
+            <p className="text-[12px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">{eyebrow}</p>
           )}
           <h1 className="text-[26px] font-bold">{titulo}</h1>
           {descricao && <p className="text-[14px] font-medium opacity-75">{descricao}</p>}

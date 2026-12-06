@@ -78,6 +78,7 @@ function lerConfiguracoes(formData) {
     return {
         zerar_ranking: formData.get("zerar_ranking") === "1",
         publicar_podio: formData.get("publicar_podio") === "1",
+        lembrar_membros: formData.get("lembrar_membros") === "1",
     }
 }
 

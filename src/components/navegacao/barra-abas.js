@@ -37,9 +37,7 @@ export default function BarraAbas({ papel, pendentes = 0 }) {
                 </span>
               )}
             </span>
-            <span className={`text-[12px] ${ativo ? "font-extrabold" : "font-semibold opacity-70"}`}>
-              {aba.rotulo}
-            </span>
+            <span className={`text-[12px] ${ativo ? "font-extrabold" : "font-semibold opacity-70"}`}>{aba.rotulo}</span>
           </Link>
         )
       })}

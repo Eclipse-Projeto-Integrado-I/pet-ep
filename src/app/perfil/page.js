@@ -8,7 +8,15 @@ import Badge from "@/components/ui/badge"
 import Botao from "@/components/ui/botao"
 import CardIndicador from "@/components/ui/card-indicador"
 import { FOCO, HOVER } from "@/components/ui/estados-interacao"
-import { IconeAward, IconeChevron, IconeHelp, IconeLogout, IconeMail, IconeSparkles } from "@/components/icones"
+import {
+  IconeAward,
+  IconeBell,
+  IconeChevron,
+  IconeHelp,
+  IconeLogout,
+  IconeMail,
+  IconeSparkles,
+} from "@/components/icones"
 import { dataComAno, hojeEmFortaleza, nomeParaExibir, numero, semestreAtivo } from "@/components/formatos"
 
 const EMAIL_DIRETORIA = "gg.petproducao@ufc.br"
@@ -124,7 +132,9 @@ export default async function PerfilPage() {
     >
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[470fr_924fr] lg:items-start lg:gap-5 3xl:gap-[29px]">
         <section className="flex flex-col items-center gap-3 rounded-2xl bg-pet-branco p-5 text-center text-pet-escuro shadow-card lg:gap-4 lg:rounded-[20px] lg:p-8">
-          <div className={`flex w-full items-center gap-4 text-left lg:flex-col lg:text-center ${membro ? "" : "flex-col text-center"}`}>
+          <div
+            className={`flex w-full items-center gap-4 text-left lg:flex-col lg:text-center ${membro ? "" : "flex-col text-center"}`}
+          >
             <Avatar nome={nome} tamanho={membro ? 72 : 88} className="lg:hidden" />
             <span className="hidden lg:block">
               <Avatar nome={nome} tamanho={112} />
@@ -152,7 +162,10 @@ export default async function PerfilPage() {
                   [semestre && eu ? `${eu.posicao}º` : "—", "Posição"],
                   [String(conquistadas), "Badges"],
                 ].map(([valor, rotulo]) => (
-                  <div key={rotulo} className="flex flex-col items-center gap-1 rounded-[14px] bg-pet-branco p-3 text-pet-escuro shadow-card">
+                  <div
+                    key={rotulo}
+                    className="flex flex-col items-center gap-1 rounded-[14px] bg-pet-branco p-3 text-pet-escuro shadow-card"
+                  >
                     <span className="text-[20px] font-extrabold">{valor}</span>
                     <span className="text-[13px] font-medium opacity-70">{rotulo}</span>
                   </div>
@@ -191,6 +204,12 @@ export default async function PerfilPage() {
                 />
               </div>
             )}
+            <LinhaLink
+              href="/notificacoes"
+              icone={IconeBell}
+              titulo="Notificações"
+              descricao="Avisos de lançamentos, solicitações, conquistas e prazos."
+            />
             <LinhaLink
               href="/ajuda"
               icone={IconeHelp}
