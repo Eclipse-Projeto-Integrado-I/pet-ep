@@ -1,18 +1,22 @@
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
-import { cadastrarLancamentos } from "./actions"
-import SeletorMembros from "./seletor-membros"
-import BotaoCadastrar from "./botao-cadastrar"
+import CascaApp from "@/components/navegacao/casca-app"
+import Aviso from "@/components/ui/aviso"
+import EstadoVazio from "@/components/ui/estado-vazio"
+import { FOCO, FOCO_CAMPO, HOVER } from "@/components/ui/estados-interacao"
+import { IconeActivity, IconeClock, IconeSearch } from "@/components/icones"
+import { hojeEmFortaleza } from "@/components/formatos"
+import TabelaLancamentos from "../tabela-lancamentos"
+import FormularioLancamento from "./formulario-lancamento"
 
 export default async function NovoLancamentoPage({ searchParams }) {
   const sp = await searchParams
   const erro = sp?.erro
+  const modo = sp?.modo === "lote" ? "lote" : "individual"
 
   const supabase = await createClient()
 
-  // Só membros ativos e atividades ativas podem receber/gerar lançamentos.
-  // É aqui que a inativação construída nas fases anteriores passa a ter efeito.
-  const [{ data: membros }, { data: atividades }] = await Promise.all([
+  const [{ data: membros }, { data: atividades }, { data: ultimos }] = await Promise.all([
     supabase
       .from("perfis")
       .select("id, nome, email")
@@ -24,88 +28,86 @@ export default async function NovoLancamentoPage({ searchParams }) {
       .select("id, nome, pontuacao")
       .eq("status", "ativo")
       .order("nome", { ascending: true }),
+    supabase
+      .from("lancamentos")
+      .select(
+        `
+        id,
+        pontos,
+        data_execucao,
+        membro:perfis!membro_id ( nome, email ),
+        atividade:atividades ( nome )
+      `
+      )
+      .is("excluido_em", null)
+      .order("data_execucao", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(5),
   ])
 
-  const hoje = new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/Fortaleza",
-  })
-
+  const hoje = hojeEmFortaleza()
   const semDados = !membros?.length || !atividades?.length
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-md mx-auto">
+    <CascaApp
+      eyebrow="Registro de atividade"
+      titulo="Lançamento de pontuação"
+      tituloMobile="Lançar pontuação"
+      descricao="Registre pontos individuais ou coletivos. A pontuação vem da atividade selecionada."
+      acaoTituloMobile={
         <Link
           href="/lancamentos"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
+          className={`inline-flex shrink-0 items-center gap-2 rounded-full border-2 border-pet-branco px-[14px] py-2 text-[15px] font-bold ${HOVER} ${FOCO}`}
         >
-          ← Voltar para lançamentos
+          <IconeClock tamanho={20} />
+          Histórico
         </Link>
+      }
+    >
+      {erro && <Aviso>{erro}</Aviso>}
 
-        <h1 className="mt-4 font-bold text-3xl text-[#12192B]">Novo lançamento</h1>
-        <p className="mt-2 text-[#8892A6]">
-          Selecione um membro para um lançamento individual, ou vários para uma
-          atividade em grupo.
-        </p>
+      {semDados ? (
+        <EstadoVazio
+          icone={IconeActivity}
+          titulo="Ainda não dá para lançar pontos"
+          descricao="É necessário ter ao menos um membro ativo e uma atividade ativa cadastrados para registrar pontuação."
+        />
+      ) : (
+        <FormularioLancamento membros={membros} atividades={atividades} hoje={hoje} modoInicial={modo} />
+      )}
 
-        {semDados ? (
-          <p className="mt-8 text-[#8892A6]">
-            É necessário ter ao menos um membro ativo e uma atividade ativa
-            cadastrados para registrar pontuação.
-          </p>
-        ) : (
-          <form action={cadastrarLancamentos} className="mt-8 space-y-5">
-            <div>
-              <label
-                htmlFor="atividade"
-                className="block text-sm font-medium text-[#12192B] mb-1.5"
-              >
-                Atividade realizada
-              </label>
-              <select
-                id="atividade"
-                name="atividade"
-                required
-                defaultValue=""
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
-              >
-                <option value="" disabled>
-                  Selecione...
-                </option>
-                {atividades.map((atividade) => (
-                  <option key={atividade.id} value={atividade.id}>
-                    {atividade.nome} — {atividade.pontuacao} pts
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="dataExecucao"
-                className="block text-sm font-medium text-[#12192B] mb-1.5"
-              >
-                Data de execução
-              </label>
-              <input
-                id="dataExecucao"
-                name="dataExecucao"
-                type="date"
-                required
-                max={hoje}
-                defaultValue={hoje}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
-              />
-            </div>
-
-            <SeletorMembros membros={membros} />
-
-            {erro && <p className="text-sm text-red-600">{erro}</p>}
-
-            <BotaoCadastrar />
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card md:block">
+        <div className="flex items-center gap-6 px-8 py-6">
+          <div className="flex flex-1 flex-col gap-1">
+            <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Histórico</p>
+            <h2 className="text-[26px] font-bold">Últimos lançamentos</h2>
+          </div>
+          <form action="/lancamentos" className={`flex h-[52px] w-[360px] items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro px-[18px] ${FOCO_CAMPO}`}>
+            <IconeSearch tamanho={22} />
+            <input
+              type="search"
+              name="busca"
+              placeholder="Buscar lançamento…"
+              aria-label="Buscar lançamento"
+              className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/55"
+            />
           </form>
+        </div>
+
+        {ultimos?.length ? (
+          <>
+            <TabelaLancamentos lancamentos={ultimos} />
+            <div className="flex justify-end px-8 py-4">
+              <Link href="/lancamentos" className={`rounded-lg text-[16px] font-bold underline underline-offset-2 ${HOVER} ${FOCO}`}>
+                Ver histórico completo
+              </Link>
+            </div>
+          </>
+        ) : (
+          <EstadoVazio icone={IconeActivity} titulo="Nenhum lançamento registrado ainda" />
         )}
-      </div>
-    </div>
+      </section>
+    </CascaApp>
   )
 }

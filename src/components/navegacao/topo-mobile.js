@@ -4,7 +4,7 @@ import Avatar from "@/components/ui/avatar"
 import { FOCO } from "@/components/ui/estados-interacao"
 import { IconeChevron } from "@/components/icones"
 
-export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo, descricao, voltar }) {
+export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo, descricao, voltar, acaoTitulo }) {
   const saudacao = variante === "saudacao"
 
   return (
@@ -48,7 +48,10 @@ export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo,
           {descricao && <p className="text-[14px] font-medium opacity-75">{descricao}</p>}
         </div>
       ) : (
-        <h1 className="text-[24px] font-bold">{titulo}</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="min-w-0 flex-1 text-[24px] font-bold">{titulo}</h1>
+          {acaoTitulo}
+        </div>
       )}
     </header>
   )

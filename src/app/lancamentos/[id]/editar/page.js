@@ -1,8 +1,14 @@
 import { notFound } from "next/navigation"
-import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
+import { formatarData } from "@/lib/formatar-data"
+import CascaApp from "@/components/navegacao/casca-app"
+import PainelFormulario from "@/components/ui/painel-formulario"
+import Aviso from "@/components/ui/aviso"
+import Botao from "@/components/ui/botao"
+import { hojeEmFortaleza, nomeParaExibir } from "@/components/formatos"
 import { atualizarLancamento } from "../../actions"
 import BotaoSalvar from "./botao-salvar"
+import CamposEdicao from "./campos-edicao"
 
 export default async function EditarLancamentoPage({ params, searchParams }) {
   const { id } = await params
@@ -11,10 +17,9 @@ export default async function EditarLancamentoPage({ params, searchParams }) {
 
   const supabase = await createClient()
 
-  // Lançamentos excluídos não são editáveis: caem no 404.
   const { data: lancamento } = await supabase
     .from("lancamentos")
-    .select("id, membro_id, atividade_id, pontos, data_execucao")
+    .select("id, membro_id, atividade_id, pontos, data_execucao, created_at")
     .eq("id", id)
     .is("excluido_em", null)
     .single()
@@ -23,9 +28,6 @@ export default async function EditarLancamentoPage({ params, searchParams }) {
     notFound()
   }
 
-  // As listas trazem os ativos MAIS o membro/atividade atuais do lançamento,
-  // mesmo que hoje estejam inativos. Assim dá para corrigir só a data de um
-  // lançamento antigo sem ser forçado a trocar o membro ou a atividade.
   const [{ data: membros }, { data: atividades }] = await Promise.all([
     supabase
       .from("perfis")
@@ -39,98 +41,36 @@ export default async function EditarLancamentoPage({ params, searchParams }) {
       .order("nome", { ascending: true }),
   ])
 
-  const hoje = new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/Fortaleza",
-  })
+  const membroAtual = (membros ?? []).find((m) => m.id === lancamento.membro_id)
+  const lancadoEm = lancamento.created_at ? formatarData(String(lancamento.created_at).slice(0, 10)) : null
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-md mx-auto">
-        <Link
-          href="/lancamentos"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para lançamentos
-        </Link>
-
-        <h1 className="mt-4 font-bold text-3xl text-[#12192B]">Editar lançamento</h1>
-
-        <form action={atualizarLancamento} className="mt-8 space-y-5">
+    <CascaApp eyebrow="Registro de atividade" titulo="Histórico de lançamentos" voltarMobile="/lancamentos">
+      <PainelFormulario
+        eyebrow="Edição de lançamento"
+        titulo="Editar lançamento"
+        descricao={`${nomeParaExibir(membroAtual)}${lancadoEm ? ` · lançado em ${lancadoEm}` : ""}. Use para corrigir erros de digitação.`}
+        voltarPara="/lancamentos"
+        className="-mx-4 md:mx-auto"
+      >
+        <form action={atualizarLancamento} className="flex flex-col gap-4 md:gap-6">
           <input type="hidden" name="id" value={lancamento.id} />
-
-          <div>
-            <label
-              htmlFor="membro"
-              className="block text-sm font-medium text-[#12192B] mb-1.5"
-            >
-              Membro
-            </label>
-            <select
-              id="membro"
-              name="membro"
-              required
-              defaultValue={lancamento.membro_id}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
-            >
-              {membros?.map((membro) => (
-                <option key={membro.id} value={membro.id}>
-                  {membro.nome || membro.email}
-                  {membro.status === "inativo" ? " (inativo)" : ""}
-                </option>
-              ))}
-            </select>
+          {erro && <Aviso>{erro}</Aviso>}
+          <CamposEdicao
+            lancamento={lancamento}
+            membros={membros ?? []}
+            atividades={atividades ?? []}
+            hoje={hojeEmFortaleza()}
+          />
+          <Aviso tipo="alerta">O saldo do membro e o ranking serão recalculados.</Aviso>
+          <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+            <BotaoSalvar />
+            <Botao variante="secundario" href="/lancamentos" className="w-full md:w-auto">
+              Cancelar
+            </Botao>
           </div>
-
-          <div>
-            <label
-              htmlFor="atividade"
-              className="block text-sm font-medium text-[#12192B] mb-1.5"
-            >
-              Atividade realizada
-            </label>
-            <select
-              id="atividade"
-              name="atividade"
-              required
-              defaultValue={lancamento.atividade_id}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
-            >
-              {atividades?.map((atividade) => (
-                <option key={atividade.id} value={atividade.id}>
-                  {atividade.nome} — {atividade.pontuacao} pts
-                  {atividade.status === "inativo" ? " (inativa)" : ""}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-sm text-[#8892A6]">
-              Pontos atuais deste lançamento: {lancamento.pontos}. Eles só são
-              recalculados se você trocar a atividade.
-            </p>
-          </div>
-
-          <div>
-            <label
-              htmlFor="dataExecucao"
-              className="block text-sm font-medium text-[#12192B] mb-1.5"
-            >
-              Data de execução
-            </label>
-            <input
-              id="dataExecucao"
-              name="dataExecucao"
-              type="date"
-              required
-              max={hoje}
-              defaultValue={lancamento.data_execucao}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
-            />
-          </div>
-
-          {erro && <p className="text-sm text-red-600">{erro}</p>}
-
-          <BotaoSalvar />
         </form>
-      </div>
-    </div>
+      </PainelFormulario>
+    </CascaApp>
   )
 }
