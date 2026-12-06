@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { categoriaValida } from "@/components/categorias"
 
 // Atualiza os dados de uma atividade existente.
 // A foto só é alterada se uma nova for realmente enviada. Se o campo
@@ -12,6 +13,11 @@ export async function atualizarAtividade(formData) {
   const nome = formData.get("nome")
   const descricao = formData.get("descricao")
   const pontuacao = formData.get("pontuacao")
+  const categoria = categoriaValida(formData.get("categoria"))
+
+  if (!categoria) {
+    redirect(`/atividades/${id}/editar?erro=${encodeURIComponent("Escolha uma categoria válida.")}`)
+  }
   const foto = formData.get("foto")
 
   const supabase = await createClient()
@@ -20,22 +26,19 @@ export async function atualizarAtividade(formData) {
     nome,
     descricao: descricao || null,
     pontuacao: parseInt(pontuacao, 10),
+    categoria,
   }
 
   if (foto && foto.size > 0) {
     const nomeArquivo = `${crypto.randomUUID()}-${foto.name}`
 
-    const { error: erroUpload } = await supabase.storage
-      .from("atividades")
-      .upload(nomeArquivo, foto)
+    const { error: erroUpload } = await supabase.storage.from("atividades").upload(nomeArquivo, foto)
 
     if (erroUpload) {
       redirect(`/atividades/${id}/editar?erro=${encodeURIComponent(erroUpload.message)}`)
     }
 
-    const { data: urlPublica } = supabase.storage
-      .from("atividades")
-      .getPublicUrl(nomeArquivo)
+    const { data: urlPublica } = supabase.storage.from("atividades").getPublicUrl(nomeArquivo)
 
     // Só adiciona foto_url ao UPDATE quando há uma foto nova.
     // ATENÇÃO: a foto antiga NÃO é apagada do bucket, ela fica órfã
@@ -43,10 +46,7 @@ export async function atualizarAtividade(formData) {
     dadosAtualizados.foto_url = urlPublica.publicUrl
   }
 
-  const { error } = await supabase
-    .from("atividades")
-    .update(dadosAtualizados)
-    .eq("id", id)
+  const { error } = await supabase.from("atividades").update(dadosAtualizados).eq("id", id)
 
   if (error) {
     redirect(`/atividades/${id}/editar?erro=${encodeURIComponent(error.message)}`)
@@ -71,10 +71,7 @@ export async function alternarStatusAtividade(formData) {
 
   const novoStatus = statusAtual === "ativo" ? "inativo" : "ativo"
 
-  const { error } = await supabase
-    .from("atividades")
-    .update({ status: novoStatus })
-    .eq("id", id)
+  const { error } = await supabase.from("atividades").update({ status: novoStatus }).eq("id", id)
 
   if (error) {
     redirect(`/atividades?erro=${encodeURIComponent(error.message)}`)

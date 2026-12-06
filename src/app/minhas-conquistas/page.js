@@ -7,7 +7,7 @@ import CardIndicador from "@/components/ui/card-indicador"
 import EstadoVazio from "@/components/ui/estado-vazio"
 import Medalha from "@/components/medalha"
 import { IconeAward, IconeChart, IconeCheck, IconeSparkles } from "@/components/icones"
-import { hojeEmFortaleza, numero, semestreAtivo } from "@/components/formatos"
+import { dataCurta, diaDoMomento, hojeEmFortaleza, numero, semestreAtivo } from "@/components/formatos"
 
 function progressoDe(conquista) {
   if (!conquista.pontos_meta) return 100
@@ -42,7 +42,7 @@ export default async function MinhasConquistasPage() {
   const hoje = hojeEmFortaleza()
   const { data: semestresBusca } = await supabase
     .from("semestres")
-    .select("id, nome, data_inicio, data_fim")
+    .select("id, nome, data_inicio, data_fim, encerrado_em")
     .lte("data_inicio", hoje)
     .order("data_inicio", { ascending: false })
 
@@ -116,11 +116,16 @@ export default async function MinhasConquistasPage() {
 
           <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:hidden">
             {conquistas.map((conquista) => (
-              <li key={conquista.id} className="flex items-center gap-3 border-b border-pet-cinza-claro px-4 py-3 last:border-b-0">
+              <li
+                key={conquista.id}
+                className="flex items-center gap-3 border-b border-pet-cinza-claro px-4 py-3 last:border-b-0"
+              >
                 <Medalha cor={conquista.cor} conquistada={conquista.conquistada} tamanho={40} />
                 <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                   <p className="text-[16px] font-bold">{conquista.nome}</p>
-                  <p className="text-[13px] font-medium opacity-65">Meta: {numero(conquista.pontos_meta)} pts</p>
+                  <p className="text-[13px] font-medium opacity-65">
+                    Meta: {conquista.categoria} · {numero(conquista.pontos_meta)} pts
+                  </p>
                   {!conquista.conquistada && <Barra valor={progressoDe(conquista)} className="mt-1" />}
                 </div>
                 {conquista.conquistada ? (
@@ -139,17 +144,27 @@ export default async function MinhasConquistasPage() {
 
           <ul className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
             {conquistas.map((conquista) => (
-              <li key={conquista.id} className="flex flex-col gap-4 rounded-[20px] bg-pet-branco p-6 text-pet-escuro shadow-card">
+              <li
+                key={conquista.id}
+                className="flex flex-col gap-4 rounded-[20px] bg-pet-branco p-6 text-pet-escuro shadow-card"
+              >
                 <div className="flex items-center gap-4">
                   <Medalha cor={conquista.cor} conquistada={conquista.conquistada} tamanho={56} />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <p className="text-[22px] font-bold">{conquista.nome}</p>
-                    <p className="text-[15px] font-medium opacity-65">Meta: {numero(conquista.pontos_meta)} pts</p>
+                    <p className="text-[15px] font-medium opacity-65">
+                      Meta: {conquista.categoria} · {numero(conquista.pontos_meta)} pts
+                    </p>
                   </div>
                 </div>
                 {conquista.conquistada ? (
                   <div className="flex items-center gap-3">
                     <Badge status="ativo">Conquistada</Badge>
+                    {conquista.conquistado_em && (
+                      <span className="text-[15px] font-medium opacity-65">
+                        Conquistada em {dataCurta(diaDoMomento(conquista.conquistado_em))}
+                      </span>
+                    )}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-3">

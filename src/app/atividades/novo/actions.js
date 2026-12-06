@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
+import { categoriaValida } from "@/components/categorias"
 
 // Cadastra uma nova atividade. Só pode ser chamada por um coordenador:
 // o proxy.js não bloqueia /atividades (só /membros), então a proteção
@@ -11,6 +12,11 @@ export async function cadastrarAtividade(formData) {
   const nome = formData.get("nome")
   const descricao = formData.get("descricao")
   const pontuacao = formData.get("pontuacao")
+  const categoria = categoriaValida(formData.get("categoria"))
+
+  if (!categoria) {
+    redirect(`/atividades/novo?erro=${encodeURIComponent("Escolha uma categoria válida.")}`)
+  }
   const foto = formData.get("foto")
 
   const supabase = await createClient()
@@ -25,9 +31,7 @@ export async function cadastrarAtividade(formData) {
     // original (ex: "foto.jpg") se sobrescrevam no bucket.
     const nomeArquivo = `${crypto.randomUUID()}-${foto.name}`
 
-    const { error: erroUpload } = await supabase.storage
-      .from("atividades")
-      .upload(nomeArquivo, foto)
+    const { error: erroUpload } = await supabase.storage.from("atividades").upload(nomeArquivo, foto)
 
     if (erroUpload) {
       redirect(`/atividades/novo?erro=${encodeURIComponent(erroUpload.message)}`)
@@ -36,9 +40,7 @@ export async function cadastrarAtividade(formData) {
     // O bucket é público, então getPublicUrl só monta a URL definitiva
     // da imagem (não faz chamada de rede). Guardamos essa URL no banco,
     // e não o arquivo em si.
-    const { data: urlPublica } = supabase.storage
-      .from("atividades")
-      .getPublicUrl(nomeArquivo)
+    const { data: urlPublica } = supabase.storage.from("atividades").getPublicUrl(nomeArquivo)
 
     fotoUrl = urlPublica.publicUrl
   }
@@ -49,6 +51,7 @@ export async function cadastrarAtividade(formData) {
     nome,
     descricao: descricao || null, // string vazia vira NULL no banco
     pontuacao: parseInt(pontuacao, 10),
+    categoria,
     foto_url: fotoUrl,
   })
 
