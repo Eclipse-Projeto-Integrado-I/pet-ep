@@ -5,6 +5,7 @@ import Campo from "@/components/ui/campo"
 import Medalha from "@/components/medalha"
 import { IconeCheck } from "@/components/icones"
 import { CORES_CONQUISTA, LISTA_CORES } from "@/lib/cores-conquistas"
+import { CATEGORIAS } from "@/components/categorias"
 
 export default function FormularioConquista({ action, valores, erro, textoBotao, aviso }) {
   return (
@@ -21,16 +22,32 @@ export default function FormularioConquista({ action, valores, erro, textoBotao,
         placeholder="Ex.: Pesquisador de Elite"
       />
 
-      <Campo
-        rotulo="Meta de pontos (total acumulado) *"
-        name="pontos_meta"
-        type="number"
-        required
-        min={1}
-        step={1}
-        defaultValue={valores.pontos_meta}
-        placeholder="Ex.: 300"
-      />
+      <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <Campo
+          rotulo="Categoria considerada *"
+          name="categoria"
+          como="select"
+          required
+          defaultValue={valores.categoria || "Geral"}
+        >
+          {CATEGORIAS.map((opcao) => (
+            <option key={opcao} value={opcao}>
+              {opcao === "Geral" ? "Geral (todos os pontos)" : opcao}
+            </option>
+          ))}
+        </Campo>
+
+        <Campo
+          rotulo="Meta de pontos (total acumulado) *"
+          name="pontos_meta"
+          type="number"
+          required
+          min={1}
+          step={1}
+          defaultValue={valores.pontos_meta}
+          placeholder="Ex.: 300"
+        />
+      </div>
 
       <Campo
         rotulo="Descrição (opcional)"
@@ -42,7 +59,9 @@ export default function FormularioConquista({ action, valores, erro, textoBotao,
       />
 
       <div className="flex flex-col gap-[10px] text-pet-escuro">
-        <p id="rotulo-cor" className="text-[15px] font-bold lg:text-[18px]">Cor da medalha</p>
+        <p id="rotulo-cor" className="text-[15px] font-bold lg:text-[18px]">
+          Cor da medalha
+        </p>
         <div role="radiogroup" aria-labelledby="rotulo-cor" className="flex flex-wrap gap-3">
           {LISTA_CORES.map((chave) => (
             <label key={chave} className="relative cursor-pointer" title={CORES_CONQUISTA[chave].rotulo}>

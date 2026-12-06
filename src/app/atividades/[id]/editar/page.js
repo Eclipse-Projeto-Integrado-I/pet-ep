@@ -17,7 +17,7 @@ export default async function EditarAtividadePage({ params, searchParams }) {
 
   const { data: atividade } = await supabase
     .from("atividades")
-    .select("id, nome, descricao, foto_url, pontuacao")
+    .select("id, nome, descricao, foto_url, pontuacao, categoria")
     .eq("id", id)
     .single()
 
@@ -37,7 +37,12 @@ export default async function EditarAtividadePage({ params, searchParams }) {
         <form action={atualizarAtividade} className="flex flex-col gap-4 lg:gap-6">
           <input type="hidden" name="id" value={atividade.id} />
           {erro && <Aviso>{erro}</Aviso>}
-          <CamposAtividade nome={atividade.nome} descricao={atividade.descricao} pontuacao={atividade.pontuacao} />
+          <CamposAtividade
+            nome={atividade.nome}
+            descricao={atividade.descricao}
+            pontuacao={atividade.pontuacao}
+            categoria={atividade.categoria}
+          />
           <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
             <BotaoSalvar />
             <Botao variante="secundario" href="/atividades" className="w-full lg:w-auto">

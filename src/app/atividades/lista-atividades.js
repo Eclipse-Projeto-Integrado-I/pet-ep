@@ -6,8 +6,9 @@ import Badge from "@/components/ui/badge"
 import EstadoVazio from "@/components/ui/estado-vazio"
 import ModalConfirmacao from "@/components/ui/modal-confirmacao"
 import { FOCO, FOCO_CAMPO, HOVER } from "@/components/ui/estados-interacao"
-import { IconeCheck, IconeEdit, IconeSearch, IconeTrash } from "@/components/icones"
-import { pontosComSinal, corDosPontos } from "@/components/formatos"
+import { IconeCheck, IconeChevronDown, IconeEdit, IconeSearch, IconeTrash } from "@/components/icones"
+import { dataComAno, diaDoMomento, pontosComSinal, corDosPontos } from "@/components/formatos"
+import { CATEGORIAS } from "@/components/categorias"
 import { alternarStatusAtividade } from "./actions"
 import { codigoAtividade } from "./codigo-atividade"
 
@@ -70,15 +71,18 @@ function BotaoEditar({ atividade }) {
 
 export default function ListaAtividades({ atividades }) {
   const [busca, setBusca] = useState("")
+  const [categoria, setCategoria] = useState("")
   const termo = normalizar(busca.trim())
-  const filtradas = termo
-    ? atividades.filter((a) => normalizar(a.nome).includes(termo) || normalizar(codigoAtividade(a.id)).includes(termo))
-    : atividades
+  const filtradas = atividades.filter(
+    (a) =>
+      (!categoria || a.categoria === categoria) &&
+      (!termo || normalizar(a.nome).includes(termo) || normalizar(codigoAtividade(a.id)).includes(termo)),
+  )
 
   const vazio = (
     <EstadoVazio
       icone={IconeSearch}
-      titulo={termo ? "Nenhuma atividade encontrada" : "Nenhuma atividade cadastrada ainda"}
+      titulo={termo || categoria ? "Nenhuma atividade encontrada" : "Nenhuma atividade cadastrada ainda"}
       descricao={termo ? `Não há resultados para “${busca.trim()}”.` : null}
     />
   )
@@ -111,7 +115,7 @@ export default function ListaAtividades({ atividades }) {
               <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <p className="text-[15px] font-bold">{atividade.nome}</p>
                 <p className="text-[12px] font-medium opacity-65">
-                  {codigoAtividade(atividade.id)}
+                  {atividade.categoria} · {codigoAtividade(atividade.id)}
                   {atividade.status !== "ativo" && " · Inativa"}
                 </p>
               </div>
@@ -140,6 +144,24 @@ export default function ListaAtividades({ atividades }) {
               className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/55"
             />
           </label>
+          <label
+            className={`relative flex h-[52px] w-[260px] shrink-0 items-center rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[18px] ${FOCO_CAMPO}`}
+          >
+            <select
+              value={categoria}
+              onChange={(evento) => setCategoria(evento.target.value)}
+              aria-label="Filtrar por categoria"
+              className="min-w-0 flex-1 appearance-none bg-transparent text-[17px] font-medium outline-none"
+            >
+              <option value="">Todas as categorias</option>
+              {CATEGORIAS.map((opcao) => (
+                <option key={opcao} value={opcao}>
+                  {opcao}
+                </option>
+              ))}
+            </select>
+            <IconeChevronDown tamanho={20} />
+          </label>
           <p className="ml-auto text-[16px] font-semibold whitespace-nowrap opacity-65">
             {filtradas.length} {filtradas.length === 1 ? "atividade" : "atividades"}
           </p>
@@ -154,8 +176,9 @@ export default function ListaAtividades({ atividades }) {
                 <tr>
                   <th className="py-5 pr-4 pl-8 text-table-head uppercase">Código</th>
                   <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Atividade</th>
+                  <th className="py-5 pr-4 text-table-head uppercase">Categoria</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Pontuação padrão</th>
-                  <th className="py-5 pr-4 text-table-head uppercase">Status</th>
+                  <th className="py-5 pr-4 text-table-head uppercase">Atualizado em</th>
                   <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
                 </tr>
               </thead>
@@ -165,14 +188,18 @@ export default function ListaAtividades({ atividades }) {
                     <td className="py-4 pr-4 pl-8 text-[16px] font-medium opacity-60">
                       {codigoAtividade(atividade.id)}
                     </td>
-                    <td className="py-4 pr-4 text-[18px] font-bold">{atividade.nome}</td>
+                    <td className="py-4 pr-4 text-[18px] font-bold">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {atividade.nome}
+                        {atividade.status !== "ativo" && <Badge status="inativo">Inativa</Badge>}
+                      </div>
+                    </td>
+                    <td className="py-4 pr-4 text-[18px] font-medium">{atividade.categoria}</td>
                     <td className={`py-4 pr-4 text-[18px] font-extrabold ${corDosPontos(atividade.pontuacao)}`}>
                       {pontosComSinal(atividade.pontuacao)}
                     </td>
-                    <td className="py-4 pr-4">
-                      <Badge status={atividade.status === "ativo" ? "ativo" : "inativo"}>
-                        {atividade.status === "ativo" ? "Ativa" : "Inativa"}
-                      </Badge>
+                    <td className="py-4 pr-4 text-[16px] font-medium whitespace-nowrap opacity-75">
+                      {dataComAno(diaDoMomento(atividade.atualizado_em ?? atividade.created_at))}
                     </td>
                     <td className="py-4 pr-8">
                       <div className="flex items-center gap-3">

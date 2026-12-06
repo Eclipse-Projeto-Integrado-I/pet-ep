@@ -4,7 +4,7 @@ import { criarConquista } from "../actions"
 import FormularioConquista from "../formulario-conquista"
 
 export default async function NovaConquistaPage({ searchParams }) {
-  const { erro, nome, descricao, pontos_meta, cor } = await searchParams
+  const { erro, nome, descricao, pontos_meta, cor, categoria } = await searchParams
 
   return (
     <CascaApp eyebrow="Gamificação" titulo="Conquistas e badges" voltarMobile="/conquistas">
@@ -23,6 +23,7 @@ export default async function NovaConquistaPage({ searchParams }) {
             descricao: descricao ?? "",
             pontos_meta: pontos_meta ?? "",
             cor: cor ?? "ouro",
+            categoria: categoria ?? "Geral",
           }}
           textoBotao="Criar conquista"
         />

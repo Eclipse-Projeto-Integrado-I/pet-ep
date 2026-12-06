@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { LISTA_CORES } from "@/lib/cores-conquistas"
+import { categoriaValida } from "@/components/categorias"
 
 const META_MAXIMA = 1000000
 
@@ -15,6 +16,7 @@ function voltarComErro(caminho, mensagem, campos) {
     descricao: campos.descricao,
     pontos_meta: campos.pontos_meta,
     cor: campos.cor,
+    categoria: campos.categoria,
   })
   redirect(`${caminho}?${params.toString()}`)
 }
@@ -25,6 +27,7 @@ function lerCampos(formData) {
     descricao: String(formData.get("descricao") ?? "").trim(),
     pontos_meta: String(formData.get("pontos_meta") ?? "").trim(),
     cor: String(formData.get("cor") ?? ""),
+    categoria: String(formData.get("categoria") ?? ""),
   }
 }
 
@@ -40,6 +43,7 @@ function validar(campos) {
   if (pontos > META_MAXIMA) {
     return `A meta deve ser de no máximo ${META_MAXIMA.toLocaleString("pt-BR")} pontos.`
   }
+  if (!categoriaValida(campos.categoria)) return "Escolha a categoria considerada."
   if (!LISTA_CORES.includes(campos.cor)) return "Escolha uma cor para a medalha."
 
   return null
@@ -52,6 +56,7 @@ function paraBanco(campos) {
     descricao: campos.descricao || null,
     pontos_meta: Number(campos.pontos_meta),
     cor: campos.cor,
+    categoria: campos.categoria,
   }
 }
 
@@ -95,11 +100,7 @@ export async function editarConquista(id, formData) {
   }
 
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("conquistas")
-    .update(paraBanco(campos))
-    .eq("id", id)
-    .select("id")
+  const { data, error } = await supabase.from("conquistas").update(paraBanco(campos)).eq("id", id).select("id")
 
   if (error) {
     voltarComErro(caminho, traduzirErro(error), campos)
@@ -123,16 +124,10 @@ export async function alterarStatusConquista(id, novoStatus) {
   }
 
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from("conquistas")
-    .update({ status: novoStatus })
-    .eq("id", id)
-    .select("id")
+  const { data, error } = await supabase.from("conquistas").update({ status: novoStatus }).eq("id", id).select("id")
 
   if (error || !data || data.length === 0) {
-    const mensagem = error
-      ? traduzirErro(error)
-      : "Medalha não encontrada ou sem permissão."
+    const mensagem = error ? traduzirErro(error) : "Medalha não encontrada ou sem permissão."
     redirect(`/conquistas?erro=${encodeURIComponent(mensagem)}`)
   }
 

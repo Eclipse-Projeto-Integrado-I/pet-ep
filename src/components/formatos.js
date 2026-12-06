@@ -59,5 +59,16 @@ export function nomeParaExibir(perfil) {
   return (perfil?.email ?? "").split("@")[0]
 }
 export function semestreAtivo(semestres, hoje) {
-  return (semestres ?? []).find((s) => s.data_inicio <= hoje && s.data_fim >= hoje) ?? null
+  return (semestres ?? []).find((s) => !s.encerrado_em && s.data_inicio <= hoje && s.data_fim >= hoje) ?? null
+}
+
+export function diaDoMomento(momento) {
+  if (!momento) return null
+  return new Date(momento).toLocaleDateString("en-CA", { timeZone: "America/Fortaleza" })
+}
+
+export function somarDias(dataIso, dias) {
+  const data = new Date(`${dataIso}T12:00:00Z`)
+  data.setUTCDate(data.getUTCDate() + dias)
+  return data.toISOString().slice(0, 10)
 }

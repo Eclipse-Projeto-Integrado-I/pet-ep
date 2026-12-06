@@ -9,7 +9,7 @@ import EstadoVazio from "@/components/ui/estado-vazio"
 import Medalha from "@/components/medalha"
 import { FOCO, HOVER } from "@/components/ui/estados-interacao"
 import { IconeAward, IconeEdit, IconePlus, IconeSparkles, IconeTrophy, IconeUsers } from "@/components/icones"
-import { numero } from "@/components/formatos"
+import { diaDoMomento, hojeEmFortaleza, numero, semestreAtivo, somarDias } from "@/components/formatos"
 import { alterarStatusConquista } from "./actions"
 import InterruptorStatus from "./interruptor-status"
 
@@ -30,35 +30,41 @@ export default async function ConquistasPage({ searchParams }) {
     redirect("/login")
   }
 
-  const [{ data, error }, { data: membrosAtivos }, { data: lancamentos }] = await Promise.all([
+  const [{ data, error }, { data: concedidas }, { data: semestres }] = await Promise.all([
     supabase
       .from("conquistas")
-      .select("id, nome, descricao, pontos_meta, cor, status")
+      .select("id, nome, descricao, pontos_meta, cor, status, categoria, created_at")
       .order("pontos_meta", { ascending: true })
       .order("nome", { ascending: true }),
-    supabase.from("perfis").select("id").eq("papel", "membro").eq("status", "ativo"),
-    supabase.from("lancamentos").select("membro_id, pontos").is("excluido_em", null),
+    supabase.from("conquistas_membros").select("conquista_id, conquistado_em"),
+    supabase.from("semestres").select("data_inicio, data_fim, encerrado_em"),
   ])
 
   const conquistas = data ?? []
   const ativas = conquistas.filter((c) => c.status === "ativa")
-
-  const totais = {}
-  for (const membro of membrosAtivos ?? []) totais[membro.id] = 0
-  for (const l of lancamentos ?? []) {
-    if (l.membro_id in totais) totais[l.membro_id] += l.pontos
-  }
-  const listaTotais = Object.values(totais)
+  const hoje = hojeEmFortaleza()
+  const semestre = semestreAtivo(semestres, hoje)
+  const criadosNoSemestre = semestre
+    ? ativas.filter((c) => {
+        const dia = diaDoMomento(c.created_at)
+        return dia >= semestre.data_inicio && dia <= semestre.data_fim
+      }).length
+    : null
 
   const conquistaram = {}
-  for (const conquista of conquistas) {
-    conquistaram[conquista.id] = listaTotais.filter((total) => total >= conquista.pontos_meta).length
+  for (const conquista of conquistas) conquistaram[conquista.id] = 0
+  for (const linha of concedidas ?? []) {
+    if (linha.conquista_id in conquistaram) conquistaram[linha.conquista_id] += 1
   }
 
-  const desbloqueios = ativas.reduce((soma, c) => soma + conquistaram[c.id], 0)
+  const idsAtivas = new Set(ativas.map((c) => c.id))
+  const desbloqueiosAtivos = (concedidas ?? []).filter((linha) => idsAtivas.has(linha.conquista_id))
+  const desbloqueios = desbloqueiosAtivos.length
+  const limite = somarDias(hoje, -14)
+  const recentes = desbloqueiosAtivos.filter((linha) => diaDoMomento(linha.conquistado_em) > limite).length
   const maisComum = ativas.reduce(
     (melhor, c) => (melhor === null || conquistaram[c.id] > conquistaram[melhor.id] ? c : melhor),
-    null
+    null,
   )
 
   return (
@@ -77,8 +83,22 @@ export default async function ConquistasPage({ searchParams }) {
       {error && <Aviso>Erro ao carregar as conquistas: {error.message}</Aviso>}
 
       <div className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
-        <CardIndicador rotulo="Badges ativos" valor={numero(ativas.length)} icone={IconeAward} />
-        <CardIndicador rotulo="Conquistas desbloqueadas" valor={numero(desbloqueios)} icone={IconeTrophy} />
+        <CardIndicador
+          rotulo="Badges ativos"
+          valor={numero(ativas.length)}
+          nota={
+            criadosNoSemestre === null
+              ? null
+              : `${numero(criadosNoSemestre)} ${criadosNoSemestre === 1 ? "criado" : "criados"} neste semestre`
+          }
+          icone={IconeAward}
+        />
+        <CardIndicador
+          rotulo="Conquistas desbloqueadas"
+          valor={numero(desbloqueios)}
+          nota={`+${numero(recentes)} nas últimas 2 semanas`}
+          icone={IconeTrophy}
+        />
         {maisComum && conquistaram[maisComum.id] > 0 ? (
           <CardIndicador
             rotulo="Badge mais comum"
@@ -119,13 +139,19 @@ export default async function ConquistasPage({ searchParams }) {
             {conquistas.map((conquista) => {
               const ativa = conquista.status === "ativa"
               return (
-                <li key={conquista.id} className="flex items-center gap-3 border-b border-pet-cinza-claro px-[14px] py-3 last:border-b-0">
-                  <Link href={`/conquistas/${conquista.id}/editar`} className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg ${FOCO}`}>
+                <li
+                  key={conquista.id}
+                  className="flex items-center gap-3 border-b border-pet-cinza-claro px-[14px] py-3 last:border-b-0"
+                >
+                  <Link
+                    href={`/conquistas/${conquista.id}/editar`}
+                    className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg ${FOCO}`}
+                  >
                     <Medalha cor={conquista.cor} conquistada={ativa} tamanho={40} />
                     <span className="flex min-w-0 flex-col gap-[2px]">
                       <span className="text-[15px] font-bold">{conquista.nome}</span>
                       <span className="text-[12px] font-medium opacity-65">
-                        Meta: {numero(conquista.pontos_meta)} pts · {conquistaram[conquista.id]}{" "}
+                        Meta: {numero(conquista.pontos_meta)} pts · {conquista.categoria} · {conquistaram[conquista.id]}{" "}
                         {conquistaram[conquista.id] === 1 ? "membro" : "membros"}
                         {!ativa && " · Inativa"}
                       </span>
@@ -148,13 +174,17 @@ export default async function ConquistasPage({ searchParams }) {
             {conquistas.map((conquista) => {
               const ativa = conquista.status === "ativa"
               return (
-                <li key={conquista.id} className="flex flex-col gap-4 rounded-[20px] bg-pet-branco p-6 text-pet-escuro shadow-card">
+                <li
+                  key={conquista.id}
+                  className="flex flex-col gap-4 rounded-[20px] bg-pet-branco p-6 text-pet-escuro shadow-card"
+                >
                   <div className="flex items-center gap-4">
                     <Medalha cor={conquista.cor} conquistada={ativa} tamanho={56} />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <p className="text-[22px] font-bold">{conquista.nome}</p>
                       <p className="text-[15px] font-medium opacity-65">
-                        Meta: {numero(conquista.pontos_meta)} pts{!ativa && " · Inativa"}
+                        Meta: {numero(conquista.pontos_meta)} pts · {conquista.categoria}
+                        {!ativa && " · Inativa"}
                       </p>
                     </div>
                     <Link
@@ -167,7 +197,9 @@ export default async function ConquistasPage({ searchParams }) {
                   </div>
                   <div className="flex items-center gap-2 border-t-[1.5px] border-pet-cinza-claro pt-4">
                     <IconeUsers tamanho={20} />
-                    <span className="flex-1 text-[15px] font-medium opacity-75">{textoMembros(conquistaram[conquista.id])}</span>
+                    <span className="flex-1 text-[15px] font-medium opacity-75">
+                      {textoMembros(conquistaram[conquista.id])}
+                    </span>
                     <span className="text-[14px] font-semibold opacity-65">{ativa ? "Ativa" : "Inativa"}</span>
                     <InterruptorStatus
                       ativa={ativa}

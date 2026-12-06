@@ -7,13 +7,13 @@ import FormularioConquista from "../../formulario-conquista"
 
 export default async function EditarConquistaPage({ params, searchParams }) {
   const { id } = await params
-  const { erro, nome, descricao, pontos_meta, cor } = await searchParams
+  const { erro, nome, descricao, pontos_meta, cor, categoria } = await searchParams
 
   const supabase = await createClient()
 
   const { data: conquista } = await supabase
     .from("conquistas")
-    .select("id, nome, descricao, pontos_meta, cor")
+    .select("id, nome, descricao, pontos_meta, cor, categoria")
     .eq("id", id)
     .maybeSingle()
 
@@ -26,6 +26,7 @@ export default async function EditarConquistaPage({ params, searchParams }) {
     descricao: descricao ?? conquista.descricao ?? "",
     pontos_meta: pontos_meta ?? String(conquista.pontos_meta),
     cor: cor ?? conquista.cor,
+    categoria: categoria ?? conquista.categoria,
   }
 
   return (

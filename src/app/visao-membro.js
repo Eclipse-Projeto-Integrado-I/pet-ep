@@ -26,7 +26,7 @@ export default async function VisaoMembro({ userId, nome }) {
 
   const { data: semestresBusca } = await supabase
     .from("semestres")
-    .select("id, nome, data_inicio, data_fim")
+    .select("id, nome, data_inicio, data_fim, encerrado_em")
     .lte("data_inicio", hoje)
     .order("data_inicio", { ascending: false })
 
@@ -66,7 +66,9 @@ export default async function VisaoMembro({ userId, nome }) {
 
   const conquistas = conquistasBusca.data ?? []
   const conquistadas = conquistas.filter((c) => c.conquistada)
-  const ultimaConquistada = [...conquistadas].sort((a, b) => b.pontos_meta - a.pontos_meta)[0]
+  const ultimaConquistada = [...conquistadas].sort((a, b) =>
+    String(b.conquistado_em ?? "").localeCompare(String(a.conquistado_em ?? "")),
+  )[0]
   const proxima = conquistas.filter((c) => !c.conquistada).sort((a, b) => a.pontos_meta - b.pontos_meta)[0]
   const faltam = proxima ? proxima.pontos_meta - proxima.pontos_atuais : 0
   const progresso = proxima
@@ -94,8 +96,8 @@ export default async function VisaoMembro({ userId, nome }) {
     >
       {!semestre && (
         <Aviso tipo="alerta">
-          Não há semestre em andamento. O ranking volta quando a coordenação cadastrar o próximo; seu histórico
-          continua no extrato.
+          Não há semestre em andamento. O ranking volta quando a coordenação cadastrar o próximo; seu histórico continua
+          no extrato.
         </Aviso>
       )}
 
@@ -132,7 +134,11 @@ export default async function VisaoMembro({ userId, nome }) {
           rotuloMobile="Posição"
           valor={eu ? `${eu.posicao}º lugar` : "—"}
           nota={
-            !semestre ? "Sem semestre ativo" : acima ? `${acima.pontos - eu.pontos} pts atrás do ${acima.posicao}º lugar` : null
+            !semestre
+              ? "Sem semestre ativo"
+              : acima
+                ? `${acima.pontos - eu.pontos} pts atrás do ${acima.posicao}º lugar`
+                : null
           }
           icone={IconeChart}
           iconeMobile={IconeTrophy}
