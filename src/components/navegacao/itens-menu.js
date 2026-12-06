@@ -52,7 +52,7 @@ export const ABAS_COORDENADOR = [
 
 export function estaAtivo(item, caminho) {
   return item.ativoEm.some((prefixo) =>
-    prefixo === "/" ? caminho === "/" : caminho === prefixo || caminho.startsWith(prefixo + "/")
+    prefixo === "/" ? caminho === "/" : caminho === prefixo || caminho.startsWith(prefixo + "/"),
   )
 }
 

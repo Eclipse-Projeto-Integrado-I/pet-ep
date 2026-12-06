@@ -82,7 +82,7 @@ export default async function SemestresPage({ searchParams }) {
   const [{ data, error }, { data: foraDeSemestre }, { count: pendentes }] = await Promise.all([
     supabase
       .from("semestres")
-      .select("id, nome, data_inicio, data_fim, zerar_ranking, publicar_podio, encerrado_em")
+      .select("id, nome, data_inicio, data_fim, zerar_ranking, publicar_podio, lembrar_membros, encerrado_em")
       .order("data_inicio", { ascending: false }),
     supabase.rpc("lancamentos_fora_de_semestre"),
     supabase.from("solicitacoes_ajuste").select("id", { count: "exact", head: true }).eq("status", "pendente"),
@@ -242,6 +242,12 @@ export default async function SemestresPage({ searchParams }) {
                 rotulo="Publicar pódio final aos membros"
                 descricao="Exibe os 3 primeiros colocados após o término do período."
                 defaultChecked={atual.publicar_podio}
+              />
+              <InterruptorCampo
+                name="lembrar_membros"
+                rotulo="Lembrar membros 7 dias antes do fim"
+                descricao="Envia uma notificação no sistema para consultarem a posição no ranking."
+                defaultChecked={atual.lembrar_membros}
               />
             </>
           )}

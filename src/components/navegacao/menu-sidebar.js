@@ -55,9 +55,7 @@ export default function MenuSidebar({ papel, compacto = false, pendentes = 0 }) 
             href={item.href}
             aria-current={ativo ? "page" : undefined}
             className={`flex w-full items-center gap-4 rounded-[14px] px-5 py-[14px] text-[20px] ${FOCO} ${
-              ativo
-                ? "bg-pet-destaque-1 font-bold text-pet-escuro"
-                : "font-semibold text-pet-branco/85"
+              ativo ? "bg-pet-destaque-1 font-bold text-pet-escuro" : "font-semibold text-pet-branco/85"
             }`}
           >
             <Icone />

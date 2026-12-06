@@ -15,6 +15,7 @@ import {
   IconeLogout,
   IconePlus,
   IconeUsers,
+  IconeBell,
 } from "@/components/icones"
 
 export default async function MaisPage() {
@@ -27,11 +28,7 @@ export default async function MaisPage() {
     redirect("/login")
   }
 
-  const { data: perfil } = await supabase
-    .from("perfis")
-    .select("nome, email, papel")
-    .eq("id", user.id)
-    .single()
+  const { data: perfil } = await supabase.from("perfis").select("nome, email, papel").eq("id", user.id).single()
 
   if (perfil?.papel !== "coordenador") {
     redirect("/")
@@ -40,19 +37,9 @@ export default async function MaisPage() {
   const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Fortaleza" })
 
   const [membros, atividades, conquistas, semestres] = await Promise.all([
-    supabase
-      .from("perfis")
-      .select("id", { count: "exact", head: true })
-      .eq("papel", "membro")
-      .eq("status", "ativo"),
-    supabase
-      .from("atividades")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "ativo"),
-    supabase
-      .from("conquistas")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "ativa"),
+    supabase.from("perfis").select("id", { count: "exact", head: true }).eq("papel", "membro").eq("status", "ativo"),
+    supabase.from("atividades").select("id", { count: "exact", head: true }).eq("status", "ativo"),
+    supabase.from("conquistas").select("id", { count: "exact", head: true }).eq("status", "ativa"),
     supabase
       .from("semestres")
       .select("id, nome, data_inicio, data_fim, encerrado_em")
@@ -93,6 +80,12 @@ export default async function MaisPage() {
       icone: IconeCalendar,
       detalhe: semestreAtual?.nome ?? null,
     },
+    {
+      rotulo: "Notificações",
+      href: "/notificacoes",
+      icone: IconeBell,
+      detalhe: null,
+    },
   ]
 
   const nome = nomeParaExibir(perfil)
@@ -113,7 +106,10 @@ export default async function MaisPage() {
 
       <h2 className="text-[18px] font-bold">Gestão</h2>
 
-      <nav aria-label="Gestão" className="flex flex-col overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card">
+      <nav
+        aria-label="Gestão"
+        className="flex flex-col overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card"
+      >
         {itens.map((item) => {
           const Icone = item.icone
           return (
