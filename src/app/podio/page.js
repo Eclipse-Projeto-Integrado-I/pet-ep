@@ -1,30 +1,16 @@
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { formatarData } from "@/lib/formatar-data"
-import SeletorPeriodo from "../ranking/seletor-periodo"
+import CascaApp from "@/components/navegacao/casca-app"
+import Podio, { juntarNomes } from "@/components/podio"
+import CardIndicador from "@/components/ui/card-indicador"
+import Aviso from "@/components/ui/aviso"
+import EstadoVazio from "@/components/ui/estado-vazio"
+import { IconeSparkles, IconeTrophy } from "@/components/icones"
+import { hojeEmFortaleza, numero, pontosComSinal, primeiroNome } from "@/components/formatos"
+import FiltroRanking from "../ranking/filtro-ranking"
 
-// Estilos de cada degrau. Ficam em objetos com texto fixo para o Tailwind
-// reconhecer as classes (ele não enxerga classes montadas dinamicamente).
-const estilos = {
-  1: {
-    cartao: "bg-[#E8A33D]/15 border-[#E8A33D] sm:order-2 sm:py-10",
-    posicao: "text-[#B5791F]",
-  },
-  2: {
-    cartao: "bg-gray-100 border-gray-300 sm:order-1 sm:py-6",
-    posicao: "text-gray-500",
-  },
-  3: {
-    cartao: "bg-[#B5791F]/10 border-[#B5791F]/40 sm:order-3 sm:py-4",
-    posicao: "text-[#B5791F]",
-  },
-}
-
-// Pódio do Semestre: 1º, 2º e 3º lugares de um semestre já encerrado.
-// Visível para qualquer usuário logado.
 export default async function PodioPage({ searchParams }) {
-  // No Next 16, searchParams é uma Promise.
   const { semestre: parametro } = await searchParams
 
   const supabase = await createClient()
@@ -37,12 +23,8 @@ export default async function PodioPage({ searchParams }) {
     redirect("/login")
   }
 
-  // "Hoje" no fuso de Fortaleza (AAAA-MM-DD).
-  const hoje = new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/Fortaleza",
-  })
+  const hoje = hojeEmFortaleza()
 
-  // Só semestres que já terminaram têm pódio. Do mais recente ao mais antigo.
   const { data: encerradosBusca } = await supabase
     .from("semestres")
     .select("id, nome, data_inicio, data_fim")
@@ -51,159 +33,137 @@ export default async function PodioPage({ searchParams }) {
 
   const encerrados = encerradosBusca ?? []
 
-  // Parâmetro inválido (ou de semestre não encerrado) cai no último encerrado.
   const escolhido =
     encerrados.find((s) => String(s.id) === parametro) ?? encerrados[0] ?? null
 
-  let degraus = []
+  const anteriores = encerrados.map((s) => ({ valor: String(s.id), rotulo: `Semestre ${s.nome}` }))
+
+  let ranking = []
   let erro = null
+  let pontosAnterior = null
+  let semestreAnterior = null
 
   if (escolhido) {
     const { data, error } = await supabase.rpc("ranking_periodo", {
       p_inicio: escolhido.data_inicio,
       p_fim: escolhido.data_fim,
     })
+    ranking = data ?? []
     erro = error
 
-    // Pódio = posições 1 a 3 do ranking, sem quem ficou com 0 ponto.
-    // Empates dividem a posição: vários membros no mesmo degrau, e um
-    // degrau pode ficar vazio (ex: dois 2º lugares, sem 3º).
-    const vencedores = (data ?? []).filter(
-      (item) => item.posicao <= 3 && item.pontos > 0
-    )
-    degraus = [1, 2, 3].map((posicao) => ({
-      posicao,
-      membros: vencedores.filter((item) => item.posicao === posicao),
-    }))
+    semestreAnterior = encerrados[encerrados.indexOf(escolhido) + 1] ?? null
+    if (semestreAnterior && ranking.some((item) => item.eh_voce)) {
+      const { data: dadosAnterior } = await supabase.rpc("ranking_periodo", {
+        p_inicio: semestreAnterior.data_inicio,
+        p_fim: semestreAnterior.data_fim,
+      })
+      pontosAnterior = (dadosAnterior ?? []).find((item) => item.eh_voce)?.pontos ?? null
+    }
   }
 
-  const opcoes = encerrados.map((s) => ({
-    valor: String(s.id),
-    rotulo: `Semestre ${s.nome}`,
+  const vencedores = ranking.filter((item) => item.posicao <= 3 && item.pontos > 0)
+  const degraus = [1, 2, 3].map((posicao) => ({
+    posicao,
+    membros: vencedores
+      .filter((item) => item.posicao === posicao)
+      .map((item) => ({
+        ...item,
+        rotuloCurto: item.eh_voce ? "Você" : primeiroNome(item.nome),
+        rotuloLongo: item.eh_voce ? `${item.nome} (você)` : item.nome,
+      })),
   }))
 
-  const alguemPontuou = degraus.some((degrau) => degrau.membros.length > 0)
+  const campeoes = degraus[0].membros.map((m) => m.nome)
+  const alguemPontuou = vencedores.length > 0
+  const eu = ranking.find((item) => item.eh_voce)
+
+  const publicadoEm = escolhido?.publicado_em
+  const fimCurto = escolhido ? formatarData(escolhido.data_fim).slice(0, 5) : ""
+  const descricao = !escolhido
+    ? null
+    : publicadoEm
+      ? `Resultado oficial publicado pela Diretoria de Gente e Gestão em ${formatarData(String(publicadoEm).slice(0, 10))}.`
+      : `Semestre encerrado em ${formatarData(escolhido.data_fim)}.`
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-3xl mx-auto">
-        <Link
-          href="/"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para o início
-        </Link>
+    <CascaApp
+      eyebrow={escolhido ? `Semestre ${escolhido.nome} encerrado` : null}
+      titulo="Pódio final do semestre"
+      tituloMobile={escolhido ? `Pódio final ${escolhido.nome}` : "Pódio final"}
+      descricao={descricao}
+      acoes={<FiltroRanking ativo="anteriores" anteriores={anteriores} anteriorAtual={escolhido ? String(escolhido.id) : null} />}
+    >
+      <FiltroRanking
+        variante="mobile"
+        ativo="anteriores"
+        anteriores={anteriores}
+        anteriorAtual={escolhido ? String(escolhido.id) : null}
+      />
 
-        <div className="mt-4 mb-8">
-          <p className="text-sm text-[#8892A6]">PET-EP Gamifica</p>
-          <h1 className="mt-1 font-bold text-3xl text-[#12192B]">
-            Pódio do Semestre
-          </h1>
+      {erro && <Aviso>Erro ao carregar o pódio: {erro.message}</Aviso>}
 
-          {escolhido && (
+      {!escolhido && (
+        <EstadoVazio
+          icone={IconeTrophy}
+          titulo="Ainda não há semestre encerrado."
+          descricao="O pódio aparece quando o primeiro semestre terminar."
+        />
+      )}
+
+      {escolhido && !erro && !alguemPontuou && (
+        <EstadoVazio icone={IconeTrophy} titulo="Nenhum membro pontuou neste semestre." />
+      )}
+
+      {escolhido && !erro && alguemPontuou && (
+        <>
+          <section className="flex flex-col items-center gap-[10px] rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card md:gap-3 md:rounded-[20px] md:px-6 md:pt-8 md:pb-0">
+            <p className="text-[12px] font-extrabold tracking-[0.1em] uppercase opacity-60 md:hidden">
+              Semestre encerrado em {fimCurto}
+            </p>
+            <p className="text-center text-[20px] font-bold md:hidden">Parabéns, {juntarNomes(campeoes)}!</p>
+            <p className="hidden text-center text-[28px] font-bold md:block">
+              Parabéns, {juntarNomes(campeoes)}! 1º lugar no semestre {escolhido.nome}.
+            </p>
+            <IconeTrophy tamanho={28} className="md:hidden" />
+            <Podio degraus={degraus} variante="final" />
+          </section>
+
+          {eu && (
             <>
-              <div className="mt-4">
-                <SeletorPeriodo
-                  opcoes={opcoes}
-                  valorAtual={String(escolhido.id)}
-                  caminho="/podio"
-                  parametro="semestre"
-                  rotulo="Semestre"
+              <div className="flex gap-[10px] text-pet-escuro md:hidden">
+                <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-[14px] bg-pet-branco p-3 shadow-card">
+                  <p className="text-[12px] font-semibold opacity-70">Sua colocação</p>
+                  <p className="text-[18px] font-extrabold">{eu.posicao}º lugar</p>
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-[14px] bg-pet-branco p-3 shadow-card">
+                  <p className="text-[12px] font-semibold opacity-70">Pontuação final</p>
+                  <p className="text-[18px] font-extrabold">{numero(eu.pontos)} pts</p>
+                </div>
+                <div className="min-w-0 flex-1" />
+              </div>
+
+              <div className="hidden grid-cols-3 gap-[29px] md:grid">
+                <CardIndicador
+                  rotulo="Sua colocação final"
+                  valor={`${eu.posicao}º lugar`}
+                  nota={`Entre ${ranking.length} membros ativos`}
+                  icone={IconeTrophy}
+                />
+                <CardIndicador
+                  rotulo="Sua pontuação final"
+                  valor={`${numero(eu.pontos)} pts`}
+                  nota={
+                    pontosAnterior !== null
+                      ? `${pontosComSinal(eu.pontos - pontosAnterior)} em relação a ${semestreAnterior.nome}`
+                      : null
+                  }
+                  icone={IconeSparkles}
                 />
               </div>
-              <p className="mt-3 text-[#8892A6]">
-                Semestre {escolhido.nome}, de{" "}
-                {formatarData(escolhido.data_inicio)} a{" "}
-                {formatarData(escolhido.data_fim)}
-              </p>
             </>
           )}
-        </div>
-
-        {erro && (
-          <p className="mb-6 text-sm text-red-600">
-            Erro ao carregar o pódio: {erro.message}
-          </p>
-        )}
-
-        {!escolhido && (
-          <p className="text-[#8892A6] py-10">
-            Ainda não há semestre encerrado. O pódio aparece quando o primeiro
-            semestre terminar.
-          </p>
-        )}
-
-        {escolhido && !erro && !alguemPontuou && (
-          <p className="text-[#8892A6] py-10">
-            Nenhum membro pontuou neste semestre.
-          </p>
-        )}
-
-        {escolhido && !erro && alguemPontuou && (
-          <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end">
-              {degraus.map((degrau) => (
-                <div
-                  key={degrau.posicao}
-                  className={`rounded-xl border px-5 py-6 text-center ${
-                    degrau.membros.length > 0
-                      ? estilos[degrau.posicao].cartao
-                      : `border-dashed border-gray-200 text-[#8892A6] ${
-                          estilos[degrau.posicao].cartao.split(" ").filter(
-                            (c) => c.startsWith("sm:")
-                          ).join(" ")
-                        }`
-                  }`}
-                >
-                  <p
-                    className={`font-bold text-4xl ${
-                      degrau.membros.length > 0
-                        ? estilos[degrau.posicao].posicao
-                        : "text-gray-300"
-                    }`}
-                  >
-                    {degrau.posicao}º
-                  </p>
-
-                  {degrau.membros.length === 0 && (
-                    <p className="mt-3 text-sm">Sem {degrau.posicao}º lugar</p>
-                  )}
-
-                  <ul className="mt-3 flex flex-col gap-3">
-                    {degrau.membros.map((membro, indice) => (
-                      <li key={`${degrau.posicao}-${indice}`}>
-                        <p className="font-medium text-[#12192B]">
-                          {membro.nome}
-                          {membro.eh_voce && (
-                            <span className="ml-2 text-xs font-medium text-[#B5791F]">
-                              você
-                            </span>
-                          )}
-                        </p>
-                        <p className="text-sm text-[#8892A6]">
-                          {membro.pontos} pts · {membro.total_lancamentos}{" "}
-                          {membro.total_lancamentos === 1
-                            ? "lançamento"
-                            : "lançamentos"}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {degrau.membros.length > 1 && (
-                    <p className="mt-3 text-xs text-[#8892A6]">Empate</p>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <p className="mt-8 text-xs text-[#8892A6]">
-              O pódio é calculado com os lançamentos válidos do semestre.
-              Correções feitas depois podem alterá-lo.
-            </p>
-          </>
-        )}
-      </div>
-    </div>
+        </>
+      )}
+    </CascaApp>
   )
 }
