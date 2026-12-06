@@ -1,12 +1,11 @@
 import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { periodoDoMes } from "@/lib/periodos"
 import CascaApp from "@/components/navegacao/casca-app"
-import { hojeEmFortaleza } from "@/components/formatos"
 import FiltroPeriodo from "./filtro-periodo"
 import ConteudoExtrato from "./conteudo-extrato"
 import ExtratoCarregando from "./extrato-carregando"
+import { resolverPeriodoExtrato } from "./periodo-extrato"
 
 export default async function ExtratoPage({ searchParams }) {
   const sp = await searchParams
@@ -31,44 +30,11 @@ export default async function ExtratoPage({ searchParams }) {
     redirect("/")
   }
 
-  const hoje = hojeEmFortaleza()
-  const mes = periodoDoMes(hoje)
-  const nomeMes = mes.nome.split(" de ")[0]
-
-  const { data: semestresBusca } = await supabase
-    .from("semestres")
-    .select("id, nome, data_inicio, data_fim")
-    .lte("data_inicio", hoje)
-    .order("data_inicio", { ascending: false })
-
-  const semestres = semestresBusca ?? []
-  const semestreAtual = semestres.find((s) => s.data_fim >= hoje)
-  const padrao = semestreAtual ?? semestres[0] ?? null
-
-  let semestre = null
-  let ehMes = false
-  if (sp?.periodo === "mes") {
-    ehMes = true
-  } else {
-    semestre = semestres.find((s) => String(s.id) === sp?.periodo) ?? padrao
-    ehMes = !semestre
-  }
-
-  const periodo = ehMes
-    ? { inicio: mes.inicio, fim: mes.fim, valor: "mes", noPeriodo: "mês" }
-    : { inicio: semestre.data_inicio, fim: semestre.data_fim, valor: String(semestre.id), noPeriodo: "semestre" }
+  const { periodo, ehMes, nomeMes, semestre, opcoes } = await resolverPeriodoExtrato(supabase, sp?.periodo)
 
   const descricao = ehMes
     ? `Acompanhe seus lançamentos do mês de ${nomeMes}.`
     : `Acompanhe seus lançamentos do semestre ${semestre.nome}.`
-
-  const opcoes = [
-    { valor: "mes", rotulo: `Mês atual (${nomeMes})` },
-    ...semestres.map((s) => ({
-      valor: String(s.id),
-      rotulo: s.data_fim >= hoje ? `Semestre corrente (${s.nome})` : `Semestre ${s.nome}`,
-    })),
-  ]
 
   return (
     <CascaApp
