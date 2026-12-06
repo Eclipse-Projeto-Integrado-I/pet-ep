@@ -17,14 +17,14 @@ export default async function NovaAtividadePage({ searchParams }) {
         titulo="Novo tipo de atividade"
         descricao="A pontuação padrão será preenchida automaticamente nos lançamentos."
         voltarPara="/atividades"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
-        <form action={cadastrarAtividade} className="flex flex-col gap-4 md:gap-6">
+        <form action={cadastrarAtividade} className="flex flex-col gap-4 lg:gap-6">
           {erro && <Aviso>{erro}</Aviso>}
           <CamposAtividade />
-          <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+          <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
             <BotaoSalvar texto="Salvar atividade" />
-            <Botao variante="secundario" href="/atividades" className="w-full md:w-auto">
+            <Botao variante="secundario" href="/atividades" className="w-full lg:w-auto">
               Cancelar
             </Botao>
           </div>

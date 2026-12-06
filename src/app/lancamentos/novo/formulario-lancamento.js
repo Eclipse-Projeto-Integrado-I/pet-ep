@@ -9,6 +9,7 @@ import { FOCO, FOCO_CAMPO } from "@/components/ui/estados-interacao"
 import { IconeCheck, IconeSearch, IconeSparkles } from "@/components/icones"
 import { nomeParaExibir, numero, pontosComSinal } from "@/components/formatos"
 import { cadastrarLancamentos } from "./actions"
+import { marcarLancamentoEnviado } from "../sinal-lancamento"
 
 function normalizar(texto) {
   return String(texto ?? "")
@@ -25,7 +26,7 @@ function BotaoEnviar({ texto, desabilitado }) {
       type="submit"
       icone={<IconeCheck tamanho={22} />}
       disabled={pending || desabilitado}
-      className="w-full md:w-auto"
+      className="w-full lg:w-auto"
     >
       {pending ? "Salvando..." : texto}
     </Botao>
@@ -35,9 +36,9 @@ function BotaoEnviar({ texto, desabilitado }) {
 function CampoPontuacao({ rotulo, texto }) {
   return (
     <div className="flex flex-col gap-[10px]">
-      <p className="text-[15px] font-bold text-pet-escuro md:text-[18px]">{rotulo}</p>
-      <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-cinza-claro px-5 py-[13px] md:py-4">
-        <span className="flex-1 text-[16px] font-medium opacity-75 md:text-[18px]">{texto}</span>
+      <p className="text-[15px] font-bold text-pet-escuro lg:text-[18px]">{rotulo}</p>
+      <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-cinza-claro px-5 py-[13px] lg:py-4">
+        <span className="flex-1 text-[16px] font-medium opacity-75 lg:text-[18px]">{texto}</span>
         <IconeSparkles tamanho={22} />
       </div>
     </div>
@@ -74,10 +75,10 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
   }
 
   function classeAba(ativa) {
-    return `flex-1 rounded-[10px] p-[10px] text-[14px] md:flex-none md:rounded-none md:border-b-4 md:px-2 md:pt-1 md:pb-[10px] md:text-[19px] ${
+    return `flex-1 rounded-[10px] p-[10px] text-[14px] lg:flex-none lg:rounded-none lg:border-b-4 lg:px-2 lg:pt-1 lg:pb-[10px] lg:text-[19px] ${
       ativa
-        ? "bg-pet-destaque-1 font-extrabold md:border-pet-destaque-1 md:bg-transparent"
-        : "font-semibold opacity-70 md:border-transparent"
+        ? "bg-pet-destaque-1 font-extrabold lg:border-pet-destaque-1 lg:bg-transparent"
+        : "font-semibold opacity-70 lg:border-transparent"
     } ${FOCO}`
   }
 
@@ -117,25 +118,26 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
   return (
     <form
       action={cadastrarLancamentos}
-      className="flex flex-col gap-4 text-pet-escuro md:overflow-hidden md:rounded-[20px] md:bg-pet-branco md:shadow-card"
+      onSubmit={marcarLancamentoEnviado}
+      className="flex flex-col gap-4 text-pet-escuro lg:overflow-hidden lg:rounded-[20px] lg:bg-pet-branco lg:shadow-card"
     >
       <div
         role="tablist"
-        className="flex gap-1 rounded-[14px] bg-pet-branco p-1 shadow-card md:gap-2 md:rounded-none md:border-b-[1.5px] md:border-pet-cinza-claro md:px-8 md:pt-5 md:pb-0 md:shadow-none"
+        className="flex gap-1 rounded-[14px] bg-pet-branco p-1 shadow-card lg:gap-2 lg:rounded-none lg:border-b-[1.5px] lg:border-pet-cinza-claro lg:px-8 lg:pt-5 lg:pb-0 lg:shadow-none"
       >
         <button type="button" role="tab" aria-selected={modo === "individual"} onClick={() => setModo("individual")} className={classeAba(modo === "individual")}>
-          <span className="md:hidden">Individual</span>
-          <span className="hidden md:inline">Lançamento individual</span>
+          <span className="lg:hidden">Individual</span>
+          <span className="hidden lg:inline">Lançamento individual</span>
         </button>
         <button type="button" role="tab" aria-selected={modo === "lote"} onClick={() => setModo("lote")} className={classeAba(modo === "lote")}>
-          <span className="md:hidden">Em lote</span>
-          <span className="hidden md:inline">Lançamento em lote</span>
+          <span className="lg:hidden">Em lote</span>
+          <span className="hidden lg:inline">Lançamento em lote</span>
         </button>
       </div>
 
       {modo === "individual" ? (
-        <div className="flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 shadow-card md:rounded-none md:px-8 md:pt-1 md:pb-8 md:shadow-none">
-          <div className="grid gap-4 md:grid-cols-2 md:gap-x-6 md:gap-y-5">
+        <div className="flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 shadow-card lg:rounded-none lg:px-8 lg:pt-1 lg:pb-8 lg:shadow-none">
+          <div className="grid gap-4 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-5">
             <Campo
               rotulo="Membro PET *"
               name="membros"
@@ -159,12 +161,12 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
             <CampoPontuacao rotulo="Pontuação (automática)" texto={pontos === null ? "—" : pontosComSinal(pontos)} />
           </div>
 
-          <p className="hidden text-[14px] font-medium opacity-65 md:block">
+          <p className="hidden text-[14px] font-medium opacity-65 lg:block">
             A pontuação é preenchida pela pontuação padrão da atividade.
           </p>
 
-          <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end md:gap-4">
-            <div className="hidden md:block">
+          <div className="flex flex-col-reverse gap-3 lg:flex-row lg:justify-end lg:gap-4">
+            <div className="hidden lg:block">
               <Botao variante="secundario" onClick={limpar}>
                 Limpar
               </Botao>
@@ -173,22 +175,22 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-4 md:grid md:grid-cols-[1fr_600px] md:gap-6 md:px-8 md:pt-1 md:pb-8">
-          <div className="order-2 flex flex-col gap-4 md:order-1">
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_600px] lg:gap-6 lg:px-8 lg:pt-1 lg:pb-8">
+          <div className="order-2 flex flex-col gap-4 lg:order-1">
             <div className="flex items-center gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="text-[17px] font-bold md:text-[24px]">Selecione os PETianos</p>
-                <p className="hidden text-[16px] font-medium opacity-65 md:block">
+                <p className="text-[17px] font-bold lg:text-[24px]">Selecione os PETianos</p>
+                <p className="hidden text-[16px] font-medium opacity-65 lg:block">
                   A mesma atividade e pontuação serão aplicadas a todos.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-pet-destaque-1/30 px-[14px] py-[6px] text-[15px] font-bold whitespace-nowrap md:text-[16px]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-pet-destaque-1/30 px-[14px] py-[6px] text-[15px] font-bold whitespace-nowrap lg:text-[16px]">
                 <span aria-hidden="true" className="size-2 rounded-full bg-pet-destaque-1" />
                 {selecionados.length} {selecionados.length === 1 ? "selecionado" : "selecionados"}
               </span>
             </div>
 
-            <label className={`hidden items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[18px] py-[14px] md:flex ${FOCO_CAMPO}`}>
+            <label className={`hidden items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[18px] py-[14px] lg:flex ${FOCO_CAMPO}`}>
               <IconeSearch tamanho={22} />
               <input
                 type="search"
@@ -200,8 +202,8 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
               />
             </label>
 
-            <div className="flex flex-col overflow-hidden rounded-2xl bg-pet-branco shadow-card md:gap-2 md:overflow-visible md:shadow-none">
-              <label className="flex cursor-pointer items-center gap-3 border-b border-pet-cinza-claro px-4 py-3 md:rounded-xl md:border-b-0 md:bg-pet-cinza-claro">
+            <div className="flex flex-col overflow-hidden rounded-2xl bg-pet-branco shadow-card lg:gap-2 lg:overflow-visible lg:shadow-none">
+              <label className="flex cursor-pointer items-center gap-3 border-b border-pet-cinza-claro px-4 py-3 lg:rounded-xl lg:border-b-0 lg:bg-pet-cinza-claro">
                 <input
                   type="checkbox"
                   checked={todosSelecionados}
@@ -222,8 +224,8 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
                 return (
                   <label
                     key={m.id}
-                    className={`cursor-pointer items-center gap-3 border-b border-pet-cinza-claro px-4 py-3 last:border-b-0 md:rounded-xl md:border-[1.5px] ${
-                      marcado ? "md:border-pet-destaque-1 md:bg-pet-destaque-1/8" : "md:border-pet-cinza-claro"
+                    className={`cursor-pointer items-center gap-3 border-b border-pet-cinza-claro px-4 py-3 last:border-b-0 lg:rounded-xl lg:border-[1.5px] ${
+                      marcado ? "lg:border-pet-destaque-1 lg:bg-pet-destaque-1/8" : "lg:border-pet-cinza-claro"
                     } ${visivel ? "flex" : "hidden"}`}
                   >
                     <input
@@ -245,18 +247,18 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
             </div>
           </div>
 
-          <div className="order-1 flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 shadow-card md:order-2 md:self-start md:bg-pet-cinza-claro/60 md:p-7 md:shadow-none">
-            <div className="hidden flex-col gap-1 md:flex">
+          <div className="order-1 flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 shadow-card lg:order-2 lg:self-start lg:bg-pet-cinza-claro/60 lg:p-7 lg:shadow-none">
+            <div className="hidden flex-col gap-1 lg:flex">
               <p className="text-[24px] font-bold">Dados da atividade</p>
               <p className="text-[16px] font-medium opacity-65">Defina os dados comuns deste lançamento.</p>
             </div>
             {campoAtividade}
-            <div className="grid grid-cols-[1fr_110px] gap-3 md:grid-cols-2 md:gap-5">
+            <div className="grid grid-cols-[1fr_110px] gap-3 lg:grid-cols-2 lg:gap-5">
               {campoData("Data *")}
               <CampoPontuacao rotulo="Pontos por membro" texto={pontos === null ? "—" : pontosComSinal(pontos).replace(" pts", "")} />
             </div>
 
-            <div className="hidden items-center gap-4 rounded-2xl bg-pet-escuro px-5 py-4 text-pet-branco md:flex">
+            <div className="hidden items-center gap-4 rounded-2xl bg-pet-escuro px-5 py-4 text-pet-branco lg:flex">
               <div className="flex flex-col">
                 <span className="text-[13px] font-semibold opacity-70">PETianos</span>
                 <span className="text-[26px] font-extrabold">{selecionados.length}</span>
@@ -275,7 +277,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
               </div>
             </div>
 
-            <div className="hidden flex-col gap-3 md:flex">
+            <div className="hidden flex-col gap-3 lg:flex">
               <BotaoEnviar
                 texto={`Lançar para ${selecionados.length} ${selecionados.length === 1 ? "PETiano" : "PETianos"}`}
                 desabilitado={selecionados.length === 0}
@@ -286,7 +288,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
             </div>
           </div>
 
-          <div className="order-3 flex flex-col gap-3 md:hidden">
+          <div className="order-3 flex flex-col gap-3 lg:hidden">
             <div className="flex items-center justify-between">
               <span className="text-[14px] font-semibold opacity-75">
                 {selecionados.length} {selecionados.length === 1 ? "PETiano" : "PETianos"} × {pontos ?? "—"} pts

@@ -32,15 +32,15 @@ export default async function EditarAtividadePage({ params, searchParams }) {
         titulo="Editar atividade"
         descricao="A nova pontuação vale para os próximos lançamentos; os já feitos não mudam."
         voltarPara="/atividades"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
-        <form action={atualizarAtividade} className="flex flex-col gap-4 md:gap-6">
+        <form action={atualizarAtividade} className="flex flex-col gap-4 lg:gap-6">
           <input type="hidden" name="id" value={atividade.id} />
           {erro && <Aviso>{erro}</Aviso>}
           <CamposAtividade nome={atividade.nome} descricao={atividade.descricao} pontuacao={atividade.pontuacao} />
-          <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+          <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
             <BotaoSalvar />
-            <Botao variante="secundario" href="/atividades" className="w-full md:w-auto">
+            <Botao variante="secundario" href="/atividades" className="w-full lg:w-auto">
               Cancelar
             </Botao>
           </div>

@@ -34,7 +34,7 @@ export default async function EditarSemestrePage({ params, searchParams }) {
         titulo={`Editar semestre ${semestre.nome}`}
         descricao="Corrija o nome ou as datas do semestre."
         voltarPara="/semestres"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
         <FormularioSemestre
           action={editarSemestre.bind(null, id)}

@@ -30,11 +30,11 @@ function BadgeSituacao({ valor }) {
 
 function AcoesSemestre({ semestre, futuro }) {
   return (
-    <div className="flex shrink-0 items-center gap-2 md:gap-3">
+    <div className="flex shrink-0 items-center gap-2 lg:gap-3">
       <Link
         href={`/semestres/${semestre.id}/editar`}
         aria-label={`Editar semestre ${semestre.nome}`}
-        className={`flex size-10 items-center justify-center rounded-xl bg-pet-destaque-1/15 md:size-11 ${HOVER} ${FOCO}`}
+        className={`flex size-10 items-center justify-center rounded-xl bg-pet-destaque-1/15 lg:size-11 ${HOVER} ${FOCO}`}
       >
         <IconeEdit tamanho={22} />
       </Link>
@@ -43,7 +43,7 @@ function AcoesSemestre({ semestre, futuro }) {
           <ModalConfirmacao
             gatilho={<IconeTrash tamanho={22} />}
             rotuloGatilho={`Excluir semestre ${semestre.nome}`}
-            classeGatilho={`flex size-10 items-center justify-center rounded-xl bg-pet-erro/15 text-pet-erro md:size-11 ${HOVER}`}
+            classeGatilho={`flex size-10 items-center justify-center rounded-xl bg-pet-erro/15 text-pet-erro lg:size-11 ${HOVER}`}
             eyebrow="Confirmar exclusão"
             titulo={`Excluir o semestre ${semestre.nome}?`}
             descricao="Só semestres que ainda não começaram podem ser excluídos."
@@ -91,7 +91,7 @@ export default async function SemestresPage({ searchParams }) {
         const { data: ranking } = await supabase.rpc("ranking_periodo", { p_inicio: s.data_inicio, p_fim: s.data_fim })
         const primeiro = (ranking ?? []).find((item) => item.posicao === 1 && item.pontos > 0)
         if (primeiro) campeoes[s.id] = primeiro
-      })
+      }),
   )
 
   const totalDias = atual ? Math.max(1, diasEntre(atual.data_inicio, atual.data_fim)) : 1
@@ -103,14 +103,20 @@ export default async function SemestresPage({ searchParams }) {
     <CascaApp
       eyebrow="Configurações"
       titulo="Semestre letivo"
-      descricao="Defina o ciclo atual. Cada semestre soma só os lançamentos do seu período."
+      descricao={
+        atual
+          ? "Defina o ciclo atual. Cada semestre soma só os lançamentos do seu período."
+          : "Nenhum semestre em andamento. Cadastre o próximo para o ranking voltar a contar."
+      }
       voltarMobile="/mais"
       acoes={
         <>
-          <Botao variante="secundario" href="/semestres/novo" icone={IconePlus}>
-            Novo semestre
-          </Botao>
-          <Botao type="submit" form={FORMULARIO} icone={<IconeCheck tamanho={22} />}>
+          {atual && (
+            <Botao variante="secundario" href="/semestres/novo" icone={IconePlus}>
+              Novo semestre
+            </Botao>
+          )}
+          <Botao type="submit" form={FORMULARIO} icone={atual ? <IconeCheck tamanho={22} /> : IconePlus}>
             {atual ? "Salvar configurações" : "Cadastrar semestre"}
           </Botao>
         </>
@@ -120,31 +126,33 @@ export default async function SemestresPage({ searchParams }) {
       {error && <Aviso>Erro ao carregar os semestres: {error.message}</Aviso>}
       {foraDeSemestre > 0 && (
         <Aviso tipo="alerta">
-          Existem {foraDeSemestre} {foraDeSemestre === 1 ? "lançamento com data fora" : "lançamentos com data fora"} de
-          qualquer semestre cadastrado. Eles não entram no ranking de nenhum período.
+          Existem lançamentos com data fora de qualquer semestre cadastrado. Eles não entram no ranking de nenhum
+          período.
         </Aviso>
       )}
 
-      <div className="flex flex-col gap-4 md:grid md:grid-cols-[924fr_470fr] md:items-stretch md:gap-[29px]">
+      <div className="flex flex-col gap-4 lg:gap-5 min-[1600px]:grid min-[1600px]:grid-cols-[924fr_470fr] min-[1600px]:items-stretch min-[1600px]:gap-[29px]">
         {atual && (
-          <section className="order-1 flex flex-col gap-4 rounded-2xl bg-pet-escuro p-4 text-pet-branco md:order-2 md:gap-5 md:rounded-[20px] md:p-8">
-            <span className="hidden size-14 items-center justify-center rounded-full bg-pet-destaque-2 text-pet-escuro md:flex">
+          <section className="order-1 flex flex-col gap-4 rounded-2xl bg-pet-escuro p-4 text-pet-branco min-[1600px]:order-2 lg:gap-5 lg:rounded-[20px] lg:p-8">
+            <span className="hidden size-14 items-center justify-center rounded-full bg-pet-destaque-2 text-pet-escuro lg:flex">
               <IconeTrophy tamanho={26} />
             </span>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[13px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">Semestre atual</p>
-              <p className="text-[14px] font-medium opacity-80 md:hidden">
+              <p className="text-[13px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">
+                Semestre atual
+              </p>
+              <p className="text-[14px] font-medium opacity-80 lg:hidden">
                 {diasRestantes} {diasRestantes === 1 ? "dia restante" : "dias restantes"}
               </p>
             </div>
-            <p className="text-[38px] leading-none font-extrabold md:text-[30px]">{atual.nome}</p>
-            <p className="text-[15px] font-bold md:text-[16px] md:font-medium md:opacity-80">
+            <p className="text-[38px] leading-none font-extrabold lg:text-[30px]">{atual.nome}</p>
+            <p className="text-[15px] font-bold lg:text-[16px] lg:font-medium lg:opacity-80">
               {periodoCurto(atual.data_inicio, atual.data_fim)}
             </p>
             <div className="h-2 overflow-hidden rounded-full bg-pet-branco/15">
               <div className="h-full rounded-full bg-pet-destaque-2" style={{ width: `${progresso}%` }} />
             </div>
-            <dl className="hidden flex-col gap-2 rounded-xl bg-pet-branco/8 p-4 text-[15px] md:flex">
+            <dl className="hidden flex-col gap-2 rounded-xl bg-pet-branco/8 p-4 text-[15px] lg:flex">
               <div className="flex justify-between gap-3">
                 <dt className="opacity-75">Término previsto</dt>
                 <dd className="font-bold">{dataComAno(atual.data_fim)}</dd>
@@ -160,16 +168,15 @@ export default async function SemestresPage({ searchParams }) {
         <form
           id={FORMULARIO}
           action={atual ? editarSemestre.bind(null, atual.id) : criarSemestre}
-          className="order-2 flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card md:order-1 md:gap-5 md:rounded-[20px] md:p-8"
+          className={`order-2 flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card min-[1600px]:order-1 lg:gap-5 lg:rounded-[20px] lg:p-8 ${
+            atual ? "" : "min-[1600px]:col-span-2"
+          }`}
         >
-          <h2 className="hidden text-[26px] font-bold md:block">{atual ? "Período vigente" : "Nenhum semestre em andamento"}</h2>
-          {!atual && (
-            <p className="text-[15px] font-medium opacity-72 md:text-[18px]">
-              Cadastre o semestre atual para o ranking voltar a contar os pontos.
-            </p>
-          )}
-          <div className="grid gap-4 md:grid-cols-3 md:gap-5">
-            <div className={atual ? "hidden md:block" : ""}>
+          <h2 className="hidden text-[26px] font-bold lg:block">
+            {atual ? "Período vigente" : "Nenhum semestre em andamento"}
+          </h2>
+          <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
+            <div className={atual ? "hidden lg:block" : ""}>
               <Campo
                 rotulo="Semestre *"
                 name="nome"
@@ -177,35 +184,53 @@ export default async function SemestresPage({ searchParams }) {
                 required
                 maxLength={50}
                 defaultValue={atual?.nome ?? ""}
-                placeholder="Ex.: 2026.2"
+                placeholder={atual ? "Ex.: 2026.2" : "Ex.: 2027.1"}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3 md:contents">
-              <Campo rotulo="Início *" name="data_inicio" type="date" required defaultValue={atual?.data_inicio ?? ""} />
+            <div className="grid grid-cols-2 gap-3 lg:contents">
+              <Campo
+                rotulo="Início *"
+                name="data_inicio"
+                type="date"
+                required
+                defaultValue={atual?.data_inicio ?? ""}
+              />
               <Campo rotulo="Término *" name="data_fim" type="date" required defaultValue={atual?.data_fim ?? ""} />
             </div>
           </div>
-          <Botao type="submit" variante="secundario" icone={<IconeCheck tamanho={22} />} larguraTotal className="md:hidden">
+          <Botao
+            type="submit"
+            variante="secundario"
+            icone={<IconeCheck tamanho={22} />}
+            larguraTotal
+            className="lg:hidden"
+          >
             {atual ? "Salvar configurações" : "Cadastrar semestre"}
           </Botao>
         </form>
       </div>
 
-      <Link
-        href="/semestres/novo"
-        className={`self-center rounded-lg text-[14px] font-semibold underline underline-offset-2 opacity-75 md:hidden ${HOVER} ${FOCO}`}
-      >
-        Cadastrar novo semestre
-      </Link>
+      {atual && (
+        <Link
+          href="/semestres/novo"
+          className={`self-center rounded-lg text-[14px] font-semibold underline underline-offset-2 opacity-75 lg:hidden ${HOVER} ${FOCO}`}
+        >
+          Cadastrar novo semestre
+        </Link>
+      )}
 
       {outros.length > 0 ? (
-        <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:rounded-[20px]">
-          <header className="flex flex-col gap-1 px-4 pt-4 pb-3 md:px-8 md:py-6">
-            <p className="text-[12px] font-extrabold tracking-[0.12em] uppercase opacity-60 md:text-[14px]">Histórico</p>
-            <h2 className="text-[20px] font-bold md:text-[26px]">{soPassados ? "Semestres anteriores" : "Outros semestres"}</h2>
+        <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:rounded-[20px]">
+          <header className="flex flex-col gap-1 px-4 pt-4 pb-3 lg:px-8 lg:py-6">
+            <p className="text-[12px] font-extrabold tracking-[0.12em] uppercase opacity-60 lg:text-[14px]">
+              Histórico
+            </p>
+            <h2 className="text-[20px] font-bold lg:text-[26px]">
+              {soPassados ? "Semestres anteriores" : "Outros semestres"}
+            </h2>
           </header>
 
-          <ul className="md:hidden">
+          <ul className="lg:hidden">
             {outros.map((s) => {
               const valor = situacao(s, hoje)
               const campeao = campeoes[s.id]
@@ -229,55 +254,51 @@ export default async function SemestresPage({ searchParams }) {
             })}
           </ul>
 
-          <table className="hidden w-full table-fixed md:table">
-            <colgroup>
-              <col style={{ width: "180px" }} />
-              <col style={{ width: "26%" }} />
-              <col />
-              <col style={{ width: "160px" }} />
-              <col style={{ width: "170px" }} />
-              <col style={{ width: "150px" }} />
-            </colgroup>
-            <thead className="bg-pet-destaque-1 text-left">
-              <tr>
-                <th className="py-5 pl-8 text-table-head uppercase">Semestre</th>
-                <th className="py-5 text-table-head uppercase">Período</th>
-                <th className="py-5 text-table-head uppercase">Campeão</th>
-                <th className="py-5 text-table-head uppercase">Pontos</th>
-                <th className="py-5 text-table-head uppercase">Status</th>
-                <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {outros.map((s) => {
-                const valor = situacao(s, hoje)
-                const campeao = campeoes[s.id]
-                return (
-                  <tr key={s.id} className="border-b-[1.5px] border-pet-cinza-claro">
-                    <td className="py-3 pr-4 pl-8 text-[18px] font-bold">{s.nome}</td>
-                    <td className="py-3 pr-4 text-[18px] font-medium">{periodoCurto(s.data_inicio, s.data_fim)}</td>
-                    <td className="py-3 pr-4">
-                      {campeao ? (
-                        <div className="flex items-center gap-3">
-                          <Avatar nome={nomeParaExibir(campeao)} tamanho={36} />
-                          <span className="min-w-0 text-[18px] font-bold">{nomeParaExibir(campeao)}</span>
-                        </div>
-                      ) : (
-                        <span className="text-[16px] font-medium opacity-60">—</span>
-                      )}
-                    </td>
-                    <td className="py-3 pr-4 text-[18px] font-bold">{campeao ? `${numero(campeao.pontos)} pts` : "—"}</td>
-                    <td className="py-3 pr-4">
-                      <BadgeSituacao valor={valor} />
-                    </td>
-                    <td className="py-3 pr-8">
-                      <AcoesSemestre semestre={s} futuro={valor === "futuro"} />
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full">
+              <thead className="bg-pet-destaque-1 text-left">
+                <tr>
+                  <th className="py-5 pr-4 pl-8 text-table-head uppercase">Semestre</th>
+                  <th className="hidden py-5 pr-4 min-[1600px]:table-cell text-table-head uppercase">Período</th>
+                  <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Campeão</th>
+                  <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
+                  <th className="py-5 pr-4 text-table-head uppercase">Status</th>
+                  <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {outros.map((s) => {
+                  const valor = situacao(s, hoje)
+                  const campeao = campeoes[s.id]
+                  return (
+                    <tr key={s.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                      <td className="py-3 pr-4 pl-8 text-[18px] font-bold">{s.nome}</td>
+                      <td className="hidden py-3 pr-4 min-[1600px]:table-cell text-[18px] font-medium">{periodoCurto(s.data_inicio, s.data_fim)}</td>
+                      <td className="py-3 pr-4">
+                        {campeao ? (
+                          <div className="flex items-center gap-3">
+                            <Avatar nome={nomeParaExibir(campeao)} tamanho={36} />
+                            <span className="min-w-0 text-[18px] font-bold">{nomeParaExibir(campeao)}</span>
+                          </div>
+                        ) : (
+                          <span className="text-[16px] font-medium opacity-60">—</span>
+                        )}
+                      </td>
+                      <td className="py-3 pr-4 text-[18px] font-bold whitespace-nowrap">
+                        {campeao ? `${numero(campeao.pontos)} pts` : "—"}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <BadgeSituacao valor={valor} />
+                      </td>
+                      <td className="py-3 pr-8">
+                        <AcoesSemestre semestre={s} futuro={valor === "futuro"} />
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
       ) : (
         !atual && !error && <EstadoVazio icone={IconeCalendar} titulo="Nenhum semestre cadastrado ainda" />

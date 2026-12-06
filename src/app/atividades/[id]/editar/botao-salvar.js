@@ -8,7 +8,7 @@ export default function BotaoSalvar({ texto = "Salvar alterações" }) {
   const { pending } = useFormStatus()
 
   return (
-    <Botao type="submit" icone={<IconeCheck tamanho={22} />} disabled={pending} className="w-full md:w-auto">
+    <Botao type="submit" icone={<IconeCheck tamanho={22} />} disabled={pending} className="w-full lg:w-auto">
       {pending ? "Salvando..." : texto}
     </Botao>
   )

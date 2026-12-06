@@ -33,9 +33,9 @@ export default async function EditarMembroPage({ params, searchParams }) {
         titulo="Editar membro"
         descricao={`Atualize os dados de ${membro.nome}. O histórico de pontos não muda.`}
         voltarPara="/membros"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
-        <form action={atualizarMembro} className="flex flex-col gap-4 md:gap-6">
+        <form action={atualizarMembro} className="flex flex-col gap-4 lg:gap-6">
           <input type="hidden" name="id" value={membro.id} />
 
           {erro && <Aviso>{erro}</Aviso>}
@@ -51,14 +51,14 @@ export default async function EditarMembroPage({ params, searchParams }) {
             icone={IconeMail}
           />
 
-          <div className="flex flex-col gap-4 md:flex-row md:gap-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:gap-5">
             <Campo
               rotulo="Curso *"
               name="curso"
               como="select"
               required
               defaultValue={membro.curso ?? "Engenharia de Produção"}
-              className="md:flex-1"
+              className="lg:flex-1"
             >
               <option value="Engenharia de Produção">Engenharia de Produção</option>
             </Campo>
@@ -69,15 +69,15 @@ export default async function EditarMembroPage({ params, searchParams }) {
               type="date"
               required
               defaultValue={membro.data_ingresso}
-              className="md:flex-1"
+              className="lg:flex-1"
             />
           </div>
 
           <Aviso tipo="info">Se o e-mail mudar, o membro passa a entrar com o novo endereço.</Aviso>
 
-          <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+          <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
             <BotaoSalvar />
-            <Botao variante="secundario" href="/membros" className="w-full md:w-auto">
+            <Botao variante="secundario" href="/membros" className="w-full lg:w-auto">
               Cancelar
             </Botao>
           </div>

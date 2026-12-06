@@ -85,7 +85,9 @@ export default function ListaAtividades({ atividades }) {
 
   return (
     <>
-      <label className={`flex items-center gap-[10px] rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[14px] py-3 md:hidden ${FOCO_CAMPO}`}>
+      <label
+        className={`flex items-center gap-[10px] rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[14px] py-3 lg:hidden ${FOCO_CAMPO}`}
+      >
         <IconeSearch tamanho={20} />
         <input
           type="search"
@@ -98,11 +100,14 @@ export default function ListaAtividades({ atividades }) {
       </label>
 
       {filtradas.length === 0 ? (
-        <div className="md:hidden">{vazio}</div>
+        <div className="lg:hidden">{vazio}</div>
       ) : (
-        <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:hidden">
+        <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:hidden">
           {filtradas.map((atividade) => (
-            <li key={atividade.id} className="flex items-center gap-3 border-b border-pet-cinza-claro px-[14px] py-3 last:border-b-0">
+            <li
+              key={atividade.id}
+              className="flex items-center gap-3 border-b border-pet-cinza-claro px-[14px] py-3 last:border-b-0"
+            >
               <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <p className="text-[15px] font-bold">{atividade.nome}</p>
                 <p className="text-[12px] font-medium opacity-65">
@@ -120,9 +125,11 @@ export default function ListaAtividades({ atividades }) {
         </ul>
       )}
 
-      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card md:block">
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card lg:block">
         <div className="flex items-center gap-4 px-8 py-5">
-          <label className={`flex h-[52px] w-full max-w-[520px] items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[18px] ${FOCO_CAMPO}`}>
+          <label
+            className={`flex h-[52px] w-full max-w-[520px] items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[18px] ${FOCO_CAMPO}`}
+          >
             <IconeSearch tamanho={22} />
             <input
               type="search"
@@ -141,46 +148,43 @@ export default function ListaAtividades({ atividades }) {
         {filtradas.length === 0 ? (
           vazio
         ) : (
-          <table className="w-full table-fixed">
-            <colgroup>
-              <col style={{ width: "182px" }} />
-              <col />
-              <col style={{ width: "220px" }} />
-              <col style={{ width: "170px" }} />
-              <col style={{ width: "160px" }} />
-            </colgroup>
-            <thead className="bg-pet-destaque-1 text-left">
-              <tr>
-                <th className="py-5 pl-8 text-table-head uppercase">Código</th>
-                <th className="py-5 text-table-head uppercase">Atividade</th>
-                <th className="py-5 text-table-head uppercase">Pontuação padrão</th>
-                <th className="py-5 text-table-head uppercase">Status</th>
-                <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtradas.map((atividade) => (
-                <tr key={atividade.id} className="border-b-[1.5px] border-pet-cinza-claro">
-                  <td className="py-4 pr-4 pl-8 text-[16px] font-medium opacity-60">{codigoAtividade(atividade.id)}</td>
-                  <td className="py-4 pr-4 text-[18px] font-bold">{atividade.nome}</td>
-                  <td className={`py-4 pr-4 text-[18px] font-extrabold ${corDosPontos(atividade.pontuacao)}`}>
-                    {pontosComSinal(atividade.pontuacao)}
-                  </td>
-                  <td className="py-4 pr-4">
-                    <Badge status={atividade.status === "ativo" ? "ativo" : "inativo"}>
-                      {atividade.status === "ativo" ? "Ativa" : "Inativa"}
-                    </Badge>
-                  </td>
-                  <td className="py-4 pr-8">
-                    <div className="flex items-center gap-3">
-                      <BotaoEditar atividade={atividade} />
-                      <BotaoStatus atividade={atividade} />
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-pet-destaque-1 text-left">
+                <tr>
+                  <th className="py-5 pr-4 pl-8 text-table-head uppercase">Código</th>
+                  <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Atividade</th>
+                  <th className="py-5 pr-4 text-table-head uppercase">Pontuação padrão</th>
+                  <th className="py-5 pr-4 text-table-head uppercase">Status</th>
+                  <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtradas.map((atividade) => (
+                  <tr key={atividade.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                    <td className="py-4 pr-4 pl-8 text-[16px] font-medium opacity-60">
+                      {codigoAtividade(atividade.id)}
+                    </td>
+                    <td className="py-4 pr-4 text-[18px] font-bold">{atividade.nome}</td>
+                    <td className={`py-4 pr-4 text-[18px] font-extrabold ${corDosPontos(atividade.pontuacao)}`}>
+                      {pontosComSinal(atividade.pontuacao)}
+                    </td>
+                    <td className="py-4 pr-4">
+                      <Badge status={atividade.status === "ativo" ? "ativo" : "inativo"}>
+                        {atividade.status === "ativo" ? "Ativa" : "Inativa"}
+                      </Badge>
+                    </td>
+                    <td className="py-4 pr-8">
+                      <div className="flex items-center gap-3">
+                        <BotaoEditar atividade={atividade} />
+                        <BotaoStatus atividade={atividade} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </>

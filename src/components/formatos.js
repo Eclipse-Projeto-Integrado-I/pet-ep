@@ -58,3 +58,6 @@ export function nomeParaExibir(perfil) {
   if (perfil?.nome) return perfil.nome
   return (perfil?.email ?? "").split("@")[0]
 }
+export function semestreAtivo(semestres, hoje) {
+  return (semestres ?? []).find((s) => s.data_inicio <= hoje && s.data_fim >= hoje) ?? null
+}

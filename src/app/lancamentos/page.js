@@ -13,6 +13,7 @@ import { FOCO, HOVER } from "@/components/ui/estados-interacao"
 import { IconeClose, IconePlus, IconeSearch } from "@/components/icones"
 import BuscaLancamentos from "./busca-lancamentos"
 import TabelaLancamentos from "./tabela-lancamentos"
+import { ToastLancamentoSalvo } from "./sinal-lancamento"
 
 const CAMINHO = "/lancamentos"
 const TIPOS = ["credito", "penalidade"]
@@ -121,18 +122,19 @@ export default async function LancamentosPage({ searchParams }) {
         </>
       }
     >
+      <ToastLancamentoSalvo />
       {erroAcao && <Aviso>{erroAcao}</Aviso>}
       {error && <Aviso>Erro ao carregar os lançamentos: {error.message}</Aviso>}
 
       <BuscaLancamentos variante="mobile" caminho={CAMINHO} busca={busca} tipo={tipo} total={total} />
 
       {lancamentos.length === 0 && !error ? (
-        <div className="md:hidden">{vazio}</div>
+        <div className="lg:hidden">{vazio}</div>
       ) : (
         <>
           <TabelaLancamentos variante="mobile" lancamentos={lancamentos} />
           <Paginacao
-            className="md:hidden"
+            className="lg:hidden"
             caminho={CAMINHO}
             parametros={{ busca, tipo }}
             pagina={pagina}
@@ -142,14 +144,14 @@ export default async function LancamentosPage({ searchParams }) {
           />
           <Link
             href="/lancamentos/excluidos"
-            className={`self-center rounded-lg text-[14px] font-semibold underline underline-offset-2 opacity-75 md:hidden ${HOVER} ${FOCO}`}
+            className={`self-center rounded-lg text-[14px] font-semibold underline underline-offset-2 opacity-75 lg:hidden ${HOVER} ${FOCO}`}
           >
             Ver lançamentos excluídos
           </Link>
         </>
       )}
 
-      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco shadow-card md:block">
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco shadow-card lg:block">
         <BuscaLancamentos caminho={CAMINHO} busca={busca} tipo={tipo} total={total} />
         {lancamentos.length === 0 && !error ? (
           vazio

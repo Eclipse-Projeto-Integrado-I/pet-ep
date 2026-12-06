@@ -64,7 +64,7 @@ export default async function ConteudoExtrato({
 
     const { data, error } = await supabase
       .from("lancamentos")
-      .select("id, pontos, data_execucao, atividade:atividades ( nome )")
+      .select("id, pontos, data_execucao, created_at, atividade:atividades ( nome )")
       .eq("membro_id", userId)
       .is("excluido_em", null)
       .gte("data_execucao", inicio)
@@ -74,7 +74,11 @@ export default async function ConteudoExtrato({
       .order("id", { ascending: false })
       .range(de, ate)
 
-    lancamentos = data ?? []
+    lancamentos = [...(data ?? [])].sort(
+      (a, b) =>
+        String(b.data_execucao).localeCompare(String(a.data_execucao)) ||
+        String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")),
+    )
     erroLista = error
   }
 
@@ -84,7 +88,7 @@ export default async function ConteudoExtrato({
     <>
       {erro && <Aviso>Erro ao carregar o extrato: {erro.message}</Aviso>}
 
-      <section className="flex rounded-2xl bg-pet-branco p-[14px] text-pet-escuro shadow-card md:hidden">
+      <section className="flex rounded-2xl bg-pet-branco p-[14px] text-pet-escuro shadow-card lg:hidden">
         <div className="flex flex-1 flex-col items-center gap-[2px] border-r border-pet-cinza-claro">
           <p className="text-[12px] font-semibold opacity-70">Créditos</p>
           <p className="text-[18px] font-extrabold text-pet-sucesso">{pontosComSinal(creditos)}</p>
@@ -99,7 +103,7 @@ export default async function ConteudoExtrato({
         </div>
       </section>
 
-      <div className="hidden grid-cols-3 gap-[29px] md:grid">
+      <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
         <CardIndicador
           rotulo={`Saldo do ${noPeriodo}`}
           valor={pontosSemSinal(saldo)}
@@ -120,7 +124,7 @@ export default async function ConteudoExtrato({
         />
       </div>
 
-      <div className="flex gap-1 rounded-[14px] bg-pet-branco p-1 text-pet-escuro md:hidden">
+      <div className="flex gap-1 rounded-[14px] bg-pet-branco p-1 text-pet-escuro lg:hidden">
         <p className="flex flex-1 items-center justify-center rounded-[10px] bg-pet-destaque-1 p-[10px] text-[14px] font-extrabold">
           Lançamentos ({total})
         </p>
@@ -128,15 +132,18 @@ export default async function ConteudoExtrato({
       </div>
 
       {total === 0 && !erro && (
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <EstadoVazio icone={IconeActivity} titulo="Nenhum lançamento neste período" />
         </div>
       )}
 
       {lancamentos.length > 0 && (
-        <ul className="flex flex-col gap-4 md:hidden">
+        <ul className="flex flex-col gap-4 lg:hidden">
           {lancamentos.map((l) => (
-            <li key={l.id} className="flex items-start gap-[10px] rounded-2xl bg-pet-branco p-[14px] text-pet-escuro shadow-card">
+            <li
+              key={l.id}
+              className="flex items-start gap-[10px] rounded-2xl bg-pet-branco p-[14px] text-pet-escuro shadow-card"
+            >
               <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <p className="text-[16px] font-bold">{l.atividade?.nome ?? "—"}</p>
                 <p className="text-[13px] font-medium opacity-65">{dataComAno(l.data_execucao)}</p>
@@ -150,7 +157,7 @@ export default async function ConteudoExtrato({
       )}
 
       <Paginacao
-        className="md:hidden"
+        className="lg:hidden"
         caminho={caminho}
         parametros={{ periodo: valor }}
         pagina={pagina}
@@ -159,7 +166,7 @@ export default async function ConteudoExtrato({
         rotuloItens="lançamentos"
       />
 
-      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card md:block">
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card lg:block">
         <div className="flex gap-2 px-8 pt-5">
           <div className="flex flex-col gap-[10px] px-2 pt-1">
             <p className="text-[19px] font-extrabold">Lançamentos ({total})</p>
@@ -171,31 +178,28 @@ export default async function ConteudoExtrato({
         {total === 0 && !erro ? (
           <EstadoVazio icone={IconeActivity} titulo="Nenhum lançamento neste período" />
         ) : (
-          <table className="w-full table-fixed">
-            <colgroup>
-              <col style={{ width: "202px" }} />
-              <col />
-              <col style={{ width: "180px" }} />
-            </colgroup>
-            <thead className="bg-pet-destaque-1 text-left">
-              <tr>
-                <th className="py-5 pl-8 text-table-head uppercase">Data</th>
-                <th className="py-5 text-table-head uppercase">Atividade</th>
-                <th className="py-5 pr-8 text-table-head uppercase">Pontos</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lancamentos.map((l) => (
-                <tr key={l.id} className="border-b-[1.5px] border-pet-cinza-claro">
-                  <td className="py-4 pr-4 pl-8 text-[18px] font-medium">{dataComAno(l.data_execucao)}</td>
-                  <td className="py-4 pr-4 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
-                  <td className={`py-4 pr-8 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
-                    {pontosComSinal(l.pontos)}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-pet-destaque-1 text-left">
+                <tr>
+                  <th className="py-5 pr-4 pl-8 text-table-head uppercase">Data</th>
+                  <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Atividade</th>
+                  <th className="py-5 pr-8 text-table-head uppercase min-w-[90px]">Pontos</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {lancamentos.map((l) => (
+                  <tr key={l.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                    <td className="py-4 pr-4 pl-8 text-[18px] font-medium">{dataComAno(l.data_execucao)}</td>
+                    <td className="py-4 pr-4 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
+                    <td className={`py-4 pr-8 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
+                      {pontosComSinal(l.pontos)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
 
         <Paginacao

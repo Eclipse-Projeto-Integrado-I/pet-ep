@@ -22,7 +22,7 @@ export default function CamposEdicao({ lancamento, membros, atividades, hoje }) 
         ))}
       </Campo>
 
-      <div className="flex flex-col gap-4 md:flex-row md:gap-5">
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-5">
         <Campo
           rotulo="Atividade *"
           name="atividade"
@@ -30,7 +30,7 @@ export default function CamposEdicao({ lancamento, membros, atividades, hoje }) 
           required
           value={atividade}
           onChange={(evento) => setAtividade(evento.target.value)}
-          className="md:flex-1"
+          className="lg:flex-1"
         >
           {atividades.map((a) => (
             <option key={a.id} value={String(a.id)}>
@@ -47,14 +47,14 @@ export default function CamposEdicao({ lancamento, membros, atividades, hoje }) 
           required
           max={hoje}
           defaultValue={lancamento.data_execucao}
-          className="md:flex-1"
+          className="lg:flex-1"
         />
       </div>
 
       <div className="flex flex-col gap-[10px]">
-        <p className="text-[15px] font-bold text-pet-escuro md:text-[18px]">Pontuação (automática)</p>
-        <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-cinza-claro px-5 py-[13px] md:py-4">
-          <span className="flex-1 text-[16px] font-medium opacity-75 md:text-[18px]">
+        <p className="text-[15px] font-bold text-pet-escuro lg:text-[18px]">Pontuação (automática)</p>
+        <div className="flex items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-cinza-claro px-5 py-[13px] lg:py-4">
+          <span className="flex-1 text-[16px] font-medium opacity-75 lg:text-[18px]">
             {pontos === undefined ? "—" : pontosComSinal(pontos)}
           </span>
           <IconeSparkles tamanho={22} />

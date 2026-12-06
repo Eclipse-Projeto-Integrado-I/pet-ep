@@ -13,7 +13,7 @@ export default function CamposAtividade({ nome = "", descricao = "", pontuacao =
   const enviado = Number.isNaN(numero) ? "" : String(debito ? -Math.abs(numero) : Math.abs(numero))
 
   function classeOpcao(ativa) {
-    return `flex-1 rounded-[10px] px-4 py-[10px] text-[15px] md:text-[16px] ${
+    return `flex-1 rounded-[10px] px-4 py-[10px] text-[15px] lg:text-[16px] ${
       ativa ? "bg-pet-branco font-bold shadow-card" : "font-medium opacity-75"
     } ${FOCO}`
   }
@@ -43,7 +43,7 @@ export default function CamposAtividade({ nome = "", descricao = "", pontuacao =
       <input type="hidden" name="pontuacao" value={enviado} />
 
       <div className="flex flex-col gap-[10px]">
-        <p className="text-[15px] font-bold text-pet-escuro md:text-[18px]">Tipo *</p>
+        <p className="text-[15px] font-bold text-pet-escuro lg:text-[18px]">Tipo *</p>
         <div role="group" aria-label="Tipo" className="flex gap-1 rounded-xl bg-pet-cinza-claro p-1 text-pet-escuro">
           <button type="button" aria-pressed={!debito} onClick={() => setDebito(false)} className={classeOpcao(!debito)}>
             Crédito (+)

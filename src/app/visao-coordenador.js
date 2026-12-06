@@ -13,7 +13,7 @@ import {
   IconePlus,
   IconeUsers,
 } from "@/components/icones"
-import { diasEntre, hojeEmFortaleza, numero, periodoCurto, primeiroNome } from "@/components/formatos"
+import { diasEntre, hojeEmFortaleza, numero, periodoCurto, primeiroNome, semestreAtivo } from "@/components/formatos"
 
 const ATALHOS = [
   { titulo: "Lançar pontuação", texto: "Individual ou em lote", href: "/lancamentos/novo", icone: IconePlus },
@@ -41,6 +41,23 @@ function somaDosPontos(resposta) {
   return (resposta.data ?? []).reduce((soma, l) => soma + l.pontos, 0)
 }
 
+function SemSemestreAtivo() {
+  return (
+    <section className="flex flex-col gap-[14px] rounded-2xl bg-pet-escuro p-5 text-pet-branco shadow-card lg:rounded-[20px] lg:px-8 lg:py-7">
+      <p className="text-[12px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase lg:text-[14px]">
+        Semestre atual
+      </p>
+      <p className="text-[28px] font-bold lg:text-[36px]">Sem semestre ativo</p>
+      <p className="text-[14px] font-medium opacity-80 lg:text-[16px]">
+        Lançamentos feitos agora não entram no ranking. Cadastre o semestre para o ranking voltar a contar.
+      </p>
+      <Botao href="/semestres/novo" icone={IconeCalendar} larguraTotal>
+        Cadastrar semestre
+      </Botao>
+    </section>
+  )
+}
+
 export default async function VisaoCoordenador({ nome }) {
   const supabase = await createClient()
   const hoje = hojeEmFortaleza()
@@ -54,7 +71,7 @@ export default async function VisaoCoordenador({ nome }) {
     .order("data_inicio", { ascending: false })
 
   const semestres = semestresBusca ?? []
-  const semestre = semestres.find((s) => s.data_fim >= hoje) ?? semestres[0] ?? null
+  const semestre = semestreAtivo(semestres, hoje)
 
   const [ativos, novosNoSemestre, pontosMes, pontosMesAnterior] = await Promise.all([
     supabase
@@ -119,7 +136,7 @@ export default async function VisaoCoordenador({ nome }) {
         </Botao>
       }
     >
-      <div className="grid grid-cols-3 gap-3 md:hidden">
+      <div className="grid grid-cols-3 gap-3 lg:hidden">
         <div className="flex flex-col gap-[6px] rounded-2xl bg-pet-branco p-3 text-pet-escuro shadow-card">
           <IconeUsers tamanho={20} />
           <p className="text-[22px] font-extrabold">{numero(totalAtivos)}</p>
@@ -132,18 +149,18 @@ export default async function VisaoCoordenador({ nome }) {
         </div>
       </div>
 
-      <div className="md:hidden">
+      <div className="lg:hidden">
         <Botao href="/lancamentos/novo" icone={IconePlus} larguraTotal>
           Lançar pontuação
         </Botao>
       </div>
 
-      <div className="hidden grid-cols-3 gap-[29px] md:grid">
+      <div className="hidden grid-cols-3 gap-5 lg:grid min-[1600px]:gap-[29px]">
         <CardIndicador rotulo="Membros ativos" valor={numero(totalAtivos)} nota={notaAtivos} icone={IconeUsers} />
         <CardIndicador rotulo="Pontos lançados no mês" valor={numero(totalMes)} nota={notaPontos} icone={IconeActivity} />
       </div>
 
-      <div className="hidden grid-cols-3 gap-[29px] md:grid">
+      <div className="hidden grid-cols-3 gap-5 lg:grid min-[1600px]:gap-[29px]">
         {ATALHOS.map((atalho) => {
           const Icone = atalho.icone
           return (
@@ -165,9 +182,9 @@ export default async function VisaoCoordenador({ nome }) {
         })}
       </div>
 
-      {semestre && andamento && (
-        <div className="hidden grid-cols-[924fr_470fr] gap-[29px] md:grid">
-          <div aria-hidden="true" />
+      <div className="hidden gap-5 lg:grid min-[1600px]:grid-cols-[924fr_470fr] min-[1600px]:gap-[29px]">
+        <div aria-hidden="true" className="hidden min-[1600px]:block" />
+        {semestre && andamento ? (
           <section className="flex flex-col gap-[14px] rounded-[20px] bg-pet-escuro px-8 py-7 text-pet-branco shadow-card">
             <p className="text-[14px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">
               Semestre atual
@@ -190,6 +207,14 @@ export default async function VisaoCoordenador({ nome }) {
               </p>
             </div>
           </section>
+        ) : (
+          <SemSemestreAtivo />
+        )}
+      </div>
+
+      {!semestre && (
+        <div className="lg:hidden">
+          <SemSemestreAtivo />
         </div>
       )}
     </CascaApp>

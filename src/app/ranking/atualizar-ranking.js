@@ -62,12 +62,12 @@ export default function AtualizarRanking({ rotulo, rotuloMobile }) {
   }
 
   return (
-    <p role="status" className="flex items-center gap-[6px] text-[12px] font-extrabold text-pet-escuro/70 md:gap-2 md:text-[14px]">
-      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full md:size-[10px] ${cores[estado]}`} />
+    <p role="status" className="flex items-center gap-[6px] text-[12px] font-extrabold text-pet-escuro/70 lg:gap-2 lg:text-[14px]">
+      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full lg:size-[10px] ${cores[estado]}`} />
       {estado === "ativo" ? (
         <>
-          <span className="md:hidden">AO VIVO · {rotuloMobile ?? rotulo}</span>
-          <span className="hidden md:inline">AO VIVO · {rotulo}</span>
+          <span className="lg:hidden">AO VIVO · {rotuloMobile ?? rotulo}</span>
+          <span className="hidden lg:inline">AO VIVO · {rotulo}</span>
         </>
       ) : (
         textos[estado]

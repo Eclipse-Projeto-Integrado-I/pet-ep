@@ -13,7 +13,7 @@ export default async function NovaConquistaPage({ searchParams }) {
         titulo="Nova conquista"
         descricao="Defina a meta de pontos. O badge é concedido automaticamente quando o membro atingi-la."
         voltarPara="/conquistas"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
         <FormularioConquista
           action={criarConquista}

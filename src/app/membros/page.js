@@ -12,8 +12,17 @@ import EstadoVazio from "@/components/ui/estado-vazio"
 import ModalConfirmacao from "@/components/ui/modal-confirmacao"
 import Paginacao from "@/components/ui/paginacao"
 import { FOCO, HOVER } from "@/components/ui/estados-interacao"
-import { IconeCheck, IconeClock, IconeClose, IconeEdit, IconePlus, IconeSearch, IconeTrash, IconeUsers } from "@/components/icones"
-import { dataComAno, dataCurta, hojeEmFortaleza, numero } from "@/components/formatos"
+import {
+  IconeCheck,
+  IconeClock,
+  IconeClose,
+  IconeEdit,
+  IconePlus,
+  IconeSearch,
+  IconeTrash,
+  IconeUsers,
+} from "@/components/icones"
+import { dataComAno, dataCurta, hojeEmFortaleza, numero, semestreAtivo } from "@/components/formatos"
 import { alternarStatusMembro } from "./actions"
 import BuscaMembros from "./busca-membros"
 import SheetMembro from "./sheet-membro"
@@ -42,11 +51,16 @@ export default async function MembrosPage({ searchParams }) {
   const ativos = lista.filter((m) => m.status === "ativo").length
   const inativos = lista.filter((m) => m.status !== "ativo").length
 
-  const semestre = (semestres ?? []).find((s) => s.data_fim >= hoje) ?? (semestres ?? [])[0] ?? null
+  const semestre = semestreAtivo(semestres, hoje)
   const ingressantes = semestre
-    ? lista.filter((m) => m.data_ingresso && m.data_ingresso >= semestre.data_inicio && m.data_ingresso <= semestre.data_fim)
+    ? lista.filter(
+        (m) => m.data_ingresso && m.data_ingresso >= semestre.data_inicio && m.data_ingresso <= semestre.data_fim,
+      )
     : []
-  const ultimoIngresso = ingressantes.map((m) => m.data_ingresso).sort().at(-1)
+  const ultimoIngresso = ingressantes
+    .map((m) => m.data_ingresso)
+    .sort()
+    .at(-1)
 
   const { de, ate } = intervaloDaPagina(paginaPedida)
 
@@ -102,7 +116,12 @@ export default async function MembrosPage({ searchParams }) {
 
   const vazio = membros.length === 0
   const acaoLimpar = busca ? (
-    <Botao variante="secundario" pequeno icone={<IconeClose tamanho={20} />} href={status ? `/membros?status=${status}` : "/membros"}>
+    <Botao
+      variante="secundario"
+      pequeno
+      icone={<IconeClose tamanho={20} />}
+      href={status ? `/membros?status=${status}` : "/membros"}
+    >
       Limpar busca
     </Botao>
   ) : null
@@ -127,8 +146,13 @@ export default async function MembrosPage({ searchParams }) {
         </Botao>
       }
     >
-      <div className="hidden grid-cols-3 gap-[29px] md:grid">
-        <CardIndicador rotulo="Membros ativos" valor={numero(ativos)} nota="Participando do ranking" icone={IconeUsers} />
+      <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+        <CardIndicador
+          rotulo="Membros ativos"
+          valor={numero(ativos)}
+          nota="Participando do ranking"
+          icone={IconeUsers}
+        />
         <CardIndicador rotulo="Inativos" valor={numero(inativos)} nota="Histórico preservado" icone={IconeClock} />
         {semestre && (
           <CardIndicador
@@ -140,7 +164,7 @@ export default async function MembrosPage({ searchParams }) {
         )}
       </div>
 
-      <div className="flex items-center gap-[10px] md:hidden">
+      <div className="flex items-center gap-[10px] lg:hidden">
         <p className="flex-1 text-[14px] font-semibold opacity-75">
           {ativos} {ativos === 1 ? "ativo" : "ativos"} · {inativos} {inativos === 1 ? "inativo" : "inativos"}
         </p>
@@ -156,21 +180,21 @@ export default async function MembrosPage({ searchParams }) {
       <BuscaMembros variante="mobile" busca={busca} status={status} total={total} />
 
       {vazio ? (
-        <div className="md:hidden">{estadoVazio}</div>
+        <div className="lg:hidden">{estadoVazio}</div>
       ) : (
         <>
-          <ul className="overflow-hidden rounded-2xl bg-pet-branco shadow-card md:hidden">
+          <ul className="overflow-hidden rounded-2xl bg-pet-branco shadow-card lg:hidden">
             {membros.map((membro) => (
               <li key={membro.id} className="border-b border-pet-cinza-claro last:border-b-0">
                 <SheetMembro membro={membro} detalhe={`${membro.email} · ${pontosDe(membro)}`} />
               </li>
             ))}
           </ul>
-          <p className="text-center text-[13px] font-medium opacity-65 md:hidden">
+          <p className="text-center text-[13px] font-medium opacity-65 lg:hidden">
             Toque em um membro para editar, desativar ou reativar.
           </p>
           <Paginacao
-            className="md:hidden"
+            className="lg:hidden"
             caminho="/membros"
             parametros={{ busca, status }}
             pagina={paginaPedida}
@@ -181,103 +205,102 @@ export default async function MembrosPage({ searchParams }) {
         </>
       )}
 
-      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card md:block">
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card lg:block">
         <BuscaMembros busca={busca} status={status} total={total} />
 
         {vazio ? (
           estadoVazio
         ) : (
           <>
-            <table className="w-full table-fixed">
-              <colgroup>
-                <col />
-                <col style={{ width: "250px" }} />
-                <col style={{ width: "190px" }} />
-                <col style={{ width: "150px" }} />
-                <col style={{ width: "150px" }} />
-                <col style={{ width: "231px" }} />
-              </colgroup>
-              <thead className="bg-pet-destaque-1 text-left">
-                <tr>
-                  <th className="py-5 pl-8 text-table-head uppercase">Membro</th>
-                  <th className="py-5 text-table-head uppercase">Curso</th>
-                  <th className="py-5 text-table-head uppercase">Ingresso no PET</th>
-                  <th className="py-5 text-table-head uppercase">Pontos</th>
-                  <th className="py-5 text-table-head uppercase">Status</th>
-                  <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {membros.map((membro) => {
-                  const ativo = membro.status === "ativo"
-                  return (
-                    <tr key={membro.id} className="border-b-[1.5px] border-pet-cinza-claro">
-                      <td className="py-4 pr-4 pl-8">
-                        <Link href={`/membros/${membro.id}`} className={`flex items-center gap-3 rounded-lg ${HOVER} ${FOCO}`}>
-                          <Avatar nome={membro.nome} tamanho={40} />
-                          <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
-                            <span className="text-[18px] font-bold">{membro.nome}</span>
-                            <span className="truncate text-[15px] font-medium opacity-65">{membro.email}</span>
-                          </span>
-                        </Link>
-                      </td>
-                      <td className="py-4 pr-4 text-[18px] font-medium">{membro.curso ?? "—"}</td>
-                      <td className="py-4 pr-4 text-[18px] font-medium">{dataComAno(membro.data_ingresso)}</td>
-                      <td className={`py-4 pr-4 ${ativo ? "text-[18px] font-bold" : "text-[16px] font-medium opacity-60"}`}>
-                        {pontosDe(membro)}
-                      </td>
-                      <td className="py-4 pr-4">
-                        <Badge status={ativo ? "ativo" : "inativo"} />
-                      </td>
-                      <td className="py-4 pr-8">
-                        <div className="flex items-center gap-3">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-pet-destaque-1 text-left">
+                  <tr>
+                    <th className="py-5 pr-4 pl-8 text-table-head uppercase min-w-[240px]">Membro</th>
+                    <th className="hidden py-5 pr-4 min-[1600px]:table-cell text-table-head uppercase">Curso</th>
+                    <th className="hidden py-5 pr-4 min-[1600px]:table-cell text-table-head uppercase">Ingresso no PET</th>
+                    <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
+                    <th className="py-5 pr-4 text-table-head uppercase">Status</th>
+                    <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {membros.map((membro) => {
+                    const ativo = membro.status === "ativo"
+                    return (
+                      <tr key={membro.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                        <td className="py-4 pr-4 pl-8">
                           <Link
-                            href={`/membros/${membro.id}/editar`}
-                            aria-label={`Editar ${membro.nome}`}
-                            className={`flex size-11 items-center justify-center rounded-xl bg-pet-destaque-1/15 ${HOVER} ${FOCO}`}
+                            href={`/membros/${membro.id}`}
+                            className={`flex items-center gap-3 rounded-lg ${HOVER} ${FOCO}`}
                           >
-                            <IconeEdit tamanho={22} />
+                            <Avatar nome={membro.nome} tamanho={40} />
+                            <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                              <span className="text-[18px] font-bold">{membro.nome}</span>
+                              <span className="truncate text-[15px] font-medium opacity-65">{membro.email}</span>
+                            </span>
                           </Link>
-                          <form action={alternarStatusMembro}>
-                            <input type="hidden" name="id" value={membro.id} />
-                            <input type="hidden" name="statusAtual" value={membro.status} />
-                            {ativo ? (
-                              <ModalConfirmacao
-                                gatilho={<IconeTrash tamanho={22} />}
-                                rotuloGatilho={`Desativar ${membro.nome}`}
-                                classeGatilho={`flex size-11 items-center justify-center rounded-xl bg-pet-erro/15 text-pet-erro ${HOVER}`}
-                                eyebrow="Confirmar ação"
-                                titulo={`Desativar ${membro.nome}?`}
-                                descricao="Ele deixará de pontuar e de aparecer no ranking do semestre. Todo o histórico de pontos será mantido e o membro poderá ser reativado."
-                                aviso="Esta ação será registrada no histórico de auditoria."
-                                tipoAviso="alerta"
-                                textoConfirmar="Desativar membro"
-                                iconeConfirmar={<IconeTrash tamanho={22} />}
-                                variante="perigo"
-                                textoEnviando="Desativando..."
-                              />
-                            ) : (
-                              <ModalConfirmacao
-                                gatilho={<IconeCheck tamanho={22} />}
-                                rotuloGatilho={`Reativar ${membro.nome}`}
-                                classeGatilho={`flex size-11 items-center justify-center rounded-xl bg-pet-sucesso/15 text-pet-sucesso ${HOVER}`}
-                                eyebrow="Confirmar ação"
-                                titulo={`Reativar ${membro.nome}?`}
-                                descricao="Ele volta a pontuar e a aparecer no ranking a partir de hoje. O histórico anterior continua disponível."
-                                textoConfirmar="Reativar membro"
-                                iconeConfirmar={<IconeCheck tamanho={22} />}
-                                variante="primario"
-                                textoEnviando="Reativando..."
-                              />
-                            )}
-                          </form>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+                        </td>
+                        <td className="hidden py-4 pr-4 min-[1600px]:table-cell text-[18px] font-medium">{membro.curso ?? "—"}</td>
+                        <td className="hidden py-4 pr-4 min-[1600px]:table-cell text-[18px] font-medium">{dataComAno(membro.data_ingresso)}</td>
+                        <td
+                          className={`py-4 pr-4 whitespace-nowrap ${ativo ? "text-[18px] font-bold" : "text-[16px] font-medium opacity-60"}`}
+                        >
+                          {pontosDe(membro)}
+                        </td>
+                        <td className="py-4 pr-4">
+                          <Badge status={ativo ? "ativo" : "inativo"} />
+                        </td>
+                        <td className="py-4 pr-8">
+                          <div className="flex items-center gap-3">
+                            <Link
+                              href={`/membros/${membro.id}/editar`}
+                              aria-label={`Editar ${membro.nome}`}
+                              className={`flex size-11 items-center justify-center rounded-xl bg-pet-destaque-1/15 ${HOVER} ${FOCO}`}
+                            >
+                              <IconeEdit tamanho={22} />
+                            </Link>
+                            <form action={alternarStatusMembro}>
+                              <input type="hidden" name="id" value={membro.id} />
+                              <input type="hidden" name="statusAtual" value={membro.status} />
+                              {ativo ? (
+                                <ModalConfirmacao
+                                  gatilho={<IconeTrash tamanho={22} />}
+                                  rotuloGatilho={`Desativar ${membro.nome}`}
+                                  classeGatilho={`flex size-11 items-center justify-center rounded-xl bg-pet-erro/15 text-pet-erro ${HOVER}`}
+                                  eyebrow="Confirmar ação"
+                                  titulo={`Desativar ${membro.nome}?`}
+                                  descricao="Ele deixará de pontuar e de aparecer no ranking do semestre. Todo o histórico de pontos será mantido e o membro poderá ser reativado."
+                                  aviso="Esta ação será registrada no histórico de auditoria."
+                                  tipoAviso="alerta"
+                                  textoConfirmar="Desativar membro"
+                                  iconeConfirmar={<IconeTrash tamanho={22} />}
+                                  variante="perigo"
+                                  textoEnviando="Desativando..."
+                                />
+                              ) : (
+                                <ModalConfirmacao
+                                  gatilho={<IconeCheck tamanho={22} />}
+                                  rotuloGatilho={`Reativar ${membro.nome}`}
+                                  classeGatilho={`flex size-11 items-center justify-center rounded-xl bg-pet-sucesso/15 text-pet-sucesso ${HOVER}`}
+                                  eyebrow="Confirmar ação"
+                                  titulo={`Reativar ${membro.nome}?`}
+                                  descricao="Ele volta a pontuar e a aparecer no ranking a partir de hoje. O histórico anterior continua disponível."
+                                  textoConfirmar="Reativar membro"
+                                  iconeConfirmar={<IconeCheck tamanho={22} />}
+                                  variante="primario"
+                                  textoEnviando="Reativando..."
+                                />
+                              )}
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
 
             <Paginacao
               className="px-8 py-4"

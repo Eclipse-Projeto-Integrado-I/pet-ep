@@ -30,7 +30,7 @@ function BotaoCadastrar() {
   const { pending } = useFormStatus()
 
   return (
-    <Botao type="submit" icone={<IconeCheck tamanho={22} />} disabled={pending} className="w-full md:w-auto">
+    <Botao type="submit" icone={<IconeCheck tamanho={22} />} disabled={pending} className="w-full lg:w-auto">
       {pending ? "Cadastrando..." : "Cadastrar membro"}
     </Botao>
   )
@@ -47,7 +47,7 @@ export default function FormularioCadastro({ erroServidor }) {
   }
 
   return (
-    <form action={cadastrarMembro} onSubmit={aoEnviar} noValidate className="flex flex-col gap-4 md:gap-6">
+    <form action={cadastrarMembro} onSubmit={aoEnviar} noValidate className="flex flex-col gap-4 lg:gap-6">
       {quantidade > 0 ? (
         <Aviso>
           {quantidade === 1
@@ -70,8 +70,8 @@ export default function FormularioCadastro({ erroServidor }) {
         required
       />
 
-      <div className="flex flex-col gap-4 md:flex-row md:gap-5">
-        <Campo rotulo="Curso *" name="curso" como="select" defaultValue="Engenharia de Produção" required className="md:flex-1">
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-5">
+        <Campo rotulo="Curso *" name="curso" como="select" defaultValue="Engenharia de Produção" required className="lg:flex-1">
           <option value="Engenharia de Produção">Engenharia de Produção</option>
         </Campo>
         <Campo
@@ -81,7 +81,7 @@ export default function FormularioCadastro({ erroServidor }) {
           type="date"
           erro={erros.dataIngresso}
           required
-          className="md:flex-1"
+          className="lg:flex-1"
         />
       </div>
 
@@ -91,9 +91,9 @@ export default function FormularioCadastro({ erroServidor }) {
         Apenas e-mails @ufc.br ou @alu.ufc.br são aceitos. O membro poderá alterar a senha depois do primeiro acesso.
       </Aviso>
 
-      <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+      <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
         <BotaoCadastrar />
-        <Botao variante="secundario" href="/membros" className="w-full md:w-auto">
+        <Botao variante="secundario" href="/membros" className="w-full lg:w-auto">
           Cancelar
         </Botao>
       </div>

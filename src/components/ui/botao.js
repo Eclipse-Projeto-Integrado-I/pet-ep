@@ -24,7 +24,7 @@ export default function Botao({
 
   const classes = [
     "inline-flex items-center justify-center gap-[10px] rounded-full font-bold whitespace-nowrap",
-    pequeno ? "px-[18px] py-[9px] text-[16px]" : "px-8 py-[14px] text-[17px] md:py-4 md:text-[20px]",
+    pequeno ? "px-[18px] py-[9px] text-[16px]" : "px-8 py-[14px] text-[17px] lg:py-4 lg:text-[20px]",
     VARIANTES[visual],
     disabled ? "" : HOVER,
     FOCO,

@@ -76,13 +76,17 @@ export default async function ConquistasPage({ searchParams }) {
       {erroDeAcao && <Aviso>{erroDeAcao}</Aviso>}
       {error && <Aviso>Erro ao carregar as conquistas: {error.message}</Aviso>}
 
-      <div className="hidden grid-cols-3 gap-[29px] md:grid">
+      <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
         <CardIndicador rotulo="Badges ativos" valor={numero(ativas.length)} icone={IconeAward} />
         <CardIndicador rotulo="Conquistas desbloqueadas" valor={numero(desbloqueios)} icone={IconeTrophy} />
         {maisComum && conquistaram[maisComum.id] > 0 ? (
           <CardIndicador
             rotulo="Badge mais comum"
-            valor={`${numero(conquistaram[maisComum.id])} ${conquistaram[maisComum.id] === 1 ? "membro" : "membros"}`}
+            valor={
+              <span className="text-h2 whitespace-nowrap">
+                {numero(conquistaram[maisComum.id])} {conquistaram[maisComum.id] === 1 ? "membro" : "membros"}
+              </span>
+            }
             nota={maisComum.nome}
             icone={IconeSparkles}
           />
@@ -91,7 +95,7 @@ export default async function ConquistasPage({ searchParams }) {
         )}
       </div>
 
-      <div className="flex items-center gap-[10px] md:hidden">
+      <div className="flex items-center gap-[10px] lg:hidden">
         <p className="flex-1 text-[14px] font-semibold opacity-75">
           {ativas.length} {ativas.length === 1 ? "badge" : "badges"} · {desbloqueios}{" "}
           {desbloqueios === 1 ? "desbloqueio" : "desbloqueios"}
@@ -111,7 +115,7 @@ export default async function ConquistasPage({ searchParams }) {
 
       {conquistas.length > 0 && (
         <>
-          <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:hidden">
+          <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:hidden">
             {conquistas.map((conquista) => {
               const ativa = conquista.status === "ativa"
               return (
@@ -136,11 +140,11 @@ export default async function ConquistasPage({ searchParams }) {
               )
             })}
           </ul>
-          <p className="text-center text-[13px] font-medium opacity-65 md:hidden">
+          <p className="text-center text-[13px] font-medium opacity-65 lg:hidden">
             O botão liga e desliga a concessão automática do badge.
           </p>
 
-          <ul className="hidden grid-cols-3 gap-[29px] md:grid">
+          <ul className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
             {conquistas.map((conquista) => {
               const ativa = conquista.status === "ativa"
               return (

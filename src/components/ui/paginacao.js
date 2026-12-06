@@ -12,7 +12,7 @@ function montarHref(caminho, parametros, pagina) {
   return texto ? `${caminho}?${texto}` : caminho
 }
 
-const BOTAO = "inline-flex items-center justify-center rounded-full px-[14px] py-[7px] text-[14px] font-bold whitespace-nowrap text-pet-escuro md:px-[18px] md:py-[9px] md:text-[16px]"
+const BOTAO = "inline-flex items-center justify-center rounded-full px-[14px] py-[7px] text-[14px] font-bold whitespace-nowrap text-pet-escuro lg:px-[18px] lg:py-[9px] lg:text-[16px]"
 const ATIVO = `border-2 border-pet-destaque-1 bg-pet-branco ${HOVER} ${FOCO}`
 const INATIVO = "cursor-not-allowed bg-pet-cinza-claro"
 
@@ -52,7 +52,7 @@ export default function Paginacao({
       aria-label="Paginação"
       className={`flex flex-wrap items-center gap-3 text-pet-escuro ${className}`}
     >
-      <p className="min-w-0 flex-1 text-[13px] font-semibold opacity-70 md:text-[16px]">
+      <p className="min-w-0 flex-1 text-[13px] font-semibold opacity-70 lg:text-[16px]">
         Mostrando {inicio}–{fim} de {total}
         {itens} · Página {pagina} de {totalPaginas}
       </p>

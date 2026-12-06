@@ -1,5 +1,5 @@
 import { periodoDoMes } from "@/lib/periodos"
-import { hojeEmFortaleza } from "@/components/formatos"
+import { hojeEmFortaleza, semestreAtivo } from "@/components/formatos"
 
 export async function resolverPeriodoExtrato(supabase, valorPedido) {
   const hoje = hojeEmFortaleza()
@@ -13,8 +13,7 @@ export async function resolverPeriodoExtrato(supabase, valorPedido) {
     .order("data_inicio", { ascending: false })
 
   const semestres = semestresBusca ?? []
-  const semestreAtual = semestres.find((s) => s.data_fim >= hoje)
-  const padrao = semestreAtual ?? semestres[0] ?? null
+  const padrao = semestreAtivo(semestres, hoje)
 
   let semestre = null
   let ehMes = false

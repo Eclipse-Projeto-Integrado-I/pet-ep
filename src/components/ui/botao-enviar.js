@@ -4,7 +4,7 @@ import { useFormStatus } from "react-dom"
 import { IconeCheck } from "@/components/icones"
 import Botao from "./botao"
 
-export default function BotaoEnviar({ texto, textoEnviando = "Salvando...", icone, variante = "primario", className = "w-full md:w-auto" }) {
+export default function BotaoEnviar({ texto, textoEnviando = "Salvando...", icone, variante = "primario", className = "w-full lg:w-auto" }) {
   const { pending } = useFormStatus()
 
   return (

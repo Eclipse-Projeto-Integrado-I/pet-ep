@@ -24,7 +24,7 @@ export default function BuscaLancamentos({ variante = "desktop", caminho, busca,
 
   if (variante === "mobile") {
     return (
-      <div className="flex flex-col gap-[14px] md:hidden">
+      <div className="flex flex-col gap-[14px] lg:hidden">
         <form action={caminho} className={`flex items-center gap-[10px] rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[14px] py-3 ${FOCO_CAMPO}`}>
           {tipo && <input type="hidden" name="tipo" value={tipo} />}
           <IconeSearch tamanho={20} />

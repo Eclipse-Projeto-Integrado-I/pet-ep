@@ -10,8 +10,8 @@ export default function CardIndicador({
   const IconeMobile = iconeMobile ?? Icone
 
   return (
-    <div className={`rounded-2xl md:rounded-[20px] bg-pet-branco text-pet-escuro shadow-card ${className}`}>
-      <div className="flex flex-col gap-2 p-[14px] md:hidden">
+    <div className={`rounded-2xl lg:rounded-[20px] bg-pet-branco text-pet-escuro shadow-card ${className}`}>
+      <div className="flex flex-col gap-2 p-[14px] lg:hidden">
         {IconeMobile && (
           <span className="flex size-9 items-center justify-center rounded-full bg-pet-destaque-2">
             <IconeMobile tamanho={18} />
@@ -21,7 +21,7 @@ export default function CardIndicador({
         <p className="text-[20px] font-extrabold">{valor}</p>
       </div>
 
-      <div className="hidden flex-col gap-[18px] p-8 md:flex">
+      <div className="hidden flex-col gap-[18px] p-8 lg:flex">
         <div className="flex items-center">
           <p className="flex-1 text-[24px] font-medium">{rotulo}</p>
           {Icone && (
