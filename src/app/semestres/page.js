@@ -12,11 +12,14 @@ import ModalConfirmacao from "@/components/ui/modal-confirmacao"
 import { FOCO, HOVER } from "@/components/ui/estados-interacao"
 import { IconeCalendar, IconeCheck, IconeEdit, IconePlus, IconeTrash, IconeTrophy } from "@/components/icones"
 import { dataComAno, diasEntre, hojeEmFortaleza, nomeParaExibir, numero, periodoCurto } from "@/components/formatos"
+import InterruptorCampo from "@/components/ui/interruptor-campo"
 import { criarSemestre, editarSemestre, excluirSemestre } from "./actions"
+import EncerrarSemestre from "./encerrar-semestre"
 
 const FORMULARIO = "formulario-semestre"
 
 function situacao(semestre, hoje) {
+  if (semestre.encerrado_em) return "encerrado"
   if (semestre.data_inicio > hoje) return "futuro"
   if (semestre.data_fim < hoje) return "encerrado"
   return "andamento"
@@ -29,6 +32,8 @@ function BadgeSituacao({ valor }) {
 }
 
 function AcoesSemestre({ semestre, futuro }) {
+  if (semestre.encerrado_em) return <span className="opacity-60">—</span>
+
   return (
     <div className="flex shrink-0 items-center gap-2 lg:gap-3">
       <Link
@@ -74,9 +79,13 @@ export default async function SemestresPage({ searchParams }) {
   const { erro: erroDeAcao } = await searchParams
   const hoje = hojeEmFortaleza()
 
-  const [{ data, error }, { data: foraDeSemestre }] = await Promise.all([
-    supabase.from("semestres").select("id, nome, data_inicio, data_fim").order("data_inicio", { ascending: false }),
+  const [{ data, error }, { data: foraDeSemestre }, { count: pendentes }] = await Promise.all([
+    supabase
+      .from("semestres")
+      .select("id, nome, data_inicio, data_fim, zerar_ranking, publicar_podio, encerrado_em")
+      .order("data_inicio", { ascending: false }),
     supabase.rpc("lancamentos_fora_de_semestre"),
+    supabase.from("solicitacoes_ajuste").select("id", { count: "exact", head: true }).eq("status", "pendente"),
   ])
 
   const semestres = data ?? []
@@ -94,6 +103,15 @@ export default async function SemestresPage({ searchParams }) {
       }),
   )
 
+  let podio = []
+  if (atual) {
+    const { data: rankingAtual } = await supabase.rpc("ranking_periodo", {
+      p_inicio: atual.data_inicio,
+      p_fim: atual.data_fim,
+    })
+    podio = (rankingAtual ?? []).filter((item) => item.posicao <= 3 && item.pontos > 0)
+  }
+
   const totalDias = atual ? Math.max(1, diasEntre(atual.data_inicio, atual.data_fim)) : 1
   const diasRestantes = atual ? Math.max(0, diasEntre(hoje, atual.data_fim)) : 0
   const progresso = atual ? Math.min(100, Math.round(((totalDias - diasRestantes) / totalDias) * 100)) : 0
@@ -105,7 +123,7 @@ export default async function SemestresPage({ searchParams }) {
       titulo="Semestre letivo"
       descricao={
         atual
-          ? "Defina o ciclo atual. Cada semestre soma só os lançamentos do seu período."
+          ? "Defina o ciclo atual. Ao encerrar, o pódio é publicado e o ranking reinicia."
           : "Nenhum semestre em andamento. Cadastre o próximo para o ranking voltar a contar."
       }
       voltarMobile="/mais"
@@ -137,20 +155,25 @@ export default async function SemestresPage({ searchParams }) {
             <span className="hidden size-14 items-center justify-center rounded-full bg-pet-destaque-2 text-pet-escuro lg:flex">
               <IconeTrophy tamanho={26} />
             </span>
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3 lg:hidden">
               <p className="text-[13px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">
                 Semestre atual
               </p>
-              <p className="text-[14px] font-medium opacity-80 lg:hidden">
+              <p className="text-[14px] font-medium opacity-80">
                 {diasRestantes} {diasRestantes === 1 ? "dia restante" : "dias restantes"}
               </p>
             </div>
-            <p className="text-[38px] leading-none font-extrabold lg:text-[30px]">{atual.nome}</p>
-            <p className="text-[15px] font-bold lg:text-[16px] lg:font-medium lg:opacity-80">
-              {periodoCurto(atual.data_inicio, atual.data_fim)}
-            </p>
-            <div className="h-2 overflow-hidden rounded-full bg-pet-branco/15">
+            <p className="text-[38px] leading-none font-extrabold lg:hidden">{atual.nome}</p>
+            <p className="text-[15px] font-bold lg:hidden">{periodoCurto(atual.data_inicio, atual.data_fim)}</p>
+            <div className="h-2 overflow-hidden rounded-full bg-pet-branco/15 lg:hidden">
               <div className="h-full rounded-full bg-pet-destaque-2" style={{ width: `${progresso}%` }} />
+            </div>
+            <div className="hidden flex-col gap-2 lg:flex">
+              <h2 className="text-[26px] font-bold">Encerramento oficial</h2>
+              <p className="text-[16px] font-medium opacity-80">
+                Congela o ranking de {atual.nome}
+                {atual.publicar_podio ? ", publica o pódio final" : ""} e inicia um novo ciclo com pontuação zerada.
+              </p>
             </div>
             <dl className="hidden flex-col gap-2 rounded-xl bg-pet-branco/8 p-4 text-[15px] lg:flex">
               <div className="flex justify-between gap-3">
@@ -161,7 +184,14 @@ export default async function SemestresPage({ searchParams }) {
                 <dt className="opacity-75">Dias restantes</dt>
                 <dd className="font-bold">{diasRestantes}</dd>
               </div>
+              <div className="flex justify-between gap-3">
+                <dt className="opacity-75">Solicitações pendentes</dt>
+                <dd className="font-bold">{pendentes ?? 0}</dd>
+              </div>
             </dl>
+            <div className="mt-auto">
+              <EncerrarSemestre semestre={atual} podio={podio} pendentes={pendentes ?? 0} />
+            </div>
           </section>
         )}
 
@@ -198,6 +228,23 @@ export default async function SemestresPage({ searchParams }) {
               <Campo rotulo="Término *" name="data_fim" type="date" required defaultValue={atual?.data_fim ?? ""} />
             </div>
           </div>
+          {atual && (
+            <>
+              <input type="hidden" name="configuracoes" value="1" />
+              <InterruptorCampo
+                name="zerar_ranking"
+                rotulo="Zerar o ranking ao iniciar novo semestre"
+                descricao="A pontuação do novo ciclo começa em 0; o histórico fica preservado."
+                defaultChecked={atual.zerar_ranking}
+              />
+              <InterruptorCampo
+                name="publicar_podio"
+                rotulo="Publicar pódio final aos membros"
+                descricao="Exibe os 3 primeiros colocados após o término do período."
+                defaultChecked={atual.publicar_podio}
+              />
+            </>
+          )}
           <Botao
             type="submit"
             variante="secundario"
@@ -273,7 +320,9 @@ export default async function SemestresPage({ searchParams }) {
                   return (
                     <tr key={s.id} className="border-b-[1.5px] border-pet-cinza-claro">
                       <td className="py-3 pr-4 pl-8 text-[18px] font-bold">{s.nome}</td>
-                      <td className="hidden py-3 pr-4 3xl:table-cell text-[18px] font-medium">{periodoCurto(s.data_inicio, s.data_fim)}</td>
+                      <td className="hidden py-3 pr-4 3xl:table-cell text-[18px] font-medium">
+                        {periodoCurto(s.data_inicio, s.data_fim)}
+                      </td>
                       <td className="py-3 pr-4">
                         {campeao ? (
                           <div className="flex items-center gap-3">

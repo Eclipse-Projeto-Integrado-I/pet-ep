@@ -55,12 +55,12 @@ export default async function MaisPage() {
       .eq("status", "ativa"),
     supabase
       .from("semestres")
-      .select("id, nome, data_inicio, data_fim")
+      .select("id, nome, data_inicio, data_fim, encerrado_em")
       .lte("data_inicio", hoje)
       .order("data_inicio", { ascending: false }),
   ])
 
-  const semestreAtual = (semestres.data ?? []).find((s) => s.data_fim >= hoje)
+  const semestreAtual = (semestres.data ?? []).find((s) => !s.encerrado_em && s.data_fim >= hoje)
 
   const itens = [
     {
