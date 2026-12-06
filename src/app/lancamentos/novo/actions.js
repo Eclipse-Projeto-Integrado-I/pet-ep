@@ -75,5 +75,5 @@ export async function cadastrarLancamentos(formData) {
   }
 
   revalidatePath("/lancamentos")
-  redirect("/lancamentos")
+  redirect(`/lancamentos?ok=${membrosIds.length > 1 ? "lancamentos-salvos" : "lancamento-salvo"}`)
 }

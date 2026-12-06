@@ -56,5 +56,5 @@ export async function cadastrarAtividade(formData) {
     redirect(`/atividades/novo?erro=${encodeURIComponent(erroAtividade.message)}`)
   }
 
-  redirect("/atividades")
+  redirect("/atividades?ok=atividade-cadastrada")
 }

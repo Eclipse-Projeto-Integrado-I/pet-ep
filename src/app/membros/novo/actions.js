@@ -46,5 +46,5 @@ export async function cadastrarMembro(formData) {
     redirect(`/membros/novo?erro=${encodeURIComponent(erroPerfil.message)}`)
   }
 
-  redirect("/membros")
+  redirect("/membros?ok=membro-cadastrado")
 }

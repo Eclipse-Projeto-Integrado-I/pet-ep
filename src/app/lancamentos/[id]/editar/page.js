@@ -62,7 +62,14 @@ export default async function EditarLancamentoPage({ params, searchParams }) {
             atividades={atividades ?? []}
             hoje={hojeEmFortaleza()}
           />
-          <Aviso tipo="alerta">O saldo do membro e o ranking serão recalculados.</Aviso>
+          <Aviso tipo="alerta">
+            <span className="lg:hidden">
+              O saldo do membro e o ranking são recalculados e a alteração fica no histórico de auditoria.
+            </span>
+            <span className="hidden lg:inline">
+              O saldo do membro e o ranking serão recalculados. A alteração fica registrada na auditoria.
+            </span>
+          </Aviso>
           <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
             <BotaoSalvar />
             <Botao variante="secundario" href="/lancamentos" className="w-full lg:w-auto">

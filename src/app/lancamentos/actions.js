@@ -97,7 +97,7 @@ export async function atualizarLancamento(formData) {
   }
 
   revalidatePath("/lancamentos")
-  redirect("/lancamentos")
+  redirect("/lancamentos?ok=lancamento-editado")
 }
 // Exclui um lançamento de forma LÓGICA: a linha continua no banco, marcada
 // com quem excluiu e quando. Isso mantém a trilha de auditoria e evita
@@ -109,6 +109,11 @@ export async function atualizarLancamento(formData) {
 // excluídos voltam a contar pontos.
 export async function excluirLancamento(formData) {
   const id = formData.get("id")
+  const motivo = String(formData.get("motivo") ?? "").trim()
+
+  if (!motivo) {
+    redirect(`/lancamentos?erro=${encodeURIComponent("Informe o motivo da exclusão.")}`)
+  }
 
   const supabase = await createClient()
 
@@ -128,6 +133,7 @@ export async function excluirLancamento(formData) {
     .update({
       excluido_em: new Date().toISOString(),
       excluido_por: user.id,
+      motivo_exclusao: motivo,
     })
     .eq("id", id)
     .is("excluido_em", null)
@@ -140,4 +146,5 @@ export async function excluirLancamento(formData) {
 
   revalidatePath("/lancamentos")
   revalidatePath("/lancamentos/excluidos")
+  redirect("/lancamentos?ok=lancamento-excluido")
 }

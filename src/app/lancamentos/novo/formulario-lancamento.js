@@ -9,7 +9,6 @@ import { FOCO, FOCO_CAMPO } from "@/components/ui/estados-interacao"
 import { IconeCheck, IconeSearch, IconeSparkles } from "@/components/icones"
 import { nomeParaExibir, numero, pontosComSinal } from "@/components/formatos"
 import { cadastrarLancamentos } from "./actions"
-import { marcarLancamentoEnviado } from "../sinal-lancamento"
 
 function normalizar(texto) {
   return String(texto ?? "")
@@ -118,7 +117,6 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
   return (
     <form
       action={cadastrarLancamentos}
-      onSubmit={marcarLancamentoEnviado}
       className="flex flex-col gap-4 text-pet-escuro lg:overflow-hidden lg:rounded-[20px] lg:bg-pet-branco lg:shadow-card"
     >
       <div

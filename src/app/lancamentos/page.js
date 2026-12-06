@@ -13,7 +13,7 @@ import { FOCO, HOVER } from "@/components/ui/estados-interacao"
 import { IconeClose, IconePlus, IconeSearch } from "@/components/icones"
 import BuscaLancamentos from "./busca-lancamentos"
 import TabelaLancamentos from "./tabela-lancamentos"
-import { ToastLancamentoSalvo } from "./sinal-lancamento"
+import { saldosDoSemestre } from "./saldos"
 
 const CAMINHO = "/lancamentos"
 const TIPOS = ["credito", "penalidade"]
@@ -72,6 +72,7 @@ export default async function LancamentosPage({ searchParams }) {
         id,
         pontos,
         data_execucao,
+        membro_id,
         membro:perfis!membro_id ( nome, email ),
         atividade:atividades ( nome ),
         coordenador:perfis!lancado_por ( nome, email )
@@ -86,6 +87,8 @@ export default async function LancamentosPage({ searchParams }) {
     lancamentos = data ?? []
     erroLista = error
   }
+
+  const saldo = await saldosDoSemestre(supabase, lancamentos)
 
   const error = erroContagem || erroLista
   const filtrado = Boolean(busca || tipo)
@@ -122,7 +125,6 @@ export default async function LancamentosPage({ searchParams }) {
         </>
       }
     >
-      <ToastLancamentoSalvo />
       {erroAcao && <Aviso>{erroAcao}</Aviso>}
       {error && <Aviso>Erro ao carregar os lançamentos: {error.message}</Aviso>}
 
@@ -132,7 +134,7 @@ export default async function LancamentosPage({ searchParams }) {
         <div className="lg:hidden">{vazio}</div>
       ) : (
         <>
-          <TabelaLancamentos variante="mobile" lancamentos={lancamentos} />
+          <TabelaLancamentos variante="mobile" lancamentos={lancamentos} saldo={saldo} />
           <Paginacao
             className="lg:hidden"
             caminho={CAMINHO}
@@ -157,7 +159,7 @@ export default async function LancamentosPage({ searchParams }) {
           vazio
         ) : (
           <>
-            <TabelaLancamentos lancamentos={lancamentos} />
+            <TabelaLancamentos lancamentos={lancamentos} saldo={saldo} />
             <Paginacao
               className="px-8 py-4"
               caminho={CAMINHO}

@@ -3,11 +3,24 @@ import Avatar from "@/components/ui/avatar"
 import ModalConfirmacao from "@/components/ui/modal-confirmacao"
 import { FOCO, HOVER } from "@/components/ui/estados-interacao"
 import { IconeEdit, IconeTrash } from "@/components/icones"
-import { corDosPontos, dataComAno, dataCurta, nomeParaExibir, pontosComSinal } from "@/components/formatos"
+import { corDosPontos, dataComAno, dataCurta, nomeParaExibir, numero, pontosComSinal } from "@/components/formatos"
+import Campo from "@/components/ui/campo"
 import { formatarData } from "@/lib/formatar-data"
 import { excluirLancamento } from "./actions"
 
-function Acoes({ lancamento, tamanho = "size-11" }) {
+function textoDoSaldo(lancamento, saldo) {
+  const { semestre, saldos } = saldo ?? {}
+  const antes = saldos?.[lancamento.membro_id]
+  const dentro =
+    semestre && lancamento.data_execucao >= semestre.data_inicio && lancamento.data_execucao <= semestre.data_fim
+
+  if (!dentro || antes === undefined) return "será removido e o saldo do membro, recalculado."
+
+  const depois = antes - (lancamento.pontos ?? 0)
+  return `será removido e o saldo do membro recalculado: ${numero(antes)} → ${numero(depois)} pts.`
+}
+
+function Acoes({ lancamento, saldo, tamanho = "size-11" }) {
   const membro = nomeParaExibir(lancamento.membro)
   const atividade = lancamento.atividade?.nome ?? "—"
 
@@ -28,20 +41,29 @@ function Acoes({ lancamento, tamanho = "size-11" }) {
           classeGatilho={`flex ${tamanho} items-center justify-center rounded-xl bg-pet-erro/15 text-pet-erro ${HOVER}`}
           eyebrow="Confirmar exclusão"
           titulo="Excluir lançamento?"
-          descricao={`“${atividade}” de ${membro} (${formatarData(lancamento.data_execucao)} · ${pontosComSinal(lancamento.pontos)}) será removido e o saldo do membro, recalculado.`}
-          aviso="A exclusão fica registrada com seu nome e a data."
+          descricao={`“${atividade}” de ${membro} (${formatarData(lancamento.data_execucao)} · ${pontosComSinal(lancamento.pontos)}) ${textoDoSaldo(lancamento, saldo)}`}
+          aviso="A exclusão gera um registro de auditoria com seu nome, data e motivo."
           tipoAviso="alerta"
           textoConfirmar="Excluir lançamento"
           iconeConfirmar={<IconeTrash tamanho={22} />}
           variante="perigo"
           textoEnviando="Excluindo..."
-        />
+        >
+          <Campo
+            rotulo="Motivo da exclusão *"
+            id={`motivo-${lancamento.id}`}
+            name="motivo"
+            como="textarea"
+            placeholder="Ex.: lançamento duplicado"
+            required
+          />
+        </ModalConfirmacao>
       </form>
     </div>
   )
 }
 
-export default function TabelaLancamentos({ lancamentos, variante = "desktop" }) {
+export default function TabelaLancamentos({ lancamentos, saldo, variante = "desktop" }) {
   if (variante === "mobile") {
     return (
       <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:hidden">
@@ -60,7 +82,7 @@ export default function TabelaLancamentos({ lancamentos, variante = "desktop" })
             <p className={`text-[16px] font-extrabold whitespace-nowrap ${corDosPontos(lancamento.pontos)}`}>
               {pontosComSinal(lancamento.pontos).replace(" pts", "")}
             </p>
-            <Acoes lancamento={lancamento} tamanho="size-10" />
+            <Acoes lancamento={lancamento} saldo={saldo} tamanho="size-10" />
           </li>
         ))}
       </ul>
@@ -96,7 +118,7 @@ export default function TabelaLancamentos({ lancamentos, variante = "desktop" })
                 {pontosComSinal(lancamento.pontos)}
               </td>
               <td className="py-3 pr-8">
-                <Acoes lancamento={lancamento} />
+                <Acoes lancamento={lancamento} saldo={saldo} />
               </td>
             </tr>
           ))}
