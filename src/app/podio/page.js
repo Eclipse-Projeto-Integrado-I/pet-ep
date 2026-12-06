@@ -6,8 +6,9 @@ import Podio, { juntarNomes } from "@/components/podio"
 import CardIndicador from "@/components/ui/card-indicador"
 import Aviso from "@/components/ui/aviso"
 import EstadoVazio from "@/components/ui/estado-vazio"
-import { IconeSparkles, IconeTrophy } from "@/components/icones"
-import { hojeEmFortaleza, numero, pontosComSinal, primeiroNome } from "@/components/formatos"
+import { IconeAward, IconeSparkles, IconeTrophy } from "@/components/icones"
+import { diaDoMomento, hojeEmFortaleza, numero, pontosComSinal, primeiroNome, semestreAtivo } from "@/components/formatos"
+import { semestresEncerrados } from "./encerrados"
 import FiltroRanking from "../ranking/filtro-ranking"
 
 export default async function PodioPage({ searchParams }) {
@@ -25,23 +26,15 @@ export default async function PodioPage({ searchParams }) {
 
   const hoje = hojeEmFortaleza()
 
-  const { data: encerradosBusca } = await supabase
-    .from("semestres")
-    .select("id, nome, data_inicio, data_fim")
-    .lt("data_fim", hoje)
-    .order("data_fim", { ascending: false })
+  const [{ data: semestresBusca }, { data: perfil }] = await Promise.all([
+    supabase.from("semestres").select("id, nome, data_inicio, data_fim, encerrado_em, publicado_em"),
+    supabase.from("perfis").select("papel").eq("id", user.id).single(),
+  ])
 
-  const encerrados = encerradosBusca ?? []
+  const encerrados = semestresEncerrados(semestresBusca, hoje, perfil?.papel === "coordenador")
+  const temSemestreAtivo = Boolean(semestreAtivo(semestresBusca, hoje))
 
-  const { count: ativos } = await supabase
-    .from("semestres")
-    .select("id", { count: "exact", head: true })
-    .lte("data_inicio", hoje)
-    .gte("data_fim", hoje)
-  const temSemestreAtivo = (ativos ?? 0) > 0
-
-  const escolhido =
-    encerrados.find((s) => String(s.id) === parametro) ?? encerrados[0] ?? null
+  const escolhido = encerrados.find((s) => String(s.id) === parametro) ?? encerrados[0] ?? null
 
   const anteriores = encerrados.map((s) => ({ valor: String(s.id), rotulo: `Semestre ${s.nome}` }))
 
@@ -49,14 +42,24 @@ export default async function PodioPage({ searchParams }) {
   let erro = null
   let pontosAnterior = null
   let semestreAnterior = null
+  let minhasConquistas = []
 
   if (escolhido) {
-    const { data, error } = await supabase.rpc("ranking_periodo", {
-      p_inicio: escolhido.data_inicio,
-      p_fim: escolhido.data_fim,
-    })
+    const [{ data, error }, { data: conquistasNoSemestre }] = await Promise.all([
+      escolhido.encerrado_em
+        ? supabase.rpc("classificacao_do_semestre", { p_semestre: escolhido.id })
+        : supabase.rpc("ranking_periodo", { p_inicio: escolhido.data_inicio, p_fim: escolhido.data_fim }),
+      supabase
+        .from("conquistas_membros")
+        .select("conquistado_em, conquista:conquistas ( nome )")
+        .eq("membro_id", user.id)
+        .gte("conquistado_em", `${escolhido.data_inicio}T00:00:00-03:00`)
+        .lte("conquistado_em", `${escolhido.data_fim}T23:59:59-03:00`)
+        .order("conquistado_em", { ascending: true }),
+    ])
     ranking = data ?? []
     erro = error
+    minhasConquistas = (conquistasNoSemestre ?? []).map((c) => c.conquista?.nome).filter(Boolean)
 
     semestreAnterior = encerrados[encerrados.indexOf(escolhido) + 1] ?? null
     if (semestreAnterior && ranking.some((item) => item.eh_voce)) {
@@ -89,7 +92,7 @@ export default async function PodioPage({ searchParams }) {
   const descricao = !escolhido
     ? null
     : publicadoEm
-      ? `Resultado oficial publicado pela Diretoria de Gente e Gestão em ${formatarData(String(publicadoEm).slice(0, 10))}.`
+      ? `Resultado oficial publicado pela Diretoria de Gente e Gestão em ${formatarData(diaDoMomento(publicadoEm))}.`
       : `Semestre encerrado em ${formatarData(escolhido.data_fim)}.`
 
   return (
@@ -173,6 +176,16 @@ export default async function PodioPage({ searchParams }) {
                       : null
                   }
                   icone={IconeSparkles}
+                />
+                <CardIndicador
+                  rotulo="Conquistas no semestre"
+                  valor={`${numero(minhasConquistas.length)} ${minhasConquistas.length === 1 ? "badge" : "badges"}`}
+                  nota={
+                    minhasConquistas.length > 2
+                      ? `${minhasConquistas.slice(0, 2).join(", ")}…`
+                      : minhasConquistas.join(", ") || null
+                  }
+                  icone={IconeAward}
                 />
               </div>
             </>

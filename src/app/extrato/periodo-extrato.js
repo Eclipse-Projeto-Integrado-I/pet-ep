@@ -8,7 +8,7 @@ export async function resolverPeriodoExtrato(supabase, valorPedido) {
 
   const { data: semestresBusca } = await supabase
     .from("semestres")
-    .select("id, nome, data_inicio, data_fim")
+    .select("id, nome, data_inicio, data_fim, encerrado_em")
     .lte("data_inicio", hoje)
     .order("data_inicio", { ascending: false })
 

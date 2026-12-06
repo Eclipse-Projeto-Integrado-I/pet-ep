@@ -1,7 +1,7 @@
 import { hojeEmFortaleza, semestreAtivo } from "@/components/formatos"
 
 export async function saldosDoSemestre(supabase, lancamentos) {
-  const { data: semestres } = await supabase.from("semestres").select("data_inicio, data_fim")
+  const { data: semestres } = await supabase.from("semestres").select("data_inicio, data_fim, encerrado_em")
   const semestre = semestreAtivo(semestres, hojeEmFortaleza())
   const ids = [...new Set((lancamentos ?? []).map((l) => l.membro_id).filter(Boolean))]
 

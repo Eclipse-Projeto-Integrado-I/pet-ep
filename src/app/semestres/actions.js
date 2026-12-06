@@ -73,6 +73,28 @@ export async function criarSemestre(formData) {
 }
 
 // O id chega por bind() na página: editarSemestre.bind(null, id).
+function lerConfiguracoes(formData) {
+    if (formData.get("configuracoes") !== "1") return {}
+    return {
+        zerar_ranking: formData.get("zerar_ranking") === "1",
+        publicar_podio: formData.get("publicar_podio") === "1",
+    }
+}
+
+export async function encerrarSemestre(id) {
+    const supabase = await createClient()
+    const { error } = await supabase.rpc("encerrar_semestre", { p_id: id })
+
+    if (error) {
+        redirect(`/semestres?erro=${encodeURIComponent(error.message)}`)
+    }
+
+    revalidatePath("/semestres")
+    revalidatePath("/ranking")
+    revalidatePath("/podio")
+    redirect("/semestres?ok=semestre-encerrado")
+}
+
 export async function editarSemestre(id, formData) {
     const campos = lerCampos(formData)
     const caminho = `/semestres/${id}/editar`
@@ -85,7 +107,7 @@ export async function editarSemestre(id, formData) {
     const supabase = await createClient()
     const { data, error } = await supabase
         .from("semestres")
-        .update(campos)
+        .update({ ...campos, ...lerConfiguracoes(formData) })
         .eq("id", id)
         .select("id")
 
@@ -96,7 +118,7 @@ export async function editarSemestre(id, formData) {
     // Com RLS, um update sem permissão (ou de id inexistente) não dá erro,
     // apenas afeta zero linhas. Por isso conferimos o retorno.
     if (!data || data.length === 0) {
-        voltarComErro(caminho, "Semestre não encontrado ou sem permissão.", campos)
+        voltarComErro(caminho, "Semestre não encontrado, já encerrado ou sem permissão.", campos)
     }
 
     revalidatePath("/semestres")
