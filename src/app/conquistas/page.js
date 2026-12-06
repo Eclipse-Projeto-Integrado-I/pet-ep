@@ -1,12 +1,22 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import CascaApp from "@/components/navegacao/casca-app"
+import Aviso from "@/components/ui/aviso"
+import Botao from "@/components/ui/botao"
+import CardIndicador from "@/components/ui/card-indicador"
+import EstadoVazio from "@/components/ui/estado-vazio"
 import Medalha from "@/components/medalha"
-import { CORES_CONQUISTA } from "@/lib/cores-conquistas"
+import { FOCO, HOVER } from "@/components/ui/estados-interacao"
+import { IconeAward, IconeEdit, IconePlus, IconeSparkles, IconeTrophy, IconeUsers } from "@/components/icones"
+import { numero } from "@/components/formatos"
 import { alterarStatusConquista } from "./actions"
-import BotaoStatus from "./botao-status"
+import InterruptorStatus from "./interruptor-status"
 
-// Gestão de conquistas (somente coordenadores, garantido pelo proxy).
+function textoMembros(quantidade) {
+  return `${quantidade} ${quantidade === 1 ? "membro conquistou" : "membros conquistaram"}`
+}
+
 export default async function ConquistasPage({ searchParams }) {
   const { erro: erroDeAcao } = await searchParams
 
@@ -20,124 +30,153 @@ export default async function ConquistasPage({ searchParams }) {
     redirect("/login")
   }
 
-  // O coordenador enxerga também as inativas (policy própria).
-  const { data: conquistas, error } = await supabase
-    .from("conquistas")
-    .select("id, nome, descricao, pontos_meta, cor, status")
-    .order("pontos_meta", { ascending: true })
-    .order("nome", { ascending: true })
+  const [{ data, error }, { data: membrosAtivos }, { data: lancamentos }] = await Promise.all([
+    supabase
+      .from("conquistas")
+      .select("id, nome, descricao, pontos_meta, cor, status")
+      .order("pontos_meta", { ascending: true })
+      .order("nome", { ascending: true }),
+    supabase.from("perfis").select("id").eq("papel", "membro").eq("status", "ativo"),
+    supabase.from("lancamentos").select("membro_id, pontos").is("excluido_em", null),
+  ])
+
+  const conquistas = data ?? []
+  const ativas = conquistas.filter((c) => c.status === "ativa")
+
+  const totais = {}
+  for (const membro of membrosAtivos ?? []) totais[membro.id] = 0
+  for (const l of lancamentos ?? []) {
+    if (l.membro_id in totais) totais[l.membro_id] += l.pontos
+  }
+  const listaTotais = Object.values(totais)
+
+  const conquistaram = {}
+  for (const conquista of conquistas) {
+    conquistaram[conquista.id] = listaTotais.filter((total) => total >= conquista.pontos_meta).length
+  }
+
+  const desbloqueios = ativas.reduce((soma, c) => soma + conquistaram[c.id], 0)
+  const maisComum = ativas.reduce(
+    (melhor, c) => (melhor === null || conquistaram[c.id] > conquistaram[melhor.id] ? c : melhor),
+    null
+  )
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-3xl mx-auto">
+    <CascaApp
+      eyebrow="Gamificação"
+      titulo="Conquistas e badges"
+      descricao="Configure metas que reconhecem a evolução dos PETianos. Os badges são concedidos automaticamente."
+      voltarMobile="/mais"
+      acoes={
+        <Botao href="/conquistas/novo" icone={IconePlus}>
+          Nova conquista
+        </Botao>
+      }
+    >
+      {erroDeAcao && <Aviso>{erroDeAcao}</Aviso>}
+      {error && <Aviso>Erro ao carregar as conquistas: {error.message}</Aviso>}
+
+      <div className="hidden grid-cols-3 gap-[29px] md:grid">
+        <CardIndicador rotulo="Badges ativos" valor={numero(ativas.length)} icone={IconeAward} />
+        <CardIndicador rotulo="Conquistas desbloqueadas" valor={numero(desbloqueios)} icone={IconeTrophy} />
+        {maisComum && conquistaram[maisComum.id] > 0 ? (
+          <CardIndicador
+            rotulo="Badge mais comum"
+            valor={`${numero(conquistaram[maisComum.id])} ${conquistaram[maisComum.id] === 1 ? "membro" : "membros"}`}
+            nota={maisComum.nome}
+            icone={IconeSparkles}
+          />
+        ) : (
+          <div />
+        )}
+      </div>
+
+      <div className="flex items-center gap-[10px] md:hidden">
+        <p className="flex-1 text-[14px] font-semibold opacity-75">
+          {ativas.length} {ativas.length === 1 ? "badge" : "badges"} · {desbloqueios}{" "}
+          {desbloqueios === 1 ? "desbloqueio" : "desbloqueios"}
+        </p>
         <Link
-          href="/"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
+          href="/conquistas/novo"
+          className={`inline-flex items-center gap-[10px] rounded-full bg-pet-destaque-2 px-4 py-[10px] text-[15px] font-bold text-pet-escuro ${HOVER} ${FOCO}`}
         >
-          ← Voltar para o início
+          <IconePlus tamanho={22} />
+          Nova
         </Link>
+      </div>
 
-        <div className="mt-4 mb-6 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-sm text-[#8892A6]">PET-EP Gamifica</p>
-            <h1 className="mt-1 font-bold text-3xl text-[#12192B]">
-              Conquistas
-            </h1>
-          </div>
-          <Link
-            href="/conquistas/novo"
-            className="shrink-0 rounded-lg bg-[#12192B] text-white font-medium px-5 py-2.5 hover:opacity-90 transition-opacity"
-          >
-            Nova conquista
-          </Link>
-        </div>
+      {!error && conquistas.length === 0 && (
+        <EstadoVazio icone={IconeAward} titulo="Nenhuma conquista cadastrada ainda" />
+      )}
 
-        <div className="mb-6 rounded-lg bg-[#E8A33D]/10 px-4 py-3 text-sm text-[#12192B]">
-          As medalhas são concedidas automaticamente quando o total acumulado do
-          membro atinge a meta. Elas acompanham o total: se os pontos caírem
-          abaixo da meta (por correção ou exclusão de lançamento), a medalha
-          deixa de valer. Medalhas inativas não aparecem para os membros.
-        </div>
-
-        {erroDeAcao && (
-          <p className="mb-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-            {erroDeAcao}
-          </p>
-        )}
-
-        {error && (
-          <p className="mb-6 text-sm text-red-600">
-            Erro ao carregar as conquistas: {error.message}
-          </p>
-        )}
-
-        {!error && conquistas?.length === 0 && (
-          <p className="text-[#8892A6] py-10">
-            Nenhuma conquista cadastrada ainda.
-          </p>
-        )}
-
-        {conquistas?.length > 0 && (
-          <ul className="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
+      {conquistas.length > 0 && (
+        <>
+          <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:hidden">
             {conquistas.map((conquista) => {
               const ativa = conquista.status === "ativa"
               return (
-                <li
-                  key={conquista.id}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4"
-                >
-                  <Medalha cor={conquista.cor} conquistada={ativa} />
-
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium text-[#12192B]">
-                      {conquista.nome}
-                    </p>
-                    <p className="text-sm text-[#8892A6]">
-                      {conquista.pontos_meta} pts ·{" "}
-                      {CORES_CONQUISTA[conquista.cor]?.rotulo}
-                      {conquista.descricao ? ` · ${conquista.descricao}` : ""}
-                    </p>
-                  </div>
-
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      ativa
-                        ? "bg-green-50 text-green-700"
-                        : "bg-gray-100 text-gray-500"
-                    }`}
-                  >
-                    {ativa ? "Ativa" : "Inativa"}
-                  </span>
-
-                  <Link
-                    href={`/conquistas/${conquista.id}/editar`}
-                    className="text-sm text-[#12192B] underline underline-offset-2 hover:opacity-70"
-                  >
-                    Editar
+                <li key={conquista.id} className="flex items-center gap-3 border-b border-pet-cinza-claro px-[14px] py-3 last:border-b-0">
+                  <Link href={`/conquistas/${conquista.id}/editar`} className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg ${FOCO}`}>
+                    <Medalha cor={conquista.cor} conquistada={ativa} tamanho={40} />
+                    <span className="flex min-w-0 flex-col gap-[2px]">
+                      <span className="text-[15px] font-bold">{conquista.nome}</span>
+                      <span className="text-[12px] font-medium opacity-65">
+                        Meta: {numero(conquista.pontos_meta)} pts · {conquistaram[conquista.id]}{" "}
+                        {conquistaram[conquista.id] === 1 ? "membro" : "membros"}
+                        {!ativa && " · Inativa"}
+                      </span>
+                    </span>
                   </Link>
-
-                  <form
-                    action={alterarStatusConquista.bind(
-                      null,
-                      conquista.id,
-                      ativa ? "inativa" : "ativa"
-                    )}
-                  >
-                    <BotaoStatus
-                      texto={ativa ? "Inativar" : "Reativar"}
-                      confirmacao={
-                        ativa
-                          ? `Inativar a conquista ${conquista.nome}? Ela deixa de aparecer para os membros.`
-                          : undefined
-                      }
-                    />
-                  </form>
+                  <InterruptorStatus
+                    ativa={ativa}
+                    nome={conquista.nome}
+                    action={alterarStatusConquista.bind(null, conquista.id, ativa ? "inativa" : "ativa")}
+                  />
                 </li>
               )
             })}
           </ul>
-        )}
-      </div>
-    </div>
+          <p className="text-center text-[13px] font-medium opacity-65 md:hidden">
+            O botão liga e desliga a concessão automática do badge.
+          </p>
+
+          <ul className="hidden grid-cols-3 gap-[29px] md:grid">
+            {conquistas.map((conquista) => {
+              const ativa = conquista.status === "ativa"
+              return (
+                <li key={conquista.id} className="flex flex-col gap-4 rounded-[20px] bg-pet-branco p-6 text-pet-escuro shadow-card">
+                  <div className="flex items-center gap-4">
+                    <Medalha cor={conquista.cor} conquistada={ativa} tamanho={56} />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <p className="text-[22px] font-bold">{conquista.nome}</p>
+                      <p className="text-[15px] font-medium opacity-65">
+                        Meta: {numero(conquista.pontos_meta)} pts{!ativa && " · Inativa"}
+                      </p>
+                    </div>
+                    <Link
+                      href={`/conquistas/${conquista.id}/editar`}
+                      aria-label={`Editar ${conquista.nome}`}
+                      className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-pet-destaque-1/15 ${HOVER} ${FOCO}`}
+                    >
+                      <IconeEdit tamanho={22} />
+                    </Link>
+                  </div>
+                  <div className="flex items-center gap-2 border-t-[1.5px] border-pet-cinza-claro pt-4">
+                    <IconeUsers tamanho={20} />
+                    <span className="flex-1 text-[15px] font-medium opacity-75">{textoMembros(conquistaram[conquista.id])}</span>
+                    <span className="text-[14px] font-semibold opacity-65">{ativa ? "Ativa" : "Inativa"}</span>
+                    <InterruptorStatus
+                      ativa={ativa}
+                      nome={conquista.nome}
+                      action={alterarStatusConquista.bind(null, conquista.id, ativa ? "inativa" : "ativa")}
+                    />
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+    </CascaApp>
   )
 }
