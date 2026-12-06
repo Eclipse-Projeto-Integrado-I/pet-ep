@@ -29,10 +29,10 @@ export const MENU_COORDENADOR = [
 ]
 
 export const ABAS_MEMBRO = [
-  { rotulo: "Início", href: "/", icone: IconeHome, ativoEm: ["/", "/minhas-conquistas"] },
+  { rotulo: "Início", href: "/", icone: IconeHome, ativoEm: ["/"] },
   { rotulo: "Extrato", href: "/extrato", icone: IconeActivity, ativoEm: ["/extrato"] },
   { rotulo: "Ranking", href: "/ranking", icone: IconeChart, ativoEm: ["/ranking", "/podio"] },
-  { rotulo: "Perfil", href: "/perfil", icone: IconeUsers, ativoEm: ["/perfil", "/ajuda"] },
+  { rotulo: "Perfil", href: "/perfil", icone: IconeUsers, ativoEm: ["/perfil", "/ajuda", "/minhas-conquistas"] },
 ]
 
 export const ABAS_COORDENADOR = [
