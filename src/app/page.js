@@ -2,6 +2,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import VisaoMembro from "./visao-membro"
 import VisaoCoordenador from "./visao-coordenador"
+import { nomeParaExibir } from "@/components/formatos"
 
 export default async function HomePage() {
   const supabase = await createClient()
@@ -18,7 +19,7 @@ export default async function HomePage() {
     .eq("id", user.id)
     .single()
 
-  const nome = perfil?.nome || perfil?.email || ""
+  const nome = nomeParaExibir(perfil)
 
   if (perfil?.papel === "coordenador") {
     return <VisaoCoordenador nome={nome} />

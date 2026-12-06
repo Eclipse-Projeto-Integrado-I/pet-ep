@@ -1,3 +1,4 @@
+import { nomeParaExibir } from "@/components/formatos"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
@@ -94,7 +95,7 @@ export default async function MaisPage() {
     },
   ]
 
-  const nome = perfil?.nome || perfil?.email || ""
+  const nome = nomeParaExibir(perfil)
 
   return (
     <CascaApp titulo="Mais opções">

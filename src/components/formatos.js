@@ -53,3 +53,8 @@ export function diasEntre(inicioIso, fimIso) {
   const umDia = 24 * 60 * 60 * 1000
   return Math.round((Date.parse(fimIso) - Date.parse(inicioIso)) / umDia)
 }
+
+export function nomeParaExibir(perfil) {
+  if (perfil?.nome) return perfil.nome
+  return (perfil?.email ?? "").split("@")[0]
+}

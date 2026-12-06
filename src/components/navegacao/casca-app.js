@@ -6,6 +6,7 @@ import { FOCO } from "@/components/ui/estados-interacao"
 import Sidebar from "./sidebar"
 import TopoMobile from "./topo-mobile"
 import BarraAbas from "./barra-abas"
+import { nomeParaExibir } from "@/components/formatos"
 
 export default async function CascaApp({
   eyebrow,
@@ -30,7 +31,7 @@ export default async function CascaApp({
     .eq("id", user.id)
     .single()
 
-  const nome = perfil?.nome || perfil?.email || ""
+  const nome = nomeParaExibir(perfil)
   const papel = perfil?.papel
 
   return (
