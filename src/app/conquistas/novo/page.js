@@ -1,25 +1,20 @@
-import Link from "next/link"
+import CascaApp from "@/components/navegacao/casca-app"
+import PainelFormulario from "@/components/ui/painel-formulario"
 import { criarConquista } from "../actions"
 import FormularioConquista from "../formulario-conquista"
 
 export default async function NovaConquistaPage({ searchParams }) {
-  // No Next 16, searchParams é uma Promise.
   const { erro, nome, descricao, pontos_meta, cor } = await searchParams
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-xl mx-auto">
-        <Link
-          href="/conquistas"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para conquistas
-        </Link>
-
-        <h1 className="mt-4 mb-8 font-bold text-3xl text-[#12192B]">
-          Nova conquista
-        </h1>
-
+    <CascaApp eyebrow="Gamificação" titulo="Conquistas e badges" voltarMobile="/conquistas">
+      <PainelFormulario
+        eyebrow="Nova meta"
+        titulo="Nova conquista"
+        descricao="Defina a meta de pontos. O badge é concedido automaticamente quando o membro atingi-la."
+        voltarPara="/conquistas"
+        className="-mx-4 md:mx-auto"
+      >
         <FormularioConquista
           action={criarConquista}
           erro={erro}
@@ -29,9 +24,9 @@ export default async function NovaConquistaPage({ searchParams }) {
             pontos_meta: pontos_meta ?? "",
             cor: cor ?? "ouro",
           }}
-          textoBotao="Cadastrar conquista"
+          textoBotao="Criar conquista"
         />
-      </div>
-    </div>
+      </PainelFormulario>
+    </CascaApp>
   )
 }
