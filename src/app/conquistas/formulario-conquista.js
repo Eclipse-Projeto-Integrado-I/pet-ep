@@ -8,7 +8,7 @@ import { CORES_CONQUISTA, LISTA_CORES } from "@/lib/cores-conquistas"
 
 export default function FormularioConquista({ action, valores, erro, textoBotao, aviso }) {
   return (
-    <form action={action} className="flex flex-col gap-4 md:gap-6">
+    <form action={action} className="flex flex-col gap-4 lg:gap-6">
       {erro && <Aviso>{erro}</Aviso>}
 
       <Campo
@@ -42,7 +42,7 @@ export default function FormularioConquista({ action, valores, erro, textoBotao,
       />
 
       <div className="flex flex-col gap-[10px] text-pet-escuro">
-        <p id="rotulo-cor" className="text-[15px] font-bold md:text-[18px]">Cor da medalha</p>
+        <p id="rotulo-cor" className="text-[15px] font-bold lg:text-[18px]">Cor da medalha</p>
         <div role="radiogroup" aria-labelledby="rotulo-cor" className="flex flex-wrap gap-3">
           {LISTA_CORES.map((chave) => (
             <label key={chave} className="relative cursor-pointer" title={CORES_CONQUISTA[chave].rotulo}>
@@ -70,9 +70,9 @@ export default function FormularioConquista({ action, valores, erro, textoBotao,
 
       {aviso && <Aviso tipo="info">{aviso}</Aviso>}
 
-      <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+      <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
         <BotaoEnviar texto={textoBotao} />
-        <Botao variante="secundario" href="/conquistas" className="w-full md:w-auto">
+        <Botao variante="secundario" href="/conquistas" className="w-full lg:w-auto">
           Cancelar
         </Botao>
       </div>

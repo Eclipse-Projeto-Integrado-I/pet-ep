@@ -7,7 +7,7 @@ import Avatar from "@/components/ui/avatar"
 import Aviso from "@/components/ui/aviso"
 import EstadoVazio from "@/components/ui/estado-vazio"
 import { IconeChart } from "@/components/icones"
-import { hojeEmFortaleza, numero, primeiroNome } from "@/components/formatos"
+import { hojeEmFortaleza, numero, primeiroNome, semestreAtivo } from "@/components/formatos"
 import AtualizarRanking from "./atualizar-ranking"
 import FiltroRanking from "./filtro-ranking"
 
@@ -36,8 +36,7 @@ export default async function RankingPage({ searchParams }) {
   const mes = periodoDoMes(hoje)
   const nomeMes = mes.nome.split(" de ")[0]
 
-  const semestreAtual = semestres.find((s) => s.data_fim >= hoje)
-  const padrao = semestreAtual ?? semestres[0] ?? null
+  const padrao = semestreAtivo(semestres, hoje)
 
   let escolhido = null
   if (periodo === "mes") {
@@ -56,7 +55,7 @@ export default async function RankingPage({ searchParams }) {
 
   let ativo = "semestre"
   if (ehMes) ativo = "mes"
-  else if (escolhido.pedido && escolhido.semestre.data_fim < hoje && escolhido.semestre !== padrao) ativo = "anteriores"
+  else if (escolhido.semestre !== padrao) ativo = "anteriores"
 
   const anteriores = semestres
     .filter((s) => s.data_fim < hoje)
@@ -89,20 +88,20 @@ export default async function RankingPage({ searchParams }) {
       eyebrow="Gamificação em tempo real"
       titulo="Ranking do semestre"
       descricao="Atualizado automaticamente a cada novo lançamento de pontos."
-      acoes={<FiltroRanking ativo={ativo} anteriores={anteriores} />}
+      acoes={<FiltroRanking ativo={ativo} anteriores={anteriores} temSemestreAtivo={Boolean(padrao)} />}
     >
-      <FiltroRanking variante="mobile" ativo={ativo} anteriores={anteriores} />
+      <FiltroRanking variante="mobile" ativo={ativo} anteriores={anteriores} temSemestreAtivo={Boolean(padrao)} />
 
       {erro && <Aviso>Erro ao carregar o ranking: {erro.message}</Aviso>}
 
-      <div className="flex flex-col gap-4 md:grid md:grid-cols-[600fr_794fr] md:items-start md:gap-[29px]">
-        <section className="flex flex-col gap-[10px] rounded-2xl bg-pet-branco p-4 shadow-card md:gap-5 md:rounded-[20px] md:px-6 md:pt-7 md:pb-0">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[600fr_794fr] lg:items-start lg:gap-5 min-[1600px]:gap-[29px]">
+        <section className="flex flex-col gap-[10px] rounded-2xl bg-pet-branco p-4 shadow-card lg:gap-5 lg:rounded-[20px] lg:px-6 lg:pt-7 lg:pb-0">
           <AtualizarRanking rotulo={rotuloAoVivo} rotuloMobile={rotuloAoVivoMobile} />
           <Podio degraus={degraus} variante="ranking" />
         </section>
 
-        <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:self-stretch md:rounded-[20px]">
-          <header className="hidden flex-col gap-1 px-8 py-6 md:flex">
+        <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:self-stretch lg:rounded-[20px]">
+          <header className="hidden flex-col gap-1 px-8 py-6 lg:flex">
             <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Classificação geral</p>
             <h2 className="text-[26px] font-bold">Todos os membros</h2>
           </header>
@@ -111,41 +110,43 @@ export default async function RankingPage({ searchParams }) {
             <EstadoVazio icone={IconeChart} titulo="Nenhum membro ativo para exibir no ranking." />
           ) : (
             <>
-              <table className="hidden w-full table-fixed md:table">
-                <colgroup>
-                  <col style={{ width: "92px" }} />
-                  <col />
-                  <col style={{ width: "212px" }} />
-                </colgroup>
-                <thead className="bg-pet-destaque-1 text-left">
-                  <tr>
-                    <th className="py-5 pl-8 text-table-head">#</th>
-                    <th className="py-5 text-table-head uppercase">Membro</th>
-                    <th className="py-5 pr-8 text-table-head uppercase">Pontos</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ranking.map((item, indice) => (
-                    <tr
-                      key={`${item.posicao}-${indice}`}
-                      className={`border-b-[1.5px] border-pet-cinza-claro ${item.eh_voce ? "bg-pet-destaque-1/8" : ""}`}
-                    >
-                      <td className="py-4 pr-4 pl-8 text-[18px] font-medium">{item.posicao}</td>
-                      <td className="py-4 pr-4">
-                        <div className="flex items-center gap-3">
-                          <Avatar nome={item.nome} tamanho={40} />
-                          <span className="min-w-0 text-[18px] font-bold">
-                            {item.eh_voce ? `Você (${item.nome})` : item.nome}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="py-4 pr-8 text-[18px] font-bold whitespace-nowrap">{numero(item.pontos)} pts</td>
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full table-fixed">
+                  <colgroup>
+                    <col style={{ width: "56px" }} />
+                    <col />
+                    <col style={{ width: "100px" }} />
+                  </colgroup>
+                  <thead className="bg-pet-destaque-1 text-left">
+                    <tr>
+                      <th className="py-5 pl-4 whitespace-nowrap text-table-head">#</th>
+                      <th className="py-5 pr-4 whitespace-nowrap text-table-head uppercase">Membro</th>
+                      <th className="py-5 pr-4 text-right whitespace-nowrap text-table-head uppercase">Pontos</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {ranking.map((item, indice) => (
+                      <tr
+                        key={`${item.posicao}-${indice}`}
+                        className={`border-b-[1.5px] border-pet-cinza-claro ${item.eh_voce ? "bg-pet-destaque-1/8" : ""}`}
+                      >
+                        <td className="py-4 pl-4 text-[18px] font-medium">{item.posicao}</td>
+                        <td className="py-4 pr-4">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <Avatar nome={item.nome} tamanho={40} />
+                            <span className="min-w-0 truncate text-[18px] font-bold" title={item.nome}>
+                              {item.eh_voce ? `Você (${item.nome})` : item.nome}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-4 pr-4 text-right text-[18px] font-bold whitespace-nowrap">{numero(item.pontos)} pts</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-              <ol className="md:hidden">
+              <ol className="lg:hidden">
                 {ranking.map((item, indice) => (
                   <li
                     key={`${item.posicao}-${indice}`}

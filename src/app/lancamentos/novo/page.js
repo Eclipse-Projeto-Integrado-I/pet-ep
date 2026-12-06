@@ -8,6 +8,7 @@ import { IconeActivity, IconeClock, IconeSearch } from "@/components/icones"
 import { hojeEmFortaleza } from "@/components/formatos"
 import TabelaLancamentos from "../tabela-lancamentos"
 import FormularioLancamento from "./formulario-lancamento"
+import { DescartarSinal } from "../sinal-lancamento"
 
 export default async function NovoLancamentoPage({ searchParams }) {
   const sp = await searchParams
@@ -66,6 +67,7 @@ export default async function NovoLancamentoPage({ searchParams }) {
       }
     >
       {erro && <Aviso>{erro}</Aviso>}
+      {erro && <DescartarSinal />}
 
       {semDados ? (
         <EstadoVazio
@@ -77,7 +79,7 @@ export default async function NovoLancamentoPage({ searchParams }) {
         <FormularioLancamento membros={membros} atividades={atividades} hoje={hoje} modoInicial={modo} />
       )}
 
-      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card md:block">
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card lg:block">
         <div className="flex items-center gap-6 px-8 py-6">
           <div className="flex flex-1 flex-col gap-1">
             <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Histórico</p>

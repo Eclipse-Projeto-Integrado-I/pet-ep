@@ -5,7 +5,7 @@ import Campo from "@/components/ui/campo"
 
 export default function FormularioSemestre({ action, valores, erro, textoBotao, aviso }) {
   return (
-    <form action={action} className="flex flex-col gap-4 md:gap-6">
+    <form action={action} className="flex flex-col gap-4 lg:gap-6">
       {erro && <Aviso>{erro}</Aviso>}
 
       <Campo
@@ -18,16 +18,16 @@ export default function FormularioSemestre({ action, valores, erro, textoBotao, 
         placeholder="Ex.: 2026.2"
       />
 
-      <div className="flex flex-col gap-4 md:flex-row md:gap-5">
-        <Campo rotulo="Início *" name="data_inicio" type="date" required defaultValue={valores.data_inicio} className="md:flex-1" />
-        <Campo rotulo="Término *" name="data_fim" type="date" required defaultValue={valores.data_fim} className="md:flex-1" />
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-5">
+        <Campo rotulo="Início *" name="data_inicio" type="date" required defaultValue={valores.data_inicio} className="lg:flex-1" />
+        <Campo rotulo="Término *" name="data_fim" type="date" required defaultValue={valores.data_fim} className="lg:flex-1" />
       </div>
 
       {aviso && <Aviso tipo="info">{aviso}</Aviso>}
 
-      <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+      <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
         <BotaoEnviar texto={textoBotao} />
-        <Botao variante="secundario" href="/semestres" className="w-full md:w-auto">
+        <Botao variante="secundario" href="/semestres" className="w-full lg:w-auto">
           Cancelar
         </Botao>
       </div>

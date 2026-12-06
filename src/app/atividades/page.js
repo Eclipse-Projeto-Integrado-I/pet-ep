@@ -34,13 +34,13 @@ export default async function AtividadesPage() {
     >
       {error && <Aviso>Erro ao carregar as atividades: {error.message}</Aviso>}
 
-      <div className="hidden grid-cols-3 gap-[29px] md:grid">
+      <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
         <CardIndicador rotulo="Atividades cadastradas" valor={numero(atividades.length)} icone={IconeFile} />
         <div />
         <CardIndicador rotulo="Penalidades" valor={numero(penalidades)} nota="Pontuação negativa" icone={IconeAlert} />
       </div>
 
-      <div className="flex items-center gap-[10px] md:hidden">
+      <div className="flex items-center gap-[10px] lg:hidden">
         <p className="flex-1 text-[14px] font-semibold opacity-75">
           {atividades.length} {atividades.length === 1 ? "atividade" : "atividades"}
         </p>

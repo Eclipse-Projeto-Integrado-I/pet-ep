@@ -33,6 +33,13 @@ export default async function PodioPage({ searchParams }) {
 
   const encerrados = encerradosBusca ?? []
 
+  const { count: ativos } = await supabase
+    .from("semestres")
+    .select("id", { count: "exact", head: true })
+    .lte("data_inicio", hoje)
+    .gte("data_fim", hoje)
+  const temSemestreAtivo = (ativos ?? 0) > 0
+
   const escolhido =
     encerrados.find((s) => String(s.id) === parametro) ?? encerrados[0] ?? null
 
@@ -91,11 +98,19 @@ export default async function PodioPage({ searchParams }) {
       titulo="Pódio final do semestre"
       tituloMobile={escolhido ? `Pódio final ${escolhido.nome}` : "Pódio final"}
       descricao={descricao}
-      acoes={<FiltroRanking ativo="anteriores" anteriores={anteriores} anteriorAtual={escolhido ? String(escolhido.id) : null} />}
+      acoes={
+        <FiltroRanking
+          ativo="anteriores"
+          anteriores={anteriores}
+          anteriorAtual={escolhido ? String(escolhido.id) : null}
+          temSemestreAtivo={temSemestreAtivo}
+        />
+      }
     >
       <FiltroRanking
         variante="mobile"
         ativo="anteriores"
+        temSemestreAtivo={temSemestreAtivo}
         anteriores={anteriores}
         anteriorAtual={escolhido ? String(escolhido.id) : null}
       />
@@ -116,21 +131,21 @@ export default async function PodioPage({ searchParams }) {
 
       {escolhido && !erro && alguemPontuou && (
         <>
-          <section className="flex flex-col items-center gap-[10px] rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card md:gap-3 md:rounded-[20px] md:px-6 md:pt-8 md:pb-0">
-            <p className="text-[12px] font-extrabold tracking-[0.1em] uppercase opacity-60 md:hidden">
+          <section className="flex flex-col items-center gap-[10px] rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card lg:gap-3 lg:rounded-[20px] lg:px-6 lg:pt-8 lg:pb-0">
+            <p className="text-[12px] font-extrabold tracking-[0.1em] uppercase opacity-60 lg:hidden">
               Semestre encerrado em {fimCurto}
             </p>
-            <p className="text-center text-[20px] font-bold md:hidden">Parabéns, {juntarNomes(campeoes)}!</p>
-            <p className="hidden text-center text-[28px] font-bold md:block">
+            <p className="text-center text-[20px] font-bold lg:hidden">Parabéns, {juntarNomes(campeoes)}!</p>
+            <p className="hidden text-center text-[28px] font-bold lg:block">
               Parabéns, {juntarNomes(campeoes)}! 1º lugar no semestre {escolhido.nome}.
             </p>
-            <IconeTrophy tamanho={28} className="md:hidden" />
+            <IconeTrophy tamanho={28} className="lg:hidden" />
             <Podio degraus={degraus} variante="final" />
           </section>
 
           {eu && (
             <>
-              <div className="flex gap-[10px] text-pet-escuro md:hidden">
+              <div className="flex gap-[10px] text-pet-escuro lg:hidden">
                 <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-[14px] bg-pet-branco p-3 shadow-card">
                   <p className="text-[12px] font-semibold opacity-70">Sua colocação</p>
                   <p className="text-[18px] font-extrabold">{eu.posicao}º lugar</p>
@@ -142,7 +157,7 @@ export default async function PodioPage({ searchParams }) {
                 <div className="min-w-0 flex-1" />
               </div>
 
-              <div className="hidden grid-cols-3 gap-[29px] md:grid">
+              <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
                 <CardIndicador
                   rotulo="Sua colocação final"
                   valor={`${eu.posicao}º lugar`}

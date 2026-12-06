@@ -13,7 +13,7 @@ const ESTILOS = {
     inativa: "font-semibold text-pet-escuro/75",
   },
   mobile: {
-    caixa: "flex gap-2 md:hidden",
+    caixa: "flex gap-2 lg:hidden",
     opcao: "flex items-center rounded-[20px] px-[14px] py-2 text-[14px] whitespace-nowrap",
     ativa: "bg-pet-escuro font-bold text-pet-branco",
     inativa: "border border-pet-cinza-escuro bg-pet-branco font-semibold text-pet-escuro",
@@ -25,7 +25,7 @@ const ROTULOS = {
   mobile: { mes: "Mês atual", semestre: "Semestre", anteriores: "Anteriores" },
 }
 
-export default function FiltroRanking({ variante = "desktop", ativo, anteriores = [], anteriorAtual }) {
+export default function FiltroRanking({ variante = "desktop", ativo, anteriores = [], anteriorAtual, temSemestreAtivo = true }) {
   const [aberto, setAberto] = useState(false)
   const caixa = useRef(null)
   const estilo = ESTILOS[variante]
@@ -59,9 +59,11 @@ export default function FiltroRanking({ variante = "desktop", ativo, anteriores 
       <Link href="/ranking?periodo=mes" aria-current={ativo === "mes" ? "page" : undefined} className={classeDe("mes")}>
         {rotulos.mes}
       </Link>
-      <Link href="/ranking" aria-current={ativo === "semestre" ? "page" : undefined} className={classeDe("semestre")}>
-        {rotulos.semestre}
-      </Link>
+      {temSemestreAtivo && (
+        <Link href="/ranking" aria-current={ativo === "semestre" ? "page" : undefined} className={classeDe("semestre")}>
+          {rotulos.semestre}
+        </Link>
+      )}
 
       {anteriores.length > 0 && (
         <div ref={caixa} className="relative">

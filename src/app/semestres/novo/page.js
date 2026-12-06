@@ -13,7 +13,7 @@ export default async function NovoSemestrePage({ searchParams }) {
         titulo="Novo semestre"
         descricao="Cada semestre soma só os lançamentos com data de execução dentro do seu período."
         voltarPara="/semestres"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
         <FormularioSemestre
           action={criarSemestre}

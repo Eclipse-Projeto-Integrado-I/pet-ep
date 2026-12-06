@@ -2,6 +2,7 @@ import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { periodoDoMes } from "@/lib/periodos"
 import CascaApp from "@/components/navegacao/casca-app"
+import Aviso from "@/components/ui/aviso"
 import CardIndicador from "@/components/ui/card-indicador"
 import Botao from "@/components/ui/botao"
 import Badge from "@/components/ui/badge"
@@ -14,6 +15,7 @@ import {
   dataCurta,
   hojeEmFortaleza,
   primeiroNome,
+  semestreAtivo,
   pontosComSinal,
 } from "@/components/formatos"
 
@@ -29,7 +31,7 @@ export default async function VisaoMembro({ userId, nome }) {
     .order("data_inicio", { ascending: false })
 
   const semestres = semestresBusca ?? []
-  const semestre = semestres.find((s) => s.data_fim >= hoje) ?? semestres[0] ?? null
+  const semestre = semestreAtivo(semestres, hoje)
 
   const [ranking, doMes, ultimos, conquistasBusca] = await Promise.all([
     semestre
@@ -65,9 +67,7 @@ export default async function VisaoMembro({ userId, nome }) {
   const conquistas = conquistasBusca.data ?? []
   const conquistadas = conquistas.filter((c) => c.conquistada)
   const ultimaConquistada = [...conquistadas].sort((a, b) => b.pontos_meta - a.pontos_meta)[0]
-  const proxima = conquistas
-    .filter((c) => !c.conquistada)
-    .sort((a, b) => a.pontos_meta - b.pontos_meta)[0]
+  const proxima = conquistas.filter((c) => !c.conquistada).sort((a, b) => a.pontos_meta - b.pontos_meta)[0]
   const faltam = proxima ? proxima.pontos_meta - proxima.pontos_atuais : 0
   const progresso = proxima
     ? Math.max(0, Math.min(100, Math.round((proxima.pontos_atuais / proxima.pontos_meta) * 100)))
@@ -76,14 +76,14 @@ export default async function VisaoMembro({ userId, nome }) {
   const descricao = proxima ? (
     <>
       Faltam {faltam} pts para a conquista “{proxima.nome}”.
-      <span className="hidden md:inline"> Continue assim!</span>
+      <span className="hidden lg:inline"> Continue assim!</span>
     </>
   ) : null
 
   return (
     <CascaApp
       topoMobile="saudacao"
-      eyebrow={semestre ? `Semestre ${semestre.nome}` : null}
+      eyebrow={semestre ? `Semestre ${semestre.nome}` : "Sem semestre ativo"}
       titulo={`Olá, ${primeiroNome(nome)}!`}
       descricao={descricao}
       acoes={
@@ -92,12 +92,20 @@ export default async function VisaoMembro({ userId, nome }) {
         </Botao>
       }
     >
-      <section className="flex flex-col gap-3 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card md:hidden">
+      {!semestre && (
+        <Aviso tipo="alerta">
+          Não há semestre em andamento. O ranking volta quando a coordenação cadastrar o próximo; seu histórico
+          continua no extrato.
+        </Aviso>
+      )}
+
+      <section className="flex flex-col gap-3 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card lg:hidden">
         <div className="flex items-center">
           <p className="flex-1 text-[15px] font-semibold opacity-75">Sua pontuação</p>
           {eu && <Badge status="confirmado">{eu.posicao}º no ranking</Badge>}
         </div>
-        <p className="text-display-m">{pontosSemestre} pts</p>
+        <p className="text-display-m">{semestre ? `${pontosSemestre} pts` : "—"}</p>
+        {!semestre && <p className="text-[13px] font-medium opacity-65">Sem semestre ativo</p>}
         {proxima && (
           <>
             <div className="flex text-[13px]">
@@ -111,19 +119,21 @@ export default async function VisaoMembro({ userId, nome }) {
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-[29px]">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5 min-[1600px]:gap-[29px]">
         <CardIndicador
-          className="hidden md:block"
+          className="hidden lg:block"
           rotulo="Sua pontuação"
-          valor={`${pontosSemestre} pts`}
-          nota={`${pontosComSinal(pontosNoMes)} neste mês`}
+          valor={semestre ? `${pontosSemestre} pts` : "—"}
+          nota={semestre ? `${pontosComSinal(pontosNoMes)} neste mês` : "Sem semestre ativo"}
           icone={IconeSparkles}
         />
         <CardIndicador
           rotulo="Seu lugar no ranking"
           rotuloMobile="Posição"
           valor={eu ? `${eu.posicao}º lugar` : "—"}
-          nota={acima ? `${acima.pontos - eu.pontos} pts atrás do ${acima.posicao}º lugar` : null}
+          nota={
+            !semestre ? "Sem semestre ativo" : acima ? `${acima.pontos - eu.pontos} pts atrás do ${acima.posicao}º lugar` : null
+          }
           icone={IconeChart}
           iconeMobile={IconeTrophy}
         />
@@ -135,16 +145,16 @@ export default async function VisaoMembro({ userId, nome }) {
         />
       </div>
 
-      <div className="flex items-center text-pet-escuro md:hidden">
+      <div className="flex items-center text-pet-escuro lg:hidden">
         <h2 className="flex-1 text-[18px] font-bold">Últimos lançamentos</h2>
         <Link href="/extrato" className={`rounded text-[14px] font-bold underline ${FOCO}`}>
           Ver extrato
         </Link>
       </div>
 
-      <div className="md:grid md:grid-cols-[924fr_470fr] md:gap-[29px]">
-        <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:rounded-[20px]">
-          <header className="hidden items-center gap-4 px-8 py-6 md:flex">
+      <div className="lg:grid lg:grid-cols-[924fr_470fr] lg:gap-5 min-[1600px]:gap-[29px]">
+        <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:rounded-[20px]">
+          <header className="hidden items-center gap-4 px-8 py-6 lg:flex">
             <div className="flex flex-1 flex-col gap-1">
               <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Histórico</p>
               <h2 className="text-[26px] font-bold">Últimos lançamentos</h2>
@@ -158,38 +168,39 @@ export default async function VisaoMembro({ userId, nome }) {
             <EstadoVazio icone={IconeActivity} titulo="Nenhum lançamento ainda" />
           ) : (
             <>
-              <table className="hidden w-full table-fixed md:table">
-                <colgroup>
-                  <col style={{ width: "44%" }} />
-                  <col style={{ width: "20%" }} />
-                  <col style={{ width: "19%" }} />
-                  <col style={{ width: "17%" }} />
-                </colgroup>
-                <thead className="bg-pet-destaque-1 text-left">
-                  <tr>
-                    <th className="py-5 pl-8 text-table-head uppercase">Atividade</th>
-                    <th className="py-5 text-table-head uppercase">Data</th>
-                    <th className="py-5 text-table-head uppercase">Pontos</th>
-                    <th className="py-5 pr-8" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {lancamentos.map((l) => (
-                    <tr key={l.id} className="border-b-[1.5px] border-pet-cinza-claro last:border-b-0">
-                      <td className="py-4 pr-4 pl-8 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
-                      <td className="py-4 pr-4 text-[18px] font-medium">{dataComAno(l.data_execucao)}</td>
-                      <td className={`py-4 pr-4 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
-                        {pontosComSinal(l.pontos)}
-                      </td>
-                      <td className="pr-8" />
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full">
+                  <thead className="bg-pet-destaque-1 text-left">
+                    <tr>
+                      <th className="py-5 pr-4 pl-8 text-table-head uppercase">Atividade</th>
+                      <th className="py-5 pr-4 text-table-head uppercase">Data</th>
+                      <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
+                      <th className="py-5 pr-8" />
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {lancamentos.map((l) => (
+                      <tr key={l.id} className="border-b-[1.5px] border-pet-cinza-claro last:border-b-0">
+                        <td className="py-4 pr-4 pl-8 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
+                        <td className="py-4 pr-4 text-[18px] font-medium">{dataComAno(l.data_execucao)}</td>
+                        <td
+                          className={`py-4 pr-4 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}
+                        >
+                          {pontosComSinal(l.pontos)}
+                        </td>
+                        <td className="pr-8" />
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-              <ul className="md:hidden">
+              <ul className="lg:hidden">
                 {lancamentos.map((l) => (
-                  <li key={l.id} className="flex items-center gap-3 border-b border-pet-cinza-claro px-4 py-[14px] last:border-b-0">
+                  <li
+                    key={l.id}
+                    className="flex items-center gap-3 border-b border-pet-cinza-claro px-4 py-[14px] last:border-b-0"
+                  >
                     <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                       <p className="text-[15px] font-bold">{l.atividade?.nome ?? "—"}</p>
                       <p className="text-[13px] font-medium opacity-65">{dataCurta(l.data_execucao)}</p>
@@ -207,7 +218,7 @@ export default async function VisaoMembro({ userId, nome }) {
         {proxima && (
           <Link
             href="/minhas-conquistas"
-            className={`hidden flex-col gap-[14px] rounded-[20px] bg-pet-escuro px-8 py-7 text-pet-branco md:flex ${FOCO}`}
+            className={`hidden flex-col gap-[14px] rounded-[20px] bg-pet-escuro px-8 py-7 text-pet-branco lg:flex ${FOCO}`}
           >
             <p className="text-[14px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">
               Próxima conquista

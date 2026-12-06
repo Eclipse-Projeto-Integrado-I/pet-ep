@@ -12,18 +12,18 @@ export default async function NovoMembroPage({ searchParams }) {
         eyebrow="Novo cadastro"
         titulo={
           <>
-            <span className="md:hidden">Cadastrar membro</span>
-            <span className="hidden md:inline">Cadastrar novo membro</span>
+            <span className="lg:hidden">Cadastrar membro</span>
+            <span className="hidden lg:inline">Cadastrar novo membro</span>
           </>
         }
         descricao={
           <>
-            <span className="md:hidden">O acesso é feito com o e-mail institucional da UFC.</span>
-            <span className="hidden md:inline">O membro acessará a plataforma com o e-mail institucional da UFC.</span>
+            <span className="lg:hidden">O acesso é feito com o e-mail institucional da UFC.</span>
+            <span className="hidden lg:inline">O membro acessará a plataforma com o e-mail institucional da UFC.</span>
           </>
         }
         voltarPara="/membros"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
         <FormularioCadastro erroServidor={erro} />
       </PainelFormulario>

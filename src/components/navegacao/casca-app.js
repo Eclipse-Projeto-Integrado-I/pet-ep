@@ -38,7 +38,7 @@ export default async function CascaApp({
   const papel = perfil?.papel
 
   return (
-    <div className="flex min-h-screen w-full md:grid md:grid-cols-[355px_1fr]">
+    <div className="flex min-h-screen w-full lg:grid lg:grid-cols-[88px_1fr] xl:grid-cols-[300px_1fr] min-[1600px]:grid-cols-[355px_1fr]">
       <Sidebar nome={nome} papel={papel} />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -52,9 +52,9 @@ export default async function CascaApp({
           acaoTitulo={acaoTituloMobile}
         />
 
-        <main className="flex w-full flex-col gap-4 px-4 pt-[50px] pb-[110px] md:max-w-[1565px] md:gap-7 md:pt-11 md:pr-16 md:pb-11 md:pl-[78px]">
-          <header className="hidden items-center gap-6 md:flex">
-            <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
+        <main className="flex w-full flex-col gap-4 px-4 pt-[50px] pb-[110px] lg:max-w-[1565px] lg:gap-6 lg:px-8 lg:pt-10 lg:pb-10 xl:px-10 min-[1600px]:gap-7 min-[1600px]:pt-11 min-[1600px]:pr-16 min-[1600px]:pb-11 min-[1600px]:pl-[78px]">
+          <header className="hidden flex-wrap items-center gap-x-6 gap-y-4 lg:flex">
+            <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-[6px]">
               {eyebrow && (
                 <p className="text-[15px] font-extrabold tracking-[0.12em] uppercase opacity-60">
                   {eyebrow}
@@ -63,10 +63,12 @@ export default async function CascaApp({
               <h1 className="text-h1">{titulo}</h1>
               {descricao && <p className="text-[20px] font-medium opacity-72">{descricao}</p>}
             </div>
-            {acoes}
-            <Link href="/perfil" aria-label="Meu perfil" className={`rounded-full ${FOCO}`}>
-              <Avatar nome={nome} tamanho={64} />
-            </Link>
+            <div className="ml-auto flex shrink-0 items-center gap-4">
+              {acoes}
+              <Link href="/perfil" aria-label="Meu perfil" className={`rounded-full ${FOCO}`}>
+                <Avatar nome={nome} tamanho={64} />
+              </Link>
+            </div>
           </header>
 
           {children}

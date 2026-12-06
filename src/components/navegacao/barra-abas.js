@@ -12,7 +12,7 @@ export default function BarraAbas({ papel }) {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-between border-t-[1.5px] border-pet-cinza-claro bg-pet-branco px-2 pt-[10px] pb-[26px] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex justify-between border-t-[1.5px] border-pet-cinza-claro bg-pet-branco px-2 pt-[10px] pb-[26px] lg:hidden"
     >
       {abas.map((aba) => {
         const ativo = estaAtivo(aba, caminho)

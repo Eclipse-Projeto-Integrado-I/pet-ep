@@ -51,9 +51,9 @@ export default async function EditarLancamentoPage({ params, searchParams }) {
         titulo="Editar lançamento"
         descricao={`${nomeParaExibir(membroAtual)}${lancadoEm ? ` · lançado em ${lancadoEm}` : ""}. Use para corrigir erros de digitação.`}
         voltarPara="/lancamentos"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
-        <form action={atualizarLancamento} className="flex flex-col gap-4 md:gap-6">
+        <form action={atualizarLancamento} className="flex flex-col gap-4 lg:gap-6">
           <input type="hidden" name="id" value={lancamento.id} />
           {erro && <Aviso>{erro}</Aviso>}
           <CamposEdicao
@@ -63,9 +63,9 @@ export default async function EditarLancamentoPage({ params, searchParams }) {
             hoje={hojeEmFortaleza()}
           />
           <Aviso tipo="alerta">O saldo do membro e o ranking serão recalculados.</Aviso>
-          <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+          <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
             <BotaoSalvar />
-            <Botao variante="secundario" href="/lancamentos" className="w-full md:w-auto">
+            <Botao variante="secundario" href="/lancamentos" className="w-full lg:w-auto">
               Cancelar
             </Botao>
           </div>

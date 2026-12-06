@@ -24,7 +24,7 @@ export default function BuscaMembros({ variante = "desktop", busca, status, tota
 
   if (variante === "mobile") {
     return (
-      <div className="flex flex-col gap-[14px] md:hidden">
+      <div className="flex flex-col gap-[14px] lg:hidden">
         <form action="/membros" className={`flex items-center gap-[10px] rounded-xl border-[1.5px] border-pet-cinza-escuro bg-pet-branco px-[14px] py-3 ${FOCO_CAMPO}`}>
           {status && <input type="hidden" name="status" value={status} />}
           <IconeSearch tamanho={20} />

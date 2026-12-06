@@ -10,7 +10,7 @@ import { FOCO } from "./estados-interacao"
 function BotaoConfirmar({ variante, icone, texto, textoEnviando }) {
   const { pending } = useFormStatus()
   return (
-    <Botao type="submit" variante={variante} icone={icone} disabled={pending} className="w-full md:w-auto">
+    <Botao type="submit" variante={variante} icone={icone} disabled={pending} className="w-full lg:w-auto">
       {pending ? textoEnviando : texto}
     </Botao>
   )
@@ -55,32 +55,32 @@ export default function ModalConfirmacao({
         ref={dialogo}
         onClick={aoClicar}
         aria-labelledby={idTitulo}
-        className="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl bg-pet-branco p-0 text-pet-escuro backdrop:bg-pet-escuro/60 md:m-auto md:max-w-[640px] md:rounded-3xl md:shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
+        className="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl bg-pet-branco p-0 text-pet-escuro backdrop:bg-pet-escuro/60 lg:m-auto lg:max-w-[640px] lg:rounded-3xl lg:shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
       >
-        <div className="flex flex-col gap-4 px-5 pt-3 pb-[34px] md:gap-6 md:p-10">
-          <div aria-hidden="true" className="flex justify-center md:hidden">
+        <div className="flex flex-col gap-4 px-5 pt-3 pb-[34px] lg:gap-6 lg:p-10">
+          <div aria-hidden="true" className="flex justify-center lg:hidden">
             <span className="h-[5px] w-10 rounded-[3px] bg-pet-cinza-escuro/60" />
           </div>
 
           <header className="flex items-start gap-4">
-            <div className="flex flex-1 flex-col gap-1 md:gap-[6px]">
+            <div className="flex flex-1 flex-col gap-1 lg:gap-[6px]">
               {eyebrow && (
-                <p className="text-[12px] md:text-[14px] font-extrabold uppercase tracking-[0.12em] opacity-60">
+                <p className="text-[12px] lg:text-[14px] font-extrabold uppercase tracking-[0.12em] opacity-60">
                   {eyebrow}
                 </p>
               )}
-              <h2 id={idTitulo} className="text-[22px] md:text-[30px] font-bold">
+              <h2 id={idTitulo} className="text-[22px] lg:text-[30px] font-bold">
                 {titulo}
               </h2>
               {descricao && (
-                <p className="text-[15px] md:text-[18px] font-medium opacity-72">{descricao}</p>
+                <p className="text-[15px] lg:text-[18px] font-medium opacity-72">{descricao}</p>
               )}
             </div>
             <button
               type="button"
               onClick={fechar}
               aria-label="Fechar"
-              className={`hidden size-11 shrink-0 items-center justify-center rounded-xl bg-pet-cinza-claro md:flex ${FOCO}`}
+              className={`hidden size-11 shrink-0 items-center justify-center rounded-xl bg-pet-cinza-claro lg:flex ${FOCO}`}
             >
               <IconeClose tamanho={22} />
             </button>
@@ -88,14 +88,14 @@ export default function ModalConfirmacao({
 
           {aviso && <Aviso tipo={tipoAviso}>{aviso}</Aviso>}
 
-          <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-start md:gap-4">
+          <div className="flex flex-col gap-3 lg:flex-row-reverse lg:justify-start lg:gap-4">
             <BotaoConfirmar
               variante={variante}
               icone={iconeConfirmar}
               texto={textoConfirmar}
               textoEnviando={textoEnviando}
             />
-            <Botao variante="secundario" onClick={fechar} className="w-full md:w-auto">
+            <Botao variante="secundario" onClick={fechar} className="w-full lg:w-auto">
               Cancelar
             </Botao>
           </div>

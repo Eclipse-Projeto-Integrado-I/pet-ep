@@ -12,7 +12,7 @@ function Acoes({ lancamento, tamanho = "size-11" }) {
   const atividade = lancamento.atividade?.nome ?? "—"
 
   return (
-    <div className="flex shrink-0 items-center gap-2 md:gap-3">
+    <div className="flex shrink-0 items-center gap-2 lg:gap-3">
       <Link
         href={`/lancamentos/${lancamento.id}/editar`}
         aria-label={`Editar lançamento de ${membro}`}
@@ -44,7 +44,7 @@ function Acoes({ lancamento, tamanho = "size-11" }) {
 export default function TabelaLancamentos({ lancamentos, variante = "desktop" }) {
   if (variante === "mobile") {
     return (
-      <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:hidden">
+      <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:hidden">
         {lancamentos.map((lancamento) => (
           <li
             key={lancamento.id}
@@ -68,43 +68,40 @@ export default function TabelaLancamentos({ lancamentos, variante = "desktop" })
   }
 
   return (
-    <table className="w-full table-fixed text-pet-escuro">
-      <colgroup>
-        <col style={{ width: "28%" }} />
-        <col />
-        <col style={{ width: "160px" }} />
-        <col style={{ width: "150px" }} />
-        <col style={{ width: "150px" }} />
-      </colgroup>
-      <thead className="bg-pet-destaque-1 text-left">
-        <tr>
-          <th className="py-5 pl-8 text-table-head uppercase">Membro</th>
-          <th className="py-5 text-table-head uppercase">Atividade</th>
-          <th className="py-5 text-table-head uppercase">Data</th>
-          <th className="py-5 text-table-head uppercase">Pontos</th>
-          <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
-        </tr>
-      </thead>
-      <tbody>
-        {lancamentos.map((lancamento) => (
-          <tr key={lancamento.id} className="border-b-[1.5px] border-pet-cinza-claro">
-            <td className="py-3 pr-4 pl-8">
-              <div className="flex items-center gap-3">
-                <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={36} />
-                <span className="min-w-0 text-[18px] font-bold">{nomeParaExibir(lancamento.membro)}</span>
-              </div>
-            </td>
-            <td className="py-3 pr-4 text-[18px] font-medium">{lancamento.atividade?.nome ?? "—"}</td>
-            <td className="py-3 pr-4 text-[18px] font-medium">{dataComAno(lancamento.data_execucao)}</td>
-            <td className={`py-3 pr-4 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(lancamento.pontos)}`}>
-              {pontosComSinal(lancamento.pontos)}
-            </td>
-            <td className="py-3 pr-8">
-              <Acoes lancamento={lancamento} />
-            </td>
+    <div className="overflow-x-auto">
+      <table className="w-full text-pet-escuro">
+        <thead className="bg-pet-destaque-1 text-left">
+          <tr>
+            <th className="py-5 pr-4 pl-8 text-table-head uppercase min-w-[240px]">Membro</th>
+            <th className="py-5 pr-4 text-table-head uppercase">Atividade</th>
+            <th className="py-5 pr-4 text-table-head uppercase">Data</th>
+            <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
+            <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {lancamentos.map((lancamento) => (
+            <tr key={lancamento.id} className="border-b-[1.5px] border-pet-cinza-claro">
+              <td className="py-3 pr-4 pl-8">
+                <div className="flex items-center gap-3">
+                  <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={36} />
+                  <span className="min-w-0 text-[18px] font-bold">{nomeParaExibir(lancamento.membro)}</span>
+                </div>
+              </td>
+              <td className="py-3 pr-4 text-[18px] font-medium">{lancamento.atividade?.nome ?? "—"}</td>
+              <td className="py-3 pr-4 text-[18px] font-medium">{dataComAno(lancamento.data_execucao)}</td>
+              <td
+                className={`py-3 pr-4 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(lancamento.pontos)}`}
+              >
+                {pontosComSinal(lancamento.pontos)}
+              </td>
+              <td className="py-3 pr-8">
+                <Acoes lancamento={lancamento} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

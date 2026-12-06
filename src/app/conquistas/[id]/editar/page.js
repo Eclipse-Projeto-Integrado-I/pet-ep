@@ -35,7 +35,7 @@ export default async function EditarConquistaPage({ params, searchParams }) {
         titulo="Editar conquista"
         descricao={`Atualize os dados de ${conquista.nome}.`}
         voltarPara="/conquistas"
-        className="-mx-4 md:mx-auto"
+        className="-mx-4 lg:mx-auto"
       >
         <FormularioConquista
           action={editarConquista.bind(null, id)}

@@ -3,12 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { formatarDataHora } from "@/lib/formatar-data"
 import { limparBusca } from "@/lib/limpar-busca"
 import { montarFiltroBusca } from "@/lib/busca-lancamentos"
-import {
-  lerPagina,
-  intervaloDaPagina,
-  totalDePaginas,
-  montarUrl,
-} from "@/lib/paginacao"
+import { lerPagina, intervaloDaPagina, totalDePaginas, montarUrl } from "@/lib/paginacao"
 import CascaApp from "@/components/navegacao/casca-app"
 import Aviso from "@/components/ui/aviso"
 import Avatar from "@/components/ui/avatar"
@@ -39,7 +34,7 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
 
   if (!semResultados) {
     const { count, error } = await aplicarFiltros(
-      supabase.from("lancamentos").select("id", { count: "exact", head: true })
+      supabase.from("lancamentos").select("id", { count: "exact", head: true }),
     )
     total = count ?? 0
     erroContagem = error
@@ -65,8 +60,8 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
         membro:perfis!membro_id ( nome, email ),
         atividade:atividades ( nome ),
         excluidor:perfis!excluido_por ( nome, email )
-      `
-      )
+      `,
+      ),
     )
       .order("excluido_em", { ascending: false })
       .order("id", { ascending: false })
@@ -110,12 +105,15 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
       <BuscaLancamentos variante="mobile" caminho={CAMINHO} busca={busca} total={total} comTipo={false} />
 
       {lancamentos.length === 0 && !error ? (
-        <div className="md:hidden">{vazio}</div>
+        <div className="lg:hidden">{vazio}</div>
       ) : (
         <>
-          <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:hidden">
+          <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:hidden">
             {lancamentos.map((lancamento) => (
-              <li key={lancamento.id} className="flex flex-col gap-2 border-b border-pet-cinza-claro px-[14px] py-3 last:border-b-0">
+              <li
+                key={lancamento.id}
+                className="flex flex-col gap-2 border-b border-pet-cinza-claro px-[14px] py-3 last:border-b-0"
+              >
                 <div className="flex items-center gap-3">
                   <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={40} />
                   <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
@@ -124,7 +122,9 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
                       {lancamento.atividade?.nome ?? "—"} · {dataCurta(lancamento.data_execucao)}
                     </p>
                   </div>
-                  <p className={`text-[16px] font-extrabold whitespace-nowrap line-through opacity-70 ${corDosPontos(lancamento.pontos)}`}>
+                  <p
+                    className={`text-[16px] font-extrabold whitespace-nowrap line-through opacity-70 ${corDosPontos(lancamento.pontos)}`}
+                  >
                     {pontosComSinal(lancamento.pontos)}
                   </p>
                 </div>
@@ -138,7 +138,7 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
             ))}
           </ul>
           <Paginacao
-            className="md:hidden"
+            className="lg:hidden"
             caminho={CAMINHO}
             parametros={{ busca }}
             pagina={pagina}
@@ -149,56 +149,53 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
         </>
       )}
 
-      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card md:block">
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card lg:block">
         <BuscaLancamentos caminho={CAMINHO} busca={busca} total={total} comTipo={false} />
         {lancamentos.length === 0 && !error ? (
           vazio
         ) : (
           <>
-            <table className="w-full table-fixed">
-              <colgroup>
-                <col style={{ width: "22%" }} />
-                <col />
-                <col style={{ width: "150px" }} />
-                <col style={{ width: "130px" }} />
-                <col style={{ width: "150px" }} />
-                <col style={{ width: "180px" }} />
-                <col style={{ width: "200px" }} />
-              </colgroup>
-              <thead className="bg-pet-destaque-1 text-left">
-                <tr>
-                  <th className="py-5 pl-8 text-table-head uppercase">Membro</th>
-                  <th className="py-5 text-table-head uppercase">Atividade</th>
-                  <th className="py-5 text-table-head uppercase">Data</th>
-                  <th className="py-5 text-table-head uppercase">Pontos</th>
-                  <th className="py-5 text-table-head uppercase">Status</th>
-                  <th className="py-5 text-table-head uppercase">Excluído por</th>
-                  <th className="py-5 pr-8 text-table-head uppercase">Excluído em</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lancamentos.map((lancamento) => (
-                  <tr key={lancamento.id} className="border-b-[1.5px] border-pet-cinza-claro">
-                    <td className="py-3 pr-4 pl-8">
-                      <div className="flex items-center gap-3">
-                        <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={36} />
-                        <span className="min-w-0 text-[18px] font-bold">{nomeParaExibir(lancamento.membro)}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 pr-4 text-[18px] font-medium">{lancamento.atividade?.nome ?? "—"}</td>
-                    <td className="py-3 pr-4 text-[18px] font-medium">{dataComAno(lancamento.data_execucao)}</td>
-                    <td className={`py-3 pr-4 text-[18px] font-extrabold whitespace-nowrap line-through opacity-70 ${corDosPontos(lancamento.pontos)}`}>
-                      {pontosComSinal(lancamento.pontos)}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <Badge status="excluido" />
-                    </td>
-                    <td className="py-3 pr-4 text-[18px] font-medium">{nomeParaExibir(lancamento.excluidor) || "—"}</td>
-                    <td className="py-3 pr-8 text-[16px] font-medium">{formatarDataHora(lancamento.excluido_em)}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-pet-destaque-1 text-left">
+                  <tr>
+                    <th className="py-5 pr-4 pl-8 text-table-head uppercase min-w-[240px]">Membro</th>
+                    <th className="py-5 pr-4 text-table-head uppercase">Atividade</th>
+                    <th className="py-5 pr-4 text-table-head uppercase">Data</th>
+                    <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
+                    <th className="py-5 pr-4 text-table-head uppercase">Status</th>
+                    <th className="py-5 pr-4 text-table-head uppercase">Excluído por</th>
+                    <th className="py-5 pr-8 text-table-head uppercase">Excluído em</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {lancamentos.map((lancamento) => (
+                    <tr key={lancamento.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                      <td className="py-3 pr-4 pl-8">
+                        <div className="flex items-center gap-3">
+                          <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={36} />
+                          <span className="min-w-0 text-[18px] font-bold">{nomeParaExibir(lancamento.membro)}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 pr-4 text-[18px] font-medium">{lancamento.atividade?.nome ?? "—"}</td>
+                      <td className="py-3 pr-4 text-[18px] font-medium">{dataComAno(lancamento.data_execucao)}</td>
+                      <td
+                        className={`py-3 pr-4 text-[18px] font-extrabold whitespace-nowrap line-through opacity-70 ${corDosPontos(lancamento.pontos)}`}
+                      >
+                        {pontosComSinal(lancamento.pontos)}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <Badge status="excluido" />
+                      </td>
+                      <td className="py-3 pr-4 text-[18px] font-medium">
+                        {nomeParaExibir(lancamento.excluidor) || "—"}
+                      </td>
+                      <td className="py-3 pr-8 text-[16px] font-medium">{formatarDataHora(lancamento.excluido_em)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <Paginacao
               className="px-8 py-4"
               caminho={CAMINHO}

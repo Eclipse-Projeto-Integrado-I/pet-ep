@@ -40,21 +40,21 @@ export default function AjudaPage() {
       descricao="Tudo o que você precisa saber sobre pontos, conquistas e ranking."
       voltarMobile="/perfil"
     >
-      <ul className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-[29px]">
+      <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-5 min-[1600px]:gap-[29px]">
         {PERGUNTAS.map(({ icone: Icone, titulo, tituloMobile, texto, textoMobile }) => (
-          <li key={titulo} className="flex flex-col gap-3 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card md:gap-4 md:rounded-[20px] md:p-7">
-            <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-4">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pet-destaque-2 md:size-12">
-                <Icone tamanho={18} className="md:size-6" />
+          <li key={titulo} className="flex flex-col gap-3 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card lg:gap-4 lg:rounded-[20px] lg:p-7">
+            <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-4">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pet-destaque-2 lg:size-12">
+                <Icone tamanho={18} className="lg:size-6" />
               </span>
-              <h2 className="text-[17px] font-bold md:text-[22px]">
-                <span className="md:hidden">{tituloMobile}</span>
-                <span className="hidden md:inline">{titulo}</span>
+              <h2 className="text-[17px] font-bold lg:text-[22px]">
+                <span className="lg:hidden">{tituloMobile}</span>
+                <span className="hidden lg:inline">{titulo}</span>
               </h2>
             </div>
-            <p className="text-[15px] font-medium opacity-80 md:text-[17px]">
-              <span className="md:hidden">{textoMobile}</span>
-              <span className="hidden md:inline">{texto}</span>
+            <p className="text-[15px] font-medium opacity-80 lg:text-[17px]">
+              <span className="lg:hidden">{textoMobile}</span>
+              <span className="hidden lg:inline">{texto}</span>
             </p>
           </li>
         ))}
@@ -62,12 +62,12 @@ export default function AjudaPage() {
 
       <a
         href={`mailto:${EMAIL_DIRETORIA}`}
-        className={`flex items-center gap-4 rounded-2xl bg-pet-escuro p-5 text-pet-branco md:rounded-[20px] md:px-8 md:py-6 ${HOVER} ${FOCO}`}
+        className={`flex items-center gap-4 rounded-2xl bg-pet-escuro p-5 text-pet-branco lg:rounded-[20px] lg:px-8 lg:py-6 ${HOVER} ${FOCO}`}
       >
         <IconeMail tamanho={24} className="shrink-0 text-pet-destaque-2" />
         <span className="flex flex-col gap-1">
-          <span className="text-[17px] font-bold md:text-[20px]">Ainda com dúvidas?</span>
-          <span className="text-[14px] font-medium opacity-80 md:text-[16px]">
+          <span className="text-[17px] font-bold lg:text-[20px]">Ainda com dúvidas?</span>
+          <span className="text-[14px] font-medium opacity-80 lg:text-[16px]">
             Fale com a Diretoria de Gente e Gestão: {EMAIL_DIRETORIA}
           </span>
         </span>
