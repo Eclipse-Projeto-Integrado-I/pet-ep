@@ -1,7 +1,6 @@
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { formatarData, formatarDataHora } from "@/lib/formatar-data"
+import { formatarDataHora } from "@/lib/formatar-data"
 import { limparBusca } from "@/lib/limpar-busca"
 import { montarFiltroBusca } from "@/lib/busca-lancamentos"
 import {
@@ -10,18 +9,18 @@ import {
   totalDePaginas,
   montarUrl,
 } from "@/lib/paginacao"
-import ControlesPaginacao from "../controles-paginacao"
+import CascaApp from "@/components/navegacao/casca-app"
+import Aviso from "@/components/ui/aviso"
+import Avatar from "@/components/ui/avatar"
+import Badge from "@/components/ui/badge"
+import Botao from "@/components/ui/botao"
+import EstadoVazio from "@/components/ui/estado-vazio"
+import Paginacao from "@/components/ui/paginacao"
+import { IconeClose, IconeSearch } from "@/components/icones"
+import { corDosPontos, dataComAno, dataCurta, nomeParaExibir, pontosComSinal } from "@/components/formatos"
+import BuscaLancamentos from "../busca-lancamentos"
 
 const CAMINHO = "/lancamentos/excluidos"
-
-// Nem todo perfil tem "nome" preenchido, então usamos o e-mail como alternativa.
-function nomeOuEmail(perfil) {
-  return perfil?.nome || perfil?.email || "—"
-}
-
-// Tela SOMENTE DE CONSULTA: mostra os lançamentos que passaram por exclusão
-// lógica (linha mantida no banco, com "excluido_em" e "excluido_por"
-// preenchidos). Eles NÃO contam pontos. A restauração ainda não existe.
 export default async function LancamentosExcluidosPage({ searchParams }) {
   const sp = await searchParams
   const busca = limparBusca(sp?.busca)
@@ -30,15 +29,11 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
   const supabase = await createClient()
 
   const { filtro, semResultados } = await montarFiltroBusca(supabase, busca)
-
-  // Inverso da tela principal: aqui queremos só os que TÊM data de exclusão.
   const aplicarFiltros = (query) => {
     let resultado = query.not("excluido_em", "is", null)
     if (filtro) resultado = resultado.or(filtro)
     return resultado
   }
-
-  // 1) Conta o total para calcular as páginas.
   let total = 0
   let erroContagem = null
 
@@ -49,23 +44,17 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
     total = count ?? 0
     erroContagem = error
   }
-
-  // 2) Página inexistente => leva para a última válida.
   const totalPaginas = totalDePaginas(total)
   const pagina = Math.min(paginaPedida, totalPaginas)
 
   if (!erroContagem && pagina !== paginaPedida) {
     redirect(montarUrl(CAMINHO, { busca, pagina }))
   }
-
-  // 3) Busca as linhas da página atual.
   let lancamentos = []
   let erroLista = null
 
   if (!semResultados && total > 0) {
     const { de, ate } = intervaloDaPagina(pagina)
-
-    // Três chaves estrangeiras apontam para "perfis"; o "!" indica qual usar.
     const { data, error } = await aplicarFiltros(
       supabase.from("lancamentos").select(
         `
@@ -79,8 +68,6 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
       `
       )
     )
-      // Mais recentemente excluídos primeiro; "id" desempata para a
-      // paginação não repetir nem perder itens.
       .order("excluido_em", { ascending: false })
       .order("id", { ascending: false })
       .range(de, ate)
@@ -91,109 +78,139 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
 
   const error = erroContagem || erroLista
 
+  const vazio = (
+    <EstadoVazio
+      icone={IconeSearch}
+      titulo={busca ? "Nenhum lançamento encontrado" : "Nenhum lançamento excluído"}
+      descricao={busca ? `Não há resultados para “${busca}”.` : null}
+      acao={
+        busca ? (
+          <Botao variante="secundario" pequeno icone={<IconeClose tamanho={20} />} href={CAMINHO}>
+            Limpar busca
+          </Botao>
+        ) : null
+      }
+    />
+  )
+
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-5xl mx-auto">
-        <Link
-          href="/lancamentos"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para lançamentos
-        </Link>
+    <CascaApp
+      eyebrow="Registro de atividade"
+      titulo="Lançamentos excluídos"
+      descricao="Estes lançamentos não contam pontos. Ficam aqui apenas para consulta e auditoria."
+      voltarMobile="/lancamentos"
+      acoes={
+        <Botao variante="secundario" href="/lancamentos">
+          Voltar para o histórico
+        </Botao>
+      }
+    >
+      {error && <Aviso>Erro ao carregar os lançamentos excluídos: {error.message}</Aviso>}
 
-        <div className="mt-4 mb-8">
-          <p className="text-sm text-[#8892A6]">PET-EP Gamifica</p>
-          <h1 className="mt-1 font-bold text-3xl text-[#12192B]">
-            Lançamentos excluídos
-          </h1>
-          <p className="mt-2 text-[#8892A6]">
-            Estes lançamentos não contam pontos. Ficam aqui apenas para consulta
-            e auditoria.
-          </p>
-        </div>
+      <BuscaLancamentos variante="mobile" caminho={CAMINHO} busca={busca} total={total} comTipo={false} />
 
-        <form className="mb-6 flex items-center gap-4">
-          <input
-            type="text"
-            name="busca"
-            defaultValue={busca}
-            placeholder="Buscar por membro ou atividade..."
-            className="w-full max-w-sm rounded-lg border border-gray-300 px-4 py-2.5 text-[#12192B] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E8A33D] focus:border-transparent"
+      {lancamentos.length === 0 && !error ? (
+        <div className="md:hidden">{vazio}</div>
+      ) : (
+        <>
+          <ul className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card md:hidden">
+            {lancamentos.map((lancamento) => (
+              <li key={lancamento.id} className="flex flex-col gap-2 border-b border-pet-cinza-claro px-[14px] py-3 last:border-b-0">
+                <div className="flex items-center gap-3">
+                  <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={40} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                    <p className="text-[15px] font-bold">{nomeParaExibir(lancamento.membro)}</p>
+                    <p className="text-[12px] font-medium opacity-65">
+                      {lancamento.atividade?.nome ?? "—"} · {dataCurta(lancamento.data_execucao)}
+                    </p>
+                  </div>
+                  <p className={`text-[16px] font-extrabold whitespace-nowrap line-through opacity-70 ${corDosPontos(lancamento.pontos)}`}>
+                    {pontosComSinal(lancamento.pontos)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge status="excluido" />
+                  <span className="text-[12px] font-medium opacity-65">
+                    por {nomeParaExibir(lancamento.excluidor) || "—"} · {formatarDataHora(lancamento.excluido_em)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Paginacao
+            className="md:hidden"
+            caminho={CAMINHO}
+            parametros={{ busca }}
+            pagina={pagina}
+            totalPaginas={totalPaginas}
+            total={total}
+            rotuloItens="lançamentos"
           />
-          {busca && (
-            <Link
-              href={CAMINHO}
-              className="text-sm text-[#8892A6] underline underline-offset-2 hover:text-[#12192B]"
-            >
-              Limpar busca
-            </Link>
-          )}
-        </form>
+        </>
+      )}
 
-        {error && (
-          <p className="mb-6 text-sm text-red-600">
-            Erro ao carregar os lançamentos excluídos: {error.message}
-          </p>
-        )}
-
-        <div className="border border-gray-200 rounded-xl overflow-hidden">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50 text-sm text-[#8892A6]">
-              <tr>
-                <th className="px-5 py-3 font-medium">Data</th>
-                <th className="px-5 py-3 font-medium">Membro</th>
-                <th className="px-5 py-3 font-medium">Atividade</th>
-                <th className="px-5 py-3 font-medium">Pontos</th>
-                <th className="px-5 py-3 font-medium">Excluído por</th>
-                <th className="px-5 py-3 font-medium">Excluído em</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {lancamentos.map((lancamento) => (
-                <tr key={lancamento.id}>
-                  <td className="px-5 py-3 text-[#8892A6]">
-                    {formatarData(lancamento.data_execucao)}
-                  </td>
-                  <td className="px-5 py-3 text-[#12192B]">
-                    {nomeOuEmail(lancamento.membro)}
-                  </td>
-                  <td className="px-5 py-3 text-[#12192B]">
-                    {lancamento.atividade?.nome ?? "—"}
-                  </td>
-                  <td className="px-5 py-3">
-                    {/* Cinza e riscado: deixa claro que estes pontos não valem. */}
-                    <span className="rounded-full bg-gray-100 text-gray-500 line-through text-xs font-medium px-2.5 py-1">
-                      {lancamento.pontos} pts
-                    </span>
-                  </td>
-                  <td className="px-5 py-3 text-[#8892A6]">
-                    {nomeOuEmail(lancamento.excluidor)}
-                  </td>
-                  <td className="px-5 py-3 text-[#8892A6]">
-                    {formatarDataHora(lancamento.excluido_em)}
-                  </td>
+      <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card md:block">
+        <BuscaLancamentos caminho={CAMINHO} busca={busca} total={total} comTipo={false} />
+        {lancamentos.length === 0 && !error ? (
+          vazio
+        ) : (
+          <>
+            <table className="w-full table-fixed">
+              <colgroup>
+                <col style={{ width: "22%" }} />
+                <col />
+                <col style={{ width: "150px" }} />
+                <col style={{ width: "130px" }} />
+                <col style={{ width: "150px" }} />
+                <col style={{ width: "180px" }} />
+                <col style={{ width: "200px" }} />
+              </colgroup>
+              <thead className="bg-pet-destaque-1 text-left">
+                <tr>
+                  <th className="py-5 pl-8 text-table-head uppercase">Membro</th>
+                  <th className="py-5 text-table-head uppercase">Atividade</th>
+                  <th className="py-5 text-table-head uppercase">Data</th>
+                  <th className="py-5 text-table-head uppercase">Pontos</th>
+                  <th className="py-5 text-table-head uppercase">Status</th>
+                  <th className="py-5 text-table-head uppercase">Excluído por</th>
+                  <th className="py-5 pr-8 text-table-head uppercase">Excluído em</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {lancamentos.length === 0 && !error && (
-            <p className="text-center text-[#8892A6] py-10">
-              {busca
-                ? `Nenhum lançamento excluído encontrado para "${busca}".`
-                : "Nenhum lançamento foi excluído até agora."}
-            </p>
-          )}
-        </div>
-
-        <ControlesPaginacao
-          caminho={CAMINHO}
-          pagina={pagina}
-          totalPaginas={totalPaginas}
-          total={total}
-          busca={busca}
-        />
-      </div>
-    </div>
+              </thead>
+              <tbody>
+                {lancamentos.map((lancamento) => (
+                  <tr key={lancamento.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                    <td className="py-3 pr-4 pl-8">
+                      <div className="flex items-center gap-3">
+                        <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={36} />
+                        <span className="min-w-0 text-[18px] font-bold">{nomeParaExibir(lancamento.membro)}</span>
+                      </div>
+                    </td>
+                    <td className="py-3 pr-4 text-[18px] font-medium">{lancamento.atividade?.nome ?? "—"}</td>
+                    <td className="py-3 pr-4 text-[18px] font-medium">{dataComAno(lancamento.data_execucao)}</td>
+                    <td className={`py-3 pr-4 text-[18px] font-extrabold whitespace-nowrap line-through opacity-70 ${corDosPontos(lancamento.pontos)}`}>
+                      {pontosComSinal(lancamento.pontos)}
+                    </td>
+                    <td className="py-3 pr-4">
+                      <Badge status="excluido" />
+                    </td>
+                    <td className="py-3 pr-4 text-[18px] font-medium">{nomeParaExibir(lancamento.excluidor) || "—"}</td>
+                    <td className="py-3 pr-8 text-[16px] font-medium">{formatarDataHora(lancamento.excluido_em)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <Paginacao
+              className="px-8 py-4"
+              caminho={CAMINHO}
+              parametros={{ busca }}
+              pagina={pagina}
+              totalPaginas={totalPaginas}
+              total={total}
+              rotuloItens="lançamentos"
+            />
+          </>
+        )}
+      </section>
+    </CascaApp>
   )
 }

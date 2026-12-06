@@ -77,7 +77,7 @@ export default async function MaisPage() {
     },
     {
       rotulo: "Lançamento em lote",
-      href: "/lancamentos/novo",
+      href: "/lancamentos/novo?modo=lote",
       icone: IconePlus,
       detalhe: "Vários PETianos",
     },

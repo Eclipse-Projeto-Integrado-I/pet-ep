@@ -16,6 +16,7 @@ export default async function CascaApp({
   acoes,
   topoMobile = "titulo",
   voltarMobile,
+  acaoTituloMobile,
   children,
 }) {
   const supabase = await createClient()
@@ -48,6 +49,7 @@ export default async function CascaApp({
           titulo={tituloMobile ?? titulo}
           descricao={descricao}
           voltar={voltarMobile}
+          acaoTitulo={acaoTituloMobile}
         />
 
         <main className="flex w-full flex-col gap-4 px-4 pt-[50px] pb-[110px] md:max-w-[1565px] md:gap-7 md:pt-11 md:pr-16 md:pb-11 md:pl-[78px]">
