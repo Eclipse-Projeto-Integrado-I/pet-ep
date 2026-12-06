@@ -1,17 +1,15 @@
 "use client"
 
 import { useFormStatus } from "react-dom"
+import Botao from "@/components/ui/botao"
+import { IconeCheck } from "@/components/icones"
 
-export default function BotaoSalvar() {
+export default function BotaoSalvar({ texto = "Salvar alterações" }) {
   const { pending } = useFormStatus()
 
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="w-full rounded-lg bg-[#12192B] text-white font-medium py-2.5 hover:bg-[#1c2740] transition-colors disabled:opacity-60"
-    >
-      {pending ? "Salvando..." : "Salvar alterações"}
-    </button>
+    <Botao type="submit" icone={<IconeCheck tamanho={22} />} disabled={pending} className="w-full md:w-auto">
+      {pending ? "Salvando..." : texto}
+    </Botao>
   )
 }
