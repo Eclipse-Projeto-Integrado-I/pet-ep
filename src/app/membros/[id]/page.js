@@ -51,8 +51,7 @@ export default async function ExtratoDoMembroPage({ params, searchParams }) {
           periodo={periodo}
           paginaPedida={sp?.pagina}
           caminho={caminho}
-          nomeMembro={membro.nome}
-          abaReservada={false}
+          visaoMembro={false}
         />
       </Suspense>
     </CascaApp>

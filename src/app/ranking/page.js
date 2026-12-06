@@ -9,6 +9,7 @@ import EstadoVazio from "@/components/ui/estado-vazio"
 import { IconeChart } from "@/components/icones"
 import { hojeEmFortaleza, numero, primeiroNome, semestreAtivo } from "@/components/formatos"
 import AtualizarRanking from "./atualizar-ranking"
+import { semestresEncerrados } from "../podio/encerrados"
 import FiltroRanking from "./filtro-ranking"
 
 export default async function RankingPage({ searchParams }) {
@@ -28,7 +29,7 @@ export default async function RankingPage({ searchParams }) {
 
   const { data: semestresBusca } = await supabase
     .from("semestres")
-    .select("id, nome, data_inicio, data_fim")
+    .select("id, nome, data_inicio, data_fim, encerrado_em, publicado_em")
     .lte("data_inicio", hoje)
     .order("data_inicio", { ascending: false })
 
@@ -57,10 +58,11 @@ export default async function RankingPage({ searchParams }) {
   if (ehMes) ativo = "mes"
   else if (escolhido.semestre !== padrao) ativo = "anteriores"
 
-  const anteriores = semestres
-    .filter((s) => s.data_fim < hoje)
-    .sort((a, b) => (a.data_fim < b.data_fim ? 1 : -1))
-    .map((s) => ({ valor: String(s.id), rotulo: `Semestre ${s.nome}` }))
+  const { data: perfil } = await supabase.from("perfis").select("papel").eq("id", user.id).single()
+  const anteriores = semestresEncerrados(semestres, hoje, perfil?.papel === "coordenador").map((s) => ({
+    valor: String(s.id),
+    rotulo: `Semestre ${s.nome}`,
+  }))
 
   const rotuloAoVivo = ehMes ? `mês de ${nomeMes}` : `semestre ${escolhido.semestre.nome}`
   const rotuloAoVivoMobile = ehMes ? nomeMes : escolhido.semestre.nome
@@ -115,12 +117,16 @@ export default async function RankingPage({ searchParams }) {
                   <colgroup>
                     <col style={{ width: "56px" }} />
                     <col />
+                    <col className="hidden xl:table-column" style={{ width: "130px" }} />
                     <col style={{ width: "100px" }} />
                   </colgroup>
                   <thead className="bg-pet-destaque-1 text-left">
                     <tr>
                       <th className="py-5 pl-4 whitespace-nowrap text-table-head">#</th>
                       <th className="py-5 pr-4 whitespace-nowrap text-table-head uppercase">Membro</th>
+                      <th className="hidden py-5 pr-4 whitespace-nowrap text-table-head uppercase xl:table-cell">
+                        Conquistas
+                      </th>
                       <th className="py-5 pr-4 text-right whitespace-nowrap text-table-head uppercase">Pontos</th>
                     </tr>
                   </thead>
@@ -139,7 +145,14 @@ export default async function RankingPage({ searchParams }) {
                             </span>
                           </div>
                         </td>
-                        <td className="py-4 pr-4 text-right text-[18px] font-bold whitespace-nowrap">{numero(item.pontos)} pts</td>
+                        <td className="hidden py-4 pr-4 text-[16px] font-medium whitespace-nowrap opacity-75 xl:table-cell">
+                          {item.conquistas > 0
+                            ? `${numero(item.conquistas)} ${Number(item.conquistas) === 1 ? "badge" : "badges"}`
+                            : "—"}
+                        </td>
+                        <td className="py-4 pr-4 text-right text-[18px] font-bold whitespace-nowrap">
+                          {numero(item.pontos)} pts
+                        </td>
                       </tr>
                     ))}
                   </tbody>

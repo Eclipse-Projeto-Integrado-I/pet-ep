@@ -6,7 +6,11 @@ import EstadoVazio from "@/components/ui/estado-vazio"
 import Aviso from "@/components/ui/aviso"
 import Paginacao from "@/components/ui/paginacao"
 import { IconeActivity, IconeAlert, IconePlus, IconeSparkles } from "@/components/icones"
-import { corDosPontos, dataComAno, pontosComSinal } from "@/components/formatos"
+import Badge from "@/components/ui/badge"
+import { corDosPontos, dataComAno, dataCurta, hojeEmFortaleza, pontosComSinal } from "@/components/formatos"
+import AbasExtrato from "./abas-extrato"
+import SolicitarRevisao from "./solicitar-revisao"
+import { categoriaDoLancamento, prazoDeRevisao, textoRestante } from "./revisao"
 
 function plural(quantidade, singular, varios) {
   return `${quantidade} ${quantidade === 1 ? singular : varios}`
@@ -21,13 +25,12 @@ export default async function ConteudoExtrato({
   periodo,
   paginaPedida,
   caminho = "/extrato",
-  nomeMembro,
-  abaReservada = true,
+  visaoMembro = true,
 }) {
   const supabase = await createClient()
   const { inicio, fim, valor, noPeriodo } = periodo
 
-  const [resumo, ranking] = await Promise.all([
+  const [resumo, ranking, solicitacoes] = await Promise.all([
     supabase
       .from("lancamentos")
       .select("pontos")
@@ -36,7 +39,12 @@ export default async function ConteudoExtrato({
       .gte("data_execucao", inicio)
       .lte("data_execucao", fim),
     supabase.rpc("ranking_periodo", { p_inicio: inicio, p_fim: fim }),
+    supabase.from("solicitacoes_ajuste").select("lancamento_id, status").eq("membro_id", userId),
   ])
+
+  const pedidos = solicitacoes.data ?? []
+  const emAnalise = new Set(pedidos.filter((s) => s.status === "pendente").map((s) => s.lancamento_id))
+  const hoje = hojeEmFortaleza()
 
   const todos = resumo.data ?? []
   const total = todos.length
@@ -45,7 +53,7 @@ export default async function ConteudoExtrato({
   const creditos = positivos.reduce((soma, l) => soma + l.pontos, 0)
   const debitos = negativos.reduce((soma, l) => soma + l.pontos, 0)
   const saldo = creditos + debitos
-  const eu = (ranking.data ?? []).find((item) => (nomeMembro ? item.nome === nomeMembro : item.eh_voce))
+  const eu = (ranking.data ?? []).find((item) => item.membro_id === userId)
 
   const totalPaginas = totalDePaginas(total)
   const pagina = Math.min(lerPagina(paginaPedida), totalPaginas)
@@ -64,7 +72,7 @@ export default async function ConteudoExtrato({
 
     const { data, error } = await supabase
       .from("lancamentos")
-      .select("id, pontos, data_execucao, created_at, atividade:atividades ( nome )")
+      .select("id, pontos, data_execucao, created_at, atividade:atividades ( nome, categoria )")
       .eq("membro_id", userId)
       .is("excluido_em", null)
       .gte("data_execucao", inicio)
@@ -74,11 +82,13 @@ export default async function ConteudoExtrato({
       .order("id", { ascending: false })
       .range(de, ate)
 
-    lancamentos = [...(data ?? [])].sort(
-      (a, b) =>
-        String(b.data_execucao).localeCompare(String(a.data_execucao)) ||
-        String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")),
-    )
+    lancamentos = [...(data ?? [])]
+      .sort(
+        (a, b) =>
+          String(b.data_execucao).localeCompare(String(a.data_execucao)) ||
+          String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")),
+      )
+      .map((l) => ({ ...l, prazo: prazoDeRevisao(l.created_at, hoje), emAnalise: emAnalise.has(l.id) }))
     erroLista = error
   }
 
@@ -124,12 +134,13 @@ export default async function ConteudoExtrato({
         />
       </div>
 
-      <div className="flex gap-1 rounded-[14px] bg-pet-branco p-1 text-pet-escuro lg:hidden">
-        <p className="flex flex-1 items-center justify-center rounded-[10px] bg-pet-destaque-1 p-[10px] text-[14px] font-extrabold">
-          Lançamentos ({total})
-        </p>
-        {abaReservada && <div className="flex-1" />}
-      </div>
+      <AbasExtrato
+        variante="mobile"
+        ativa="lancamentos"
+        lancamentos={total}
+        solicitacoes={visaoMembro ? pedidos.length : null}
+        parametros={{ periodo: valor }}
+      />
 
       {total === 0 && !erro && (
         <div className="lg:hidden">
@@ -144,13 +155,34 @@ export default async function ConteudoExtrato({
               key={l.id}
               className="flex items-start gap-[10px] rounded-2xl bg-pet-branco p-[14px] text-pet-escuro shadow-card"
             >
-              <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-                <p className="text-[16px] font-bold">{l.atividade?.nome ?? "—"}</p>
-                <p className="text-[13px] font-medium opacity-65">{dataComAno(l.data_execucao)}</p>
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <div className="flex items-start gap-[10px]">
+                  <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                    <p className="text-[16px] font-bold">{l.atividade?.nome ?? "—"}</p>
+                    <p className="text-[13px] font-medium opacity-65">
+                      {dataComAno(l.data_execucao)} · {categoriaDoLancamento(l)}
+                    </p>
+                  </div>
+                  <p className={`text-[16px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
+                    {pontosComSinal(l.pontos)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Badge status={l.emAnalise ? "pendente" : "confirmado"}>
+                    {l.emAnalise ? "Em análise" : "Confirmado"}
+                  </Badge>
+                  <p className="min-w-0 flex-1 text-[13px] font-medium opacity-70">
+                    {l.emAnalise
+                      ? ""
+                      : l.prazo.aberto
+                        ? `${textoRestante(l.prazo.restantes)} p/ revisar`
+                        : "Prazo encerrado"}
+                  </p>
+                  {visaoMembro && l.prazo.aberto && !l.emAnalise && (
+                    <SolicitarRevisao lancamento={l} prazo={l.prazo} variante="mobile" />
+                  )}
+                </div>
               </div>
-              <p className={`text-[16px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
-                {pontosComSinal(l.pontos)}
-              </p>
             </li>
           ))}
         </ul>
@@ -167,13 +199,12 @@ export default async function ConteudoExtrato({
       />
 
       <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card lg:block">
-        <div className="flex gap-2 px-8 pt-5">
-          <div className="flex flex-col gap-[10px] px-2 pt-1">
-            <p className="text-[19px] font-extrabold">Lançamentos ({total})</p>
-            <div className="h-1 w-full rounded-[2px] bg-pet-destaque-1" />
-          </div>
-        </div>
-        <div className="h-[1.5px] w-full bg-pet-cinza-claro" />
+        <AbasExtrato
+          ativa="lancamentos"
+          lancamentos={total}
+          solicitacoes={visaoMembro ? pedidos.length : null}
+          parametros={{ periodo: valor }}
+        />
 
         {total === 0 && !erro ? (
           <EstadoVazio icone={IconeActivity} titulo="Nenhum lançamento neste período" />
@@ -184,7 +215,11 @@ export default async function ConteudoExtrato({
                 <tr>
                   <th className="py-5 pr-4 pl-8 text-table-head uppercase">Data</th>
                   <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Atividade</th>
-                  <th className="py-5 pr-8 text-table-head uppercase min-w-[90px]">Pontos</th>
+                  <th className="py-5 pr-4 text-table-head uppercase">Categoria</th>
+                  <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
+                  <th className="py-5 pr-4 text-table-head uppercase">Prazo de revisão</th>
+                  <th className="py-5 pr-4 text-table-head uppercase">Status</th>
+                  {visaoMembro && <th className="py-5 pr-8 text-table-head uppercase">Ação</th>}
                 </tr>
               </thead>
               <tbody>
@@ -192,9 +227,38 @@ export default async function ConteudoExtrato({
                   <tr key={l.id} className="border-b-[1.5px] border-pet-cinza-claro">
                     <td className="py-4 pr-4 pl-8 text-[18px] font-medium">{dataComAno(l.data_execucao)}</td>
                     <td className="py-4 pr-4 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
-                    <td className={`py-4 pr-8 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
+                    <td className="py-4 pr-4 text-[18px] font-medium">{categoriaDoLancamento(l)}</td>
+                    <td className={`py-4 pr-4 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
                       {pontosComSinal(l.pontos)}
                     </td>
+                    <td className="py-4 pr-4">
+                      {l.emAnalise ? (
+                        <span className="text-[15px] font-medium opacity-60">Em análise</span>
+                      ) : l.prazo.aberto ? (
+                        <span className="flex flex-col">
+                          <span className="text-[17px] font-bold whitespace-nowrap">
+                            {textoRestante(l.prazo.restantes)}
+                          </span>
+                          <span className="text-[14px] font-medium opacity-60">até {dataCurta(l.prazo.limite)}</span>
+                        </span>
+                      ) : (
+                        <span className="text-[15px] font-medium opacity-60">Prazo encerrado</span>
+                      )}
+                    </td>
+                    <td className="py-4 pr-4">
+                      <Badge status={l.emAnalise ? "pendente" : "confirmado"}>
+                        {l.emAnalise ? "Em análise" : "Confirmado"}
+                      </Badge>
+                    </td>
+                    {visaoMembro && (
+                      <td className="py-4 pr-8">
+                        {l.prazo.aberto && !l.emAnalise ? (
+                          <SolicitarRevisao lancamento={l} prazo={l.prazo} />
+                        ) : (
+                          <span className="opacity-60">—</span>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
