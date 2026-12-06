@@ -1,25 +1,20 @@
-import Link from "next/link"
+import CascaApp from "@/components/navegacao/casca-app"
+import PainelFormulario from "@/components/ui/painel-formulario"
 import { criarSemestre } from "../actions"
 import FormularioSemestre from "../formulario-semestre"
 
 export default async function NovoSemestrePage({ searchParams }) {
-  // No Next 16, searchParams é uma Promise.
   const { erro, nome, data_inicio, data_fim } = await searchParams
 
   return (
-    <div className="min-h-screen bg-white px-8 py-12">
-      <div className="max-w-xl mx-auto">
-        <Link
-          href="/semestres"
-          className="text-sm text-[#8892A6] hover:text-[#12192B] underline underline-offset-2"
-        >
-          ← Voltar para semestres
-        </Link>
-
-        <h1 className="mt-4 mb-8 font-bold text-3xl text-[#12192B]">
-          Novo semestre
-        </h1>
-
+    <CascaApp eyebrow="Configurações" titulo="Semestre letivo" voltarMobile="/semestres">
+      <PainelFormulario
+        eyebrow="Novo cadastro"
+        titulo="Novo semestre"
+        descricao="Cada semestre soma só os lançamentos com data de execução dentro do seu período."
+        voltarPara="/semestres"
+        className="-mx-4 md:mx-auto"
+      >
         <FormularioSemestre
           action={criarSemestre}
           erro={erro}
@@ -30,7 +25,7 @@ export default async function NovoSemestrePage({ searchParams }) {
           }}
           textoBotao="Cadastrar semestre"
         />
-      </div>
-    </div>
+      </PainelFormulario>
+    </CascaApp>
   )
 }
