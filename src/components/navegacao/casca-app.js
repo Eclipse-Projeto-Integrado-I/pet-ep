@@ -38,7 +38,7 @@ export default async function CascaApp({
   const papel = perfil?.papel
 
   return (
-    <div className="flex min-h-screen w-full lg:grid lg:grid-cols-[88px_1fr] xl:grid-cols-[300px_1fr] min-[1600px]:grid-cols-[355px_1fr]">
+    <div className="flex min-h-screen w-full lg:grid lg:grid-cols-[auto_1fr]">
       <Sidebar nome={nome} papel={papel} />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -52,7 +52,7 @@ export default async function CascaApp({
           acaoTitulo={acaoTituloMobile}
         />
 
-        <main className="flex w-full flex-col gap-4 px-4 pt-[50px] pb-[110px] lg:max-w-[1565px] lg:gap-6 lg:px-8 lg:pt-10 lg:pb-10 xl:px-10 min-[1600px]:gap-7 min-[1600px]:pt-11 min-[1600px]:pr-16 min-[1600px]:pb-11 min-[1600px]:pl-[78px]">
+        <main className="flex w-full flex-col gap-4 px-4 pt-[50px] pb-[110px] lg:max-w-[1565px] lg:gap-6 lg:px-8 lg:pt-10 lg:pb-10 xl:px-10 3xl:gap-7 3xl:pt-11 3xl:pr-16 3xl:pb-11 3xl:pl-[78px]">
           <header className="hidden flex-wrap items-center gap-x-6 gap-y-4 lg:flex">
             <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-[6px]">
               {eyebrow && (

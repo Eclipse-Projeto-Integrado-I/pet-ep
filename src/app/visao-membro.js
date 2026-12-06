@@ -119,7 +119,7 @@ export default async function VisaoMembro({ userId, nome }) {
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5 min-[1600px]:gap-[29px]">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5 3xl:gap-[29px]">
         <CardIndicador
           className="hidden lg:block"
           rotulo="Sua pontuação"
@@ -152,7 +152,7 @@ export default async function VisaoMembro({ userId, nome }) {
         </Link>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[924fr_470fr] lg:gap-5 min-[1600px]:gap-[29px]">
+      <div className="lg:grid lg:grid-cols-[924fr_470fr] lg:gap-5 3xl:gap-[29px]">
         <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:rounded-[20px]">
           <header className="hidden items-center gap-4 px-8 py-6 lg:flex">
             <div className="flex flex-1 flex-col gap-1">

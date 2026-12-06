@@ -16,8 +16,8 @@ const ALTURAS = {
 }
 
 const LARGURA = {
-  ranking: "w-24 min-[1600px]:w-40",
-  final: "w-24 lg:w-[180px] min-[1600px]:w-[230px]",
+  ranking: "w-24 3xl:w-40",
+  final: "w-24 lg:w-[180px] 3xl:w-[230px]",
 }
 
 export function juntarNomes(nomes) {

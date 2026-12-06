@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --breakpoint-3xl: 100rem;
   --color-pet-escuro: #0c2b31;
   --color-pet-destaque-1: #17b3c0;
   --color-pet-destaque-1-escuro: #0597a3;

@@ -75,7 +75,7 @@ export default async function MinhasConquistasPage() {
         <EstadoVazio icone={IconeAward} titulo="Nenhuma conquista disponível ainda" />
       ) : (
         <>
-          <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+          <div className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
             <CardIndicador
               rotulo="Conquistadas"
               valor={`${conquistadas.length} de ${conquistas.length}`}
@@ -137,7 +137,7 @@ export default async function MinhasConquistasPage() {
             ))}
           </ul>
 
-          <ul className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+          <ul className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
             {conquistas.map((conquista) => (
               <li key={conquista.id} className="flex flex-col gap-4 rounded-[20px] bg-pet-branco p-6 text-pet-escuro shadow-card">
                 <div className="flex items-center gap-4">

@@ -157,7 +157,7 @@ export default async function PodioPage({ searchParams }) {
                 <div className="min-w-0 flex-1" />
               </div>
 
-              <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+              <div className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
                 <CardIndicador
                   rotulo="Sua colocação final"
                   valor={`${eu.posicao}º lugar`}

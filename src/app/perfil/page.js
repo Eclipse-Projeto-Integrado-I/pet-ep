@@ -122,7 +122,7 @@ export default async function PerfilPage() {
       descricao="Seus dados de acesso e preferências."
       voltarMobile={membro ? undefined : "/mais"}
     >
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[470fr_924fr] lg:items-start lg:gap-5 min-[1600px]:gap-[29px]">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[470fr_924fr] lg:items-start lg:gap-5 3xl:gap-[29px]">
         <section className="flex flex-col items-center gap-3 rounded-2xl bg-pet-branco p-5 text-center text-pet-escuro shadow-card lg:gap-4 lg:rounded-[20px] lg:p-8">
           <div className={`flex w-full items-center gap-4 text-left lg:flex-col lg:text-center ${membro ? "" : "flex-col text-center"}`}>
             <Avatar nome={nome} tamanho={membro ? 72 : 88} className="lg:hidden" />
@@ -143,7 +143,7 @@ export default async function PerfilPage() {
           </div>
         </section>
 
-        <div className="flex flex-col gap-4 lg:gap-5 min-[1600px]:gap-[29px]">
+        <div className="flex flex-col gap-4 lg:gap-5 3xl:gap-[29px]">
           {membro && (
             <>
               <div className="grid grid-cols-3 gap-[10px] lg:hidden">
@@ -159,7 +159,7 @@ export default async function PerfilPage() {
                 ))}
               </div>
 
-              <div className="hidden grid-cols-2 gap-5 min-[1600px]:gap-[29px] lg:grid">
+              <div className="hidden grid-cols-2 gap-5 3xl:gap-[29px] lg:grid">
                 <CardIndicador
                   rotulo="Pontuação"
                   valor={semestre ? `${numero(eu?.pontos ?? 0)} pts` : "—"}

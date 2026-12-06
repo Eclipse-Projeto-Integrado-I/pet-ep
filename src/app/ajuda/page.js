@@ -40,7 +40,7 @@ export default function AjudaPage() {
       descricao="Tudo o que você precisa saber sobre pontos, conquistas e ranking."
       voltarMobile="/perfil"
     >
-      <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-5 min-[1600px]:gap-[29px]">
+      <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-5 3xl:gap-[29px]">
         {PERGUNTAS.map(({ icone: Icone, titulo, tituloMobile, texto, textoMobile }) => (
           <li key={titulo} className="flex flex-col gap-3 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card lg:gap-4 lg:rounded-[20px] lg:p-7">
             <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-4">

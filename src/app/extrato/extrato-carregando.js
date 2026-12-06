@@ -11,7 +11,7 @@ export default function ExtratoCarregando() {
         <Esqueleto className="h-3 w-[220px] rounded-md" />
       </div>
 
-      <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+      <div className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
         <CardEsqueleto />
         <CardEsqueleto />
         <CardEsqueleto />

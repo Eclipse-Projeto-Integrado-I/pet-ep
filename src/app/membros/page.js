@@ -146,7 +146,7 @@ export default async function MembrosPage({ searchParams }) {
         </Botao>
       }
     >
-      <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+      <div className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
         <CardIndicador
           rotulo="Membros ativos"
           valor={numero(ativos)}
@@ -217,8 +217,8 @@ export default async function MembrosPage({ searchParams }) {
                 <thead className="bg-pet-destaque-1 text-left">
                   <tr>
                     <th className="py-5 pr-4 pl-8 text-table-head uppercase min-w-[240px]">Membro</th>
-                    <th className="hidden py-5 pr-4 min-[1600px]:table-cell text-table-head uppercase">Curso</th>
-                    <th className="hidden py-5 pr-4 min-[1600px]:table-cell text-table-head uppercase">Ingresso no PET</th>
+                    <th className="hidden py-5 pr-4 3xl:table-cell text-table-head uppercase">Curso</th>
+                    <th className="hidden py-5 pr-4 3xl:table-cell text-table-head uppercase">Ingresso no PET</th>
                     <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
                     <th className="py-5 pr-4 text-table-head uppercase">Status</th>
                     <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
@@ -241,8 +241,8 @@ export default async function MembrosPage({ searchParams }) {
                             </span>
                           </Link>
                         </td>
-                        <td className="hidden py-4 pr-4 min-[1600px]:table-cell text-[18px] font-medium">{membro.curso ?? "—"}</td>
-                        <td className="hidden py-4 pr-4 min-[1600px]:table-cell text-[18px] font-medium">{dataComAno(membro.data_ingresso)}</td>
+                        <td className="hidden py-4 pr-4 3xl:table-cell text-[18px] font-medium">{membro.curso ?? "—"}</td>
+                        <td className="hidden py-4 pr-4 3xl:table-cell text-[18px] font-medium">{dataComAno(membro.data_ingresso)}</td>
                         <td
                           className={`py-4 pr-4 whitespace-nowrap ${ativo ? "text-[18px] font-bold" : "text-[16px] font-medium opacity-60"}`}
                         >

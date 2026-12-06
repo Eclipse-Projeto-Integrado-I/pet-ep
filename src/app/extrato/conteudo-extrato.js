@@ -103,7 +103,7 @@ export default async function ConteudoExtrato({
         </div>
       </section>
 
-      <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+      <div className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
         <CardIndicador
           rotulo={`Saldo do ${noPeriodo}`}
           valor={pontosSemSinal(saldo)}

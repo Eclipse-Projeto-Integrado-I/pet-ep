@@ -155,12 +155,12 @@ export default async function VisaoCoordenador({ nome }) {
         </Botao>
       </div>
 
-      <div className="hidden grid-cols-3 gap-5 lg:grid min-[1600px]:gap-[29px]">
+      <div className="hidden grid-cols-3 gap-5 lg:grid 3xl:gap-[29px]">
         <CardIndicador rotulo="Membros ativos" valor={numero(totalAtivos)} nota={notaAtivos} icone={IconeUsers} />
         <CardIndicador rotulo="Pontos lançados no mês" valor={numero(totalMes)} nota={notaPontos} icone={IconeActivity} />
       </div>
 
-      <div className="hidden grid-cols-3 gap-5 lg:grid min-[1600px]:gap-[29px]">
+      <div className="hidden grid-cols-3 gap-5 lg:grid 3xl:gap-[29px]">
         {ATALHOS.map((atalho) => {
           const Icone = atalho.icone
           return (
@@ -182,8 +182,8 @@ export default async function VisaoCoordenador({ nome }) {
         })}
       </div>
 
-      <div className="hidden gap-5 lg:grid min-[1600px]:grid-cols-[924fr_470fr] min-[1600px]:gap-[29px]">
-        <div aria-hidden="true" className="hidden min-[1600px]:block" />
+      <div className="hidden gap-5 lg:grid 3xl:grid-cols-[924fr_470fr] 3xl:gap-[29px]">
+        <div aria-hidden="true" className="hidden 3xl:block" />
         {semestre && andamento ? (
           <section className="flex flex-col gap-[14px] rounded-[20px] bg-pet-escuro px-8 py-7 text-pet-branco shadow-card">
             <p className="text-[14px] font-extrabold tracking-[0.12em] text-pet-destaque-1 uppercase">

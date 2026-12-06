@@ -94,7 +94,7 @@ export default async function RankingPage({ searchParams }) {
 
       {erro && <Aviso>Erro ao carregar o ranking: {erro.message}</Aviso>}
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[600fr_794fr] lg:items-start lg:gap-5 min-[1600px]:gap-[29px]">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[600fr_794fr] lg:items-start lg:gap-5 3xl:gap-[29px]">
         <section className="flex flex-col gap-[10px] rounded-2xl bg-pet-branco p-4 shadow-card lg:gap-5 lg:rounded-[20px] lg:px-6 lg:pt-7 lg:pb-0">
           <AtualizarRanking rotulo={rotuloAoVivo} rotuloMobile={rotuloAoVivoMobile} />
           <Podio degraus={degraus} variante="ranking" />

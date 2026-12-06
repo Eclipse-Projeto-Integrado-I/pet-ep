@@ -131,9 +131,9 @@ export default async function SemestresPage({ searchParams }) {
         </Aviso>
       )}
 
-      <div className="flex flex-col gap-4 lg:gap-5 min-[1600px]:grid min-[1600px]:grid-cols-[924fr_470fr] min-[1600px]:items-stretch min-[1600px]:gap-[29px]">
+      <div className="flex flex-col gap-4 lg:gap-5 3xl:grid 3xl:grid-cols-[924fr_470fr] 3xl:items-stretch 3xl:gap-[29px]">
         {atual && (
-          <section className="order-1 flex flex-col gap-4 rounded-2xl bg-pet-escuro p-4 text-pet-branco min-[1600px]:order-2 lg:gap-5 lg:rounded-[20px] lg:p-8">
+          <section className="order-1 flex flex-col gap-4 rounded-2xl bg-pet-escuro p-4 text-pet-branco 3xl:order-2 lg:gap-5 lg:rounded-[20px] lg:p-8">
             <span className="hidden size-14 items-center justify-center rounded-full bg-pet-destaque-2 text-pet-escuro lg:flex">
               <IconeTrophy tamanho={26} />
             </span>
@@ -168,8 +168,8 @@ export default async function SemestresPage({ searchParams }) {
         <form
           id={FORMULARIO}
           action={atual ? editarSemestre.bind(null, atual.id) : criarSemestre}
-          className={`order-2 flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card min-[1600px]:order-1 lg:gap-5 lg:rounded-[20px] lg:p-8 ${
-            atual ? "" : "min-[1600px]:col-span-2"
+          className={`order-2 flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card 3xl:order-1 lg:gap-5 lg:rounded-[20px] lg:p-8 ${
+            atual ? "" : "3xl:col-span-2"
           }`}
         >
           <h2 className="hidden text-[26px] font-bold lg:block">
@@ -259,7 +259,7 @@ export default async function SemestresPage({ searchParams }) {
               <thead className="bg-pet-destaque-1 text-left">
                 <tr>
                   <th className="py-5 pr-4 pl-8 text-table-head uppercase">Semestre</th>
-                  <th className="hidden py-5 pr-4 min-[1600px]:table-cell text-table-head uppercase">Período</th>
+                  <th className="hidden py-5 pr-4 3xl:table-cell text-table-head uppercase">Período</th>
                   <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Campeão</th>
                   <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Status</th>
@@ -273,7 +273,7 @@ export default async function SemestresPage({ searchParams }) {
                   return (
                     <tr key={s.id} className="border-b-[1.5px] border-pet-cinza-claro">
                       <td className="py-3 pr-4 pl-8 text-[18px] font-bold">{s.nome}</td>
-                      <td className="hidden py-3 pr-4 min-[1600px]:table-cell text-[18px] font-medium">{periodoCurto(s.data_inicio, s.data_fim)}</td>
+                      <td className="hidden py-3 pr-4 3xl:table-cell text-[18px] font-medium">{periodoCurto(s.data_inicio, s.data_fim)}</td>
                       <td className="py-3 pr-4">
                         {campeao ? (
                           <div className="flex items-center gap-3">

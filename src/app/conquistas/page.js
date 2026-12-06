@@ -76,7 +76,7 @@ export default async function ConquistasPage({ searchParams }) {
       {erroDeAcao && <Aviso>{erroDeAcao}</Aviso>}
       {error && <Aviso>Erro ao carregar as conquistas: {error.message}</Aviso>}
 
-      <div className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+      <div className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
         <CardIndicador rotulo="Badges ativos" valor={numero(ativas.length)} icone={IconeAward} />
         <CardIndicador rotulo="Conquistas desbloqueadas" valor={numero(desbloqueios)} icone={IconeTrophy} />
         {maisComum && conquistaram[maisComum.id] > 0 ? (
@@ -144,7 +144,7 @@ export default async function ConquistasPage({ searchParams }) {
             O botão liga e desliga a concessão automática do badge.
           </p>
 
-          <ul className="hidden grid-cols-3 gap-5 min-[1600px]:gap-[29px] lg:grid">
+          <ul className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
             {conquistas.map((conquista) => {
               const ativa = conquista.status === "ativa"
               return (

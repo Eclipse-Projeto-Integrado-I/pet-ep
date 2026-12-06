@@ -30,7 +30,7 @@ export default function Sidebar({ nome, papel }) {
         </Link>
       </aside>
 
-      <aside className="sticky top-0 hidden h-screen w-[300px] flex-col bg-pet-escuro px-8 pt-11 pb-8 text-pet-branco shadow-[0_0_4.3px_rgba(0,0,0,0.3)] xl:flex min-[1600px]:w-[355px]">
+      <aside className="sticky top-0 hidden h-screen w-[300px] flex-col bg-pet-escuro px-8 pt-11 pb-8 text-pet-branco shadow-[0_0_4.3px_rgba(0,0,0,0.3)] xl:flex 3xl:w-[355px]">
         <Image src="/logo/logo-pet-producao.svg" alt="PET Produção" width={220} height={60} priority unoptimized />
 
         <div className="mt-10 flex w-full items-center gap-[10px] rounded-xl bg-pet-branco/8 px-4 py-[10px]">
