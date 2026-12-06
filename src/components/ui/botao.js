@@ -13,6 +13,7 @@ export default function Botao({
   icone: Icone = null,
   href,
   larguraTotal = false,
+  pequeno = false,
   disabled = false,
   type = "button",
   className = "",
@@ -22,8 +23,8 @@ export default function Botao({
   const visual = disabled ? "desabilitado" : variante
 
   const classes = [
-    "inline-flex items-center justify-center gap-[10px] rounded-full px-8",
-    "py-[14px] text-[17px] md:py-4 md:text-[20px] font-bold whitespace-nowrap",
+    "inline-flex items-center justify-center gap-[10px] rounded-full font-bold whitespace-nowrap",
+    pequeno ? "px-[18px] py-[9px] text-[16px]" : "px-8 py-[14px] text-[17px] md:py-4 md:text-[20px]",
     VARIANTES[visual],
     disabled ? "" : HOVER,
     FOCO,
