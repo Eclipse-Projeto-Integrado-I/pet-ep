@@ -1,10 +1,5 @@
 import { IconeAlert } from "@/components/icones"
 
-// Aviso dentro de modais e formulários (camada "Aviso" do Figma).
-//   tipo="erro"   → fundo vermelho translúcido (ex.: "Corrija os 2 campos…")
-//   tipo="alerta" → fundo amarelo translúcido (ex.: aviso de auditoria)
-// Desktop: ícone 24, texto 17. Mobile: ícone 20, texto 14.
-
 const FUNDOS = {
   erro: "bg-pet-erro/16 md:bg-pet-erro/12",
   alerta: "bg-pet-destaque-2/35",

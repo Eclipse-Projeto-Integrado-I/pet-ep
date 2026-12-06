@@ -1,13 +1,3 @@
-// Badge de status do Figma (componente "Badge de status"): ponto + texto.
-//
-// Exemplos:
-//   <Badge status="ativo" />                 → "Ativo"
-//   <Badge status="inativo" />               → "Inativo"
-//   <Badge status="excluido" />              → "Excluído" (cinza, §0.3 do handoff)
-//   <Badge status="pendente">Em análise</Badge>   (texto próprio)
-//
-// "confirmado" usa a variante "Publicado" do Figma (exibida como "Confirmado").
-
 const ESTILOS = {
   pendente: { fundo: "bg-pet-destaque-2/40", ponto: "bg-pet-escuro", texto: "Pendente" },
   aprovada: { fundo: "bg-pet-sucesso/16", ponto: "bg-pet-sucesso", texto: "Aprovada" },

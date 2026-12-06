@@ -5,8 +5,6 @@ import { usePathname } from "next/navigation"
 import { MENU_COORDENADOR, MENU_MEMBRO, estaAtivo } from "./itens-menu"
 import { FOCO } from "@/components/ui/estados-interacao"
 
-// Lista de itens da sidebar (componente "Item de navegação" 151:60).
-// É Client Component só para saber a URL atual e marcar o item ativo.
 export default function MenuSidebar({ papel }) {
   const caminho = usePathname()
   const itens = papel === "coordenador" ? MENU_COORDENADOR : MENU_MEMBRO

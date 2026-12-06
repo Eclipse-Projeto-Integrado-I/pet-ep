@@ -1,19 +1,6 @@
 import Link from "next/link"
 import { FOCO, HOVER } from "./estados-interacao"
 
-// Botão do Figma (componente "Botão"): Primário, Secundário, Perigo e
-// Desabilitado. Formato pill; desktop 20px, mobile 17px.
-//
-// Exemplos:
-//   <Botao icone={IconePlus}>Novo membro</Botao>
-//   <Botao variante="secundario" href="/membros">Cancelar</Botao>
-//   <Botao variante="perigo" type="submit">Excluir</Botao>
-//   <Botao disabled>Salvar</Botao>          (fica com o visual "Desabilitado")
-//   <Botao larguraTotal>…</Botao>           (ocupa toda a largura, como no mobile)
-//
-// Com `href` vira um link (next/link); sem `href`, um <button>.
-// Qualquer outra prop (type, name, value, onClick…) é repassada sem mudança.
-
 const VARIANTES = {
   primario: "bg-pet-destaque-2 text-pet-escuro",
   secundario: "border-2 border-pet-destaque-1 bg-pet-branco text-pet-escuro",
@@ -44,9 +31,6 @@ export default function Botao({
     className,
   ].join(" ")
 
-  // O ícone pode vir como componente (icone={IconePlus}) ou já desenhado
-  // (icone={<IconePlus tamanho={22} />}). A segunda forma é a única que
-  // funciona quando o ícone passa de um Server Component para um Client Component.
   const iconeDesenhado = typeof Icone === "function" ? <Icone tamanho={22} /> : Icone
 
   const conteudo = (

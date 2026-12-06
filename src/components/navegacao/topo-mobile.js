@@ -3,13 +3,6 @@ import Link from "next/link"
 import Avatar from "@/components/ui/avatar"
 import { FOCO } from "@/components/ui/estados-interacao"
 
-// Topo do mobile (camada "Topo" das telas mobile). Só aparece abaixo de 768px.
-//
-// Duas variantes do Figma:
-//   "titulo"   → logo 104px + título da página (ex.: "Mais opções"), cantos retos
-//   "saudacao" → logo 130px + eyebrow, título grande e frase (ex.: Início),
-//                cantos de baixo arredondados
-// O sino de notificações fica escondido até haver back-end (§0.13).
 export default function TopoMobile({ nome, variante = "titulo", eyebrow, titulo, descricao }) {
   const saudacao = variante === "saudacao"
 

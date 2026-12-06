@@ -5,8 +5,6 @@ import { usePathname } from "next/navigation"
 import { ABAS_COORDENADOR, ABAS_MEMBRO, estaAtivo } from "./itens-menu"
 import { FOCO } from "@/components/ui/estados-interacao"
 
-// Barra de abas do mobile (componente "Mobile / Barra de abas" 162:3003).
-// Fixa no rodapé; só aparece abaixo de 768px.
 export default function BarraAbas({ papel }) {
   const caminho = usePathname()
   const abas = papel === "coordenador" ? ABAS_COORDENADOR : ABAS_MEMBRO

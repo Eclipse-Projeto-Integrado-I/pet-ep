@@ -1,16 +1,7 @@
-// Estado "carregando" do Figma: blocos cinza-claro no lugar do conteúdo.
-// (O Figma não tem animação, então os blocos são estáticos.)
-//
-// Exemplos:
-//   <Esqueleto className="h-4 w-60" />   → um bloco solto
-//   <CardEsqueleto />                    → card indicador carregando
-
 export function Esqueleto({ className = "" }) {
   return <div aria-hidden="true" className={`rounded-[10px] bg-pet-cinza-claro ${className}`} />
 }
 
-// Card indicador carregando.
-// Desktop: 180×22, 220×52, 240×16. Mobile: 120×14, 180×36, 220×12.
 export function CardEsqueleto({ className = "" }) {
   return (
     <div

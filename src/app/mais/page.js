@@ -16,9 +16,6 @@ import {
   IconeUsers,
 } from "@/components/icones"
 
-// "Mais opções" do coordenador no mobile (Figma: "Mobile — Coordenador: Mais", 168:3758).
-// Só leituras com consultas que já existem no projeto (handoff §0.10).
-// O item "Notificações" fica escondido até haver back-end (§0.13).
 export default async function MaisPage() {
   const supabase = await createClient()
   const {
@@ -35,12 +32,10 @@ export default async function MaisPage() {
     .eq("id", user.id)
     .single()
 
-  // A tela é só do coordenador (no Figma ela só existe para ele).
   if (perfil?.papel !== "coordenador") {
     redirect("/")
   }
 
-  // "Hoje" no fuso de Fortaleza, como no /ranking.
   const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Fortaleza" })
 
   const [membros, atividades, conquistas, semestres] = await Promise.all([
@@ -57,7 +52,6 @@ export default async function MaisPage() {
       .from("conquistas")
       .select("id", { count: "exact", head: true })
       .eq("status", "ativa"),
-    // Semestre em andamento: mesma regra do /ranking.
     supabase
       .from("semestres")
       .select("id, nome, data_inicio, data_fim")
@@ -67,7 +61,6 @@ export default async function MaisPage() {
 
   const semestreAtual = (semestres.data ?? []).find((s) => s.data_fim >= hoje)
 
-  // Se uma contagem falhar, o número simplesmente não aparece.
   const itens = [
     {
       rotulo: "Membros",
@@ -105,7 +98,6 @@ export default async function MaisPage() {
 
   return (
     <CascaApp titulo="Mais opções">
-      {/* Perfil */}
       <Link
         href="/perfil"
         className={`flex items-center gap-3 rounded-2xl bg-pet-branco p-[14px] text-pet-escuro shadow-card ${FOCO}`}
@@ -120,7 +112,6 @@ export default async function MaisPage() {
 
       <h2 className="text-[18px] font-bold">Gestão</h2>
 
-      {/* Menu */}
       <nav aria-label="Gestão" className="flex flex-col overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card">
         {itens.map((item) => {
           const Icone = item.icone
@@ -141,7 +132,6 @@ export default async function MaisPage() {
         })}
       </nav>
 
-      {/* Sair */}
       <form action={logout}>
         <button
           type="submit"
