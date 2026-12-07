@@ -181,10 +181,10 @@ export default async function MinhasSolicitacoesPage({ searchParams }) {
               <thead className="bg-pet-destaque-1 text-left">
                 <tr>
                   <th className="py-5 pr-4 pl-8 text-table-head uppercase">Pedido em</th>
-                  <th className="min-w-[240px] py-5 pr-4 text-table-head uppercase">Lançamento contestado</th>
+                  <th className="min-w-[200px] py-5 pr-4 text-table-head uppercase 3xl:min-w-[240px]">Lançamento contestado</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Pontos</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Status</th>
-                  <th className="min-w-[240px] py-5 pr-8 text-table-head uppercase">Resposta da coordenação</th>
+                  <th className="min-w-[200px] py-5 pr-8 text-table-head uppercase 3xl:min-w-[240px]">Resposta da coordenação</th>
                 </tr>
               </thead>
               <tbody>

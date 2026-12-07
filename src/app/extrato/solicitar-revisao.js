@@ -31,7 +31,16 @@ export default function SolicitarRevisao({ lancamento, prazo, variante = "deskto
     <form action={solicitarAjuste}>
       <input type="hidden" name="lancamento" value={lancamento.id} />
       <ModalConfirmacao
-        gatilho={mobile ? "Revisar" : "Solicitar revisão"}
+        gatilho={
+          mobile ? (
+            "Revisar"
+          ) : (
+            <>
+              <span className="3xl:hidden">Revisar</span>
+              <span className="hidden 3xl:inline">Solicitar revisão</span>
+            </>
+          )
+        }
         rotuloGatilho={`Solicitar revisão de ${atividade}`}
         classeGatilho={`rounded-full border-[1.5px] border-pet-destaque-1 bg-pet-branco font-bold text-pet-escuro whitespace-nowrap ${
           mobile ? "px-4 py-2 text-[15px]" : "px-[14px] py-[6px] text-[15px]"

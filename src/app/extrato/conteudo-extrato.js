@@ -216,8 +216,8 @@ export default async function ConteudoExtrato({
               <thead className="bg-pet-destaque-1 text-left">
                 <tr>
                   <th className="py-5 pr-4 pl-8 text-table-head uppercase">Data</th>
-                  <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Atividade</th>
-                  <th className="hidden py-5 pr-4 text-table-head uppercase xl:table-cell">Categoria</th>
+                  <th className="min-w-[180px] py-5 pr-4 text-table-head uppercase 3xl:min-w-[240px]">Atividade</th>
+                  <th className="hidden py-5 pr-4 text-table-head uppercase 3xl:table-cell">Categoria</th>
                   <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Prazo de revisão</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Status</th>
@@ -234,7 +234,7 @@ export default async function ConteudoExtrato({
                       {dataComAno(l.data_execucao)}
                     </td>
                     <td className="py-4 pr-4 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
-                    <td className="hidden py-4 pr-4 text-[18px] font-medium xl:table-cell">
+                    <td className="hidden py-4 pr-4 text-[18px] font-medium 3xl:table-cell">
                       {categoriaDoLancamento(l)}
                     </td>
                     <td className={`py-4 pr-4 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
