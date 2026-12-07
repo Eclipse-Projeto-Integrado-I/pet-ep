@@ -217,7 +217,7 @@ export default async function ConteudoExtrato({
                 <tr>
                   <th className="py-5 pr-4 pl-8 text-table-head uppercase">Data</th>
                   <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Atividade</th>
-                  <th className="py-5 pr-4 text-table-head uppercase">Categoria</th>
+                  <th className="hidden py-5 pr-4 text-table-head uppercase xl:table-cell">Categoria</th>
                   <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Prazo de revisão</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Status</th>
@@ -230,9 +230,13 @@ export default async function ConteudoExtrato({
                     key={l.id}
                     className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro"
                   >
-                    <td className="py-4 pr-4 pl-8 text-[18px] font-medium">{dataComAno(l.data_execucao)}</td>
+                    <td className="py-4 pr-4 pl-8 text-[18px] font-medium whitespace-nowrap">
+                      {dataComAno(l.data_execucao)}
+                    </td>
                     <td className="py-4 pr-4 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
-                    <td className="py-4 pr-4 text-[18px] font-medium">{categoriaDoLancamento(l)}</td>
+                    <td className="hidden py-4 pr-4 text-[18px] font-medium xl:table-cell">
+                      {categoriaDoLancamento(l)}
+                    </td>
                     <td className={`py-4 pr-4 text-[18px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
                       {pontosComSinal(l.pontos)}
                     </td>

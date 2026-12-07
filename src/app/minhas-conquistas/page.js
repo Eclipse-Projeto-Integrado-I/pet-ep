@@ -142,7 +142,7 @@ export default async function MinhasConquistasPage() {
             ))}
           </ul>
 
-          <ul className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
+          <ul className="hidden grid-cols-2 gap-5 3xl:gap-[29px] lg:grid xl:grid-cols-3">
             {conquistas.map((conquista) => (
               <li
                 key={conquista.id}
@@ -158,7 +158,7 @@ export default async function MinhasConquistasPage() {
                   </div>
                 </div>
                 {conquista.conquistada ? (
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Badge status="ativo">Conquistada</Badge>
                     {conquista.conquistado_em && (
                       <span className="text-[15px] font-medium opacity-70">

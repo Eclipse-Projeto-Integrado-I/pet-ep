@@ -64,7 +64,6 @@ export default async function RankingPage({ searchParams }) {
     rotulo: `Semestre ${s.nome}`,
   }))
 
-
   const { data, error: erro } = await supabase.rpc("ranking_periodo", {
     p_inicio: inicio,
     p_fim: fim,
@@ -122,9 +121,7 @@ export default async function RankingPage({ searchParams }) {
                     <tr>
                       <th className="py-5 pl-4 whitespace-nowrap text-table-head">#</th>
                       <th className="py-5 pr-4 whitespace-nowrap text-table-head uppercase">Membro</th>
-                      <th className="hidden py-5 pr-4 whitespace-nowrap text-table-head uppercase xl:table-cell">
-                        Badges no período
-                      </th>
+                      <th className="hidden py-5 pr-4 text-table-head uppercase xl:table-cell">Badges no período</th>
                       <th className="py-5 pr-4 text-right whitespace-nowrap text-table-head uppercase">Pontos</th>
                     </tr>
                   </thead>

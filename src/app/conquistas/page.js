@@ -170,7 +170,7 @@ export default async function ConquistasPage({ searchParams }) {
             O botão liga e desliga a concessão automática do badge.
           </p>
 
-          <ul className="hidden grid-cols-3 gap-5 3xl:gap-[29px] lg:grid">
+          <ul className="hidden grid-cols-2 gap-5 3xl:gap-[29px] lg:grid xl:grid-cols-3">
             {conquistas.map((conquista) => {
               const ativa = conquista.status === "ativa"
               return (

@@ -173,7 +173,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_600px] lg:gap-6 lg:px-8 lg:pt-1 lg:pb-8">
+        <div className="flex flex-col gap-4 lg:gap-6 lg:px-8 lg:pt-1 lg:pb-8 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)] 3xl:grid-cols-[minmax(0,1fr)_600px]">
           <div className="order-2 flex flex-col gap-4 lg:order-1">
             <div className="flex items-center gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">

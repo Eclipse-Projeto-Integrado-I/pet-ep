@@ -252,18 +252,23 @@ export default async function SolicitacoesPage({ searchParams }) {
                   <th className="py-5 pr-4 text-table-head uppercase">Lançamento</th>
                   <th className="min-w-[240px] py-5 pr-4 text-table-head uppercase">Motivo</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Pontos</th>
-                  <th className="py-5 pr-4 text-table-head uppercase">Enviada</th>
+                  <th className="hidden py-5 pr-4 text-table-head uppercase xl:table-cell">Enviada</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Status</th>
                   <th className="py-5 pr-8 text-table-head uppercase">Decisão</th>
                 </tr>
               </thead>
               <tbody>
                 {visiveis.map((s) => (
-                  <tr key={s.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
+                  <tr
+                    key={s.id}
+                    className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro"
+                  >
                     <td className="py-4 pr-4 pl-8">
                       <div className="flex items-center gap-3">
-                        <Avatar nome={s.membro} tamanho={36} />
-                        <span className="text-[17px] font-bold">{s.membro}</span>
+                        <span className="hidden xl:block">
+                          <Avatar nome={s.membro} tamanho={36} />
+                        </span>
+                        <span className="text-[17px] font-bold whitespace-nowrap">{s.membro}</span>
                       </div>
                     </td>
                     <td className="py-4 pr-4">
@@ -276,7 +281,7 @@ export default async function SolicitacoesPage({ searchParams }) {
                     </td>
                     <td className="py-4 pr-4 text-[16px] font-medium">{s.motivo}</td>
                     <td className="py-4 pr-4 text-[17px] font-extrabold whitespace-nowrap">{textoPontos(s)}</td>
-                    <td className="py-4 pr-4 text-[16px] font-medium whitespace-nowrap">
+                    <td className="hidden py-4 pr-4 text-[16px] font-medium whitespace-nowrap xl:table-cell">
                       {quandoFoi(s.created_at, hoje)}
                     </td>
                     <td className="py-4 pr-4">

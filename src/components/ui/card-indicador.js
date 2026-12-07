@@ -21,17 +21,17 @@ export default function CardIndicador({
         <p className="text-[20px] font-extrabold">{valor}</p>
       </div>
 
-      <div className="hidden flex-col gap-[18px] p-8 lg:flex">
-        <div className="flex items-center">
-          <p className="flex-1 text-[24px] font-medium">{rotulo}</p>
+      <div className="hidden flex-col gap-3 p-6 lg:flex 3xl:gap-[18px] 3xl:p-8">
+        <div className="flex items-start gap-3">
+          <p className="min-w-0 flex-1 text-[20px] leading-tight font-medium 3xl:text-[24px]">{rotulo}</p>
           {Icone && (
-            <span className="flex size-[52px] items-center justify-center rounded-full bg-pet-destaque-1/20">
-              <Icone tamanho={26} />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-pet-destaque-1/20 3xl:size-[52px]">
+              <Icone tamanho={24} />
             </span>
           )}
         </div>
-        <p className="text-display">{valor}</p>
-        {nota && <p className="text-[18px] font-medium opacity-70">{nota}</p>}
+        <p className="text-[44px] leading-tight font-extrabold whitespace-nowrap 3xl:text-display">{valor}</p>
+        {nota && <p className="text-[16px] font-medium opacity-70 3xl:text-[18px]">{nota}</p>}
       </div>
     </div>
   )
