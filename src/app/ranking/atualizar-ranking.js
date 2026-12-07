@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 
-export default function AtualizarRanking({ rotulo, rotuloMobile }) {
+export default function AtualizarRanking() {
   const router = useRouter()
   const [estado, setEstado] = useState("conectando")
   const temporizador = useRef(null)
@@ -50,28 +50,12 @@ export default function AtualizarRanking({ rotulo, rotuloMobile }) {
     }
   }, [router])
 
-  const cores = {
-    conectando: "bg-pet-cinza-escuro",
-    ativo: "bg-pet-sucesso",
-    erro: "bg-pet-erro",
-  }
-
-  const textos = {
-    conectando: "Conectando…",
-    erro: "Atualização automática indisponível. Recarregue a página.",
-  }
+  if (estado !== "erro") return null
 
   return (
-    <p role="status" className="flex items-center gap-[6px] text-[12px] font-extrabold text-pet-escuro/70 lg:gap-2 lg:text-[14px]">
-      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full lg:size-[10px] ${cores[estado]}`} />
-      {estado === "ativo" ? (
-        <>
-          <span className="lg:hidden">AO VIVO · {rotuloMobile ?? rotulo}</span>
-          <span className="hidden lg:inline">AO VIVO · {rotulo}</span>
-        </>
-      ) : (
-        textos[estado]
-      )}
+    <p role="alert" className="flex items-center gap-[6px] text-[12px] font-extrabold text-pet-escuro/80 lg:gap-2 lg:text-[14px]">
+      <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-pet-erro lg:size-[10px]" />
+      Atualização automática indisponível. Recarregue a página.
     </p>
   )
 }

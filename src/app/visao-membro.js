@@ -107,7 +107,7 @@ export default async function VisaoMembro({ userId, nome }) {
           {eu && <Badge status="confirmado">{eu.posicao}º no ranking</Badge>}
         </div>
         <p className="text-display-m">{semestre ? `${pontosSemestre} pts` : "—"}</p>
-        {!semestre && <p className="text-[13px] font-medium opacity-65">Sem semestre ativo</p>}
+        {!semestre && <p className="text-[13px] font-medium opacity-70">Sem semestre ativo</p>}
         {proxima && (
           <>
             <div className="flex text-[13px]">
@@ -115,7 +115,7 @@ export default async function VisaoMembro({ userId, nome }) {
               <p className="font-extrabold">{progresso}%</p>
             </div>
             <div className="h-[10px] w-full overflow-hidden rounded-[5px] bg-pet-cinza-claro">
-              <div className="h-full rounded-[5px] bg-pet-destaque-2" style={{ width: `${progresso}%` }} />
+              <div className="barra-animada h-full rounded-[5px] bg-pet-destaque-2" style={{ width: `${progresso}%` }} />
             </div>
           </>
         )}
@@ -162,7 +162,7 @@ export default async function VisaoMembro({ userId, nome }) {
         <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:rounded-[20px]">
           <header className="hidden items-center gap-4 px-8 py-6 lg:flex">
             <div className="flex flex-1 flex-col gap-1">
-              <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Histórico</p>
+              <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-70">Histórico</p>
               <h2 className="text-[26px] font-bold">Últimos lançamentos</h2>
             </div>
             <Botao variante="secundario" pequeno href="/extrato">
@@ -186,7 +186,7 @@ export default async function VisaoMembro({ userId, nome }) {
                   </thead>
                   <tbody>
                     {lancamentos.map((l) => (
-                      <tr key={l.id} className="border-b-[1.5px] border-pet-cinza-claro last:border-b-0">
+                      <tr key={l.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro last:border-b-0">
                         <td className="py-4 pr-4 pl-8 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
                         <td className="py-4 pr-4 text-[18px] font-medium">{dataComAno(l.data_execucao)}</td>
                         <td
@@ -209,7 +209,7 @@ export default async function VisaoMembro({ userId, nome }) {
                   >
                     <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                       <p className="text-[15px] font-bold">{l.atividade?.nome ?? "—"}</p>
-                      <p className="text-[13px] font-medium opacity-65">{dataCurta(l.data_execucao)}</p>
+                      <p className="text-[13px] font-medium opacity-70">{dataCurta(l.data_execucao)}</p>
                     </div>
                     <p className={`text-[15px] font-extrabold whitespace-nowrap ${corDosPontos(l.pontos)}`}>
                       {pontosComSinal(l.pontos)}
@@ -235,7 +235,7 @@ export default async function VisaoMembro({ userId, nome }) {
             <p className="text-[26px] font-bold">{proxima.nome}</p>
             <p className="text-[17px] font-medium opacity-80">Alcance {proxima.pontos_meta} pts.</p>
             <div className="h-3 w-full overflow-hidden rounded-[6px] bg-pet-branco/15">
-              <div className="h-full rounded-[6px] bg-pet-destaque-2" style={{ width: `${progresso}%` }} />
+              <div className="barra-animada h-full rounded-[6px] bg-pet-destaque-2" style={{ width: `${progresso}%` }} />
             </div>
             <div className="flex text-[15px]">
               <p className="flex-1 font-semibold opacity-80">

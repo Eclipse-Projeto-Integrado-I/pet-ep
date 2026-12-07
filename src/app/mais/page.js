@@ -99,7 +99,7 @@ export default async function MaisPage() {
         <Avatar nome={nome} />
         <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
           <span className="truncate text-[16px] font-bold">{nome}</span>
-          <span className="truncate text-[13px] font-medium opacity-65">{rotuloPapel(perfil?.papel)}</span>
+          <span className="truncate text-[13px] font-medium opacity-70">{rotuloPapel(perfil?.papel)}</span>
         </span>
         <IconeChevron tamanho={20} />
       </Link>
@@ -121,7 +121,7 @@ export default async function MaisPage() {
               <Icone tamanho={22} />
               <span className="flex-1 text-[15px] font-semibold">{item.rotulo}</span>
               {item.detalhe && (
-                <span className="text-[13px] font-medium whitespace-nowrap opacity-60">{item.detalhe}</span>
+                <span className="text-[13px] font-medium whitespace-nowrap opacity-70">{item.detalhe}</span>
               )}
               <IconeChevron tamanho={18} />
             </Link>

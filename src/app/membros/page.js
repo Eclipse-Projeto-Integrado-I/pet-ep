@@ -190,7 +190,7 @@ export default async function MembrosPage({ searchParams }) {
               </li>
             ))}
           </ul>
-          <p className="text-center text-[13px] font-medium opacity-65 lg:hidden">
+          <p className="text-center text-[13px] font-medium opacity-70 lg:hidden">
             Toque em um membro para editar, desativar ou reativar.
           </p>
           <Paginacao
@@ -217,7 +217,6 @@ export default async function MembrosPage({ searchParams }) {
                 <thead className="bg-pet-destaque-1 text-left">
                   <tr>
                     <th className="py-5 pr-4 pl-8 text-table-head uppercase min-w-[240px]">Membro</th>
-                    <th className="hidden py-5 pr-4 3xl:table-cell text-table-head uppercase">Curso</th>
                     <th className="hidden py-5 pr-4 3xl:table-cell text-table-head uppercase">Ingresso no PET</th>
                     <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
                     <th className="py-5 pr-4 text-table-head uppercase">Status</th>
@@ -228,7 +227,7 @@ export default async function MembrosPage({ searchParams }) {
                   {membros.map((membro) => {
                     const ativo = membro.status === "ativo"
                     return (
-                      <tr key={membro.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                      <tr key={membro.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
                         <td className="py-4 pr-4 pl-8">
                           <Link
                             href={`/membros/${membro.id}`}
@@ -237,14 +236,13 @@ export default async function MembrosPage({ searchParams }) {
                             <Avatar nome={membro.nome} tamanho={40} />
                             <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                               <span className="text-[18px] font-bold">{membro.nome}</span>
-                              <span className="truncate text-[15px] font-medium opacity-65">{membro.email}</span>
+                              <span className="truncate text-[15px] font-medium opacity-70">{membro.email}</span>
                             </span>
                           </Link>
                         </td>
-                        <td className="hidden py-4 pr-4 3xl:table-cell text-[18px] font-medium">{membro.curso ?? "—"}</td>
                         <td className="hidden py-4 pr-4 3xl:table-cell text-[18px] font-medium">{dataComAno(membro.data_ingresso)}</td>
                         <td
-                          className={`py-4 pr-4 whitespace-nowrap ${ativo ? "text-[18px] font-bold" : "text-[16px] font-medium opacity-60"}`}
+                          className={`py-4 pr-4 whitespace-nowrap ${ativo ? "text-[18px] font-bold" : "text-[16px] font-medium opacity-70"}`}
                         >
                           {pontosDe(membro)}
                         </td>
@@ -256,6 +254,7 @@ export default async function MembrosPage({ searchParams }) {
                             <Link
                               href={`/membros/${membro.id}/editar`}
                               aria-label={`Editar ${membro.nome}`}
+                              title="Editar"
                               className={`flex size-11 items-center justify-center rounded-xl bg-pet-destaque-1/15 ${HOVER} ${FOCO}`}
                             >
                               <IconeEdit tamanho={22} />
@@ -265,9 +264,14 @@ export default async function MembrosPage({ searchParams }) {
                               <input type="hidden" name="statusAtual" value={membro.status} />
                               {ativo ? (
                                 <ModalConfirmacao
-                                  gatilho={<IconeTrash tamanho={22} />}
+                                  gatilho={
+                                    <>
+                                      <IconeTrash tamanho={20} />
+                                      Desativar
+                                    </>
+                                  }
                                   rotuloGatilho={`Desativar ${membro.nome}`}
-                                  classeGatilho={`flex size-11 items-center justify-center rounded-xl bg-pet-erro/15 text-pet-erro ${HOVER}`}
+                                  classeGatilho={`flex h-11 items-center gap-2 rounded-xl bg-pet-erro/15 px-3 text-[15px] font-bold text-pet-erro ${HOVER}`}
                                   eyebrow="Confirmar ação"
                                   titulo={`Desativar ${membro.nome}?`}
                                   descricao="Ele deixará de pontuar e de aparecer no ranking do semestre. Todo o histórico de pontos será mantido e o membro poderá ser reativado."
@@ -280,9 +284,14 @@ export default async function MembrosPage({ searchParams }) {
                                 />
                               ) : (
                                 <ModalConfirmacao
-                                  gatilho={<IconeCheck tamanho={22} />}
+                                  gatilho={
+                                    <>
+                                      <IconeCheck tamanho={20} />
+                                      Reativar
+                                    </>
+                                  }
                                   rotuloGatilho={`Reativar ${membro.nome}`}
-                                  classeGatilho={`flex size-11 items-center justify-center rounded-xl bg-pet-sucesso/15 text-pet-sucesso ${HOVER}`}
+                                  classeGatilho={`flex h-11 items-center gap-2 rounded-xl bg-pet-sucesso/15 px-3 text-[15px] font-bold text-pet-sucesso ${HOVER}`}
                                   eyebrow="Confirmar ação"
                                   titulo={`Reativar ${membro.nome}?`}
                                   descricao="Ele volta a pontuar e a aparecer no ranking a partir de hoje. O histórico anterior continua disponível."

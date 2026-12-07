@@ -135,7 +135,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
 
       {modo === "individual" ? (
         <div className="flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 shadow-card lg:rounded-none lg:px-8 lg:pt-1 lg:pb-8 lg:shadow-none">
-          <div className="grid gap-4 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:gap-x-6 lg:gap-y-5">
             <Campo
               rotulo="Membro PET *"
               name="membros"
@@ -159,7 +159,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
             <CampoPontuacao rotulo="Pontuação (automática)" texto={pontos === null ? "—" : pontosComSinal(pontos)} />
           </div>
 
-          <p className="hidden text-[14px] font-medium opacity-65 lg:block">
+          <p className="hidden text-[14px] font-medium opacity-70 lg:block">
             A pontuação é preenchida pela pontuação padrão da atividade.
           </p>
 
@@ -178,7 +178,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
             <div className="flex items-center gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-[17px] font-bold lg:text-[24px]">Selecione os PETianos</p>
-                <p className="hidden text-[16px] font-medium opacity-65 lg:block">
+                <p className="hidden text-[16px] font-medium opacity-70 lg:block">
                   A mesma atividade e pontuação serão aplicadas a todos.
                 </p>
               </div>
@@ -196,7 +196,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
                 onChange={(evento) => setBusca(evento.target.value)}
                 placeholder="Buscar PETiano…"
                 aria-label="Buscar PETiano"
-                className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/55"
+                className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/70"
               />
             </label>
 
@@ -210,7 +210,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
                 />
                 <span className="flex flex-col">
                   <span className="text-[16px] font-bold">Selecionar todos</span>
-                  <span className="text-[13px] font-medium opacity-65">
+                  <span className="text-[13px] font-medium opacity-70">
                     {membros.length} {membros.length === 1 ? "membro ativo" : "membros ativos"}
                   </span>
                 </span>
@@ -237,7 +237,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
                     <Avatar nome={nomeParaExibir(m)} tamanho={36} />
                     <span className="flex min-w-0 flex-col">
                       <span className="text-[16px] font-bold">{nomeParaExibir(m)}</span>
-                      <span className="truncate text-[13px] font-medium opacity-65">{m.email}</span>
+                      <span className="truncate text-[13px] font-medium opacity-70">{m.email}</span>
                     </span>
                   </label>
                 )
@@ -248,7 +248,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
           <div className="order-1 flex flex-col gap-4 rounded-2xl bg-pet-branco p-4 shadow-card lg:order-2 lg:self-start lg:bg-pet-cinza-claro/60 lg:p-7 lg:shadow-none">
             <div className="hidden flex-col gap-1 lg:flex">
               <p className="text-[24px] font-bold">Dados da atividade</p>
-              <p className="text-[16px] font-medium opacity-65">Defina os dados comuns deste lançamento.</p>
+              <p className="text-[16px] font-medium opacity-70">Defina os dados comuns deste lançamento.</p>
             </div>
             {campoAtividade}
             <div className="grid grid-cols-[1fr_110px] gap-3 lg:grid-cols-2 lg:gap-5">
@@ -261,12 +261,12 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
                 <span className="text-[13px] font-semibold opacity-70">PETianos</span>
                 <span className="text-[26px] font-extrabold">{selecionados.length}</span>
               </div>
-              <span className="opacity-60">×</span>
+              <span className="opacity-70">×</span>
               <div className="flex flex-col">
                 <span className="text-[13px] font-semibold opacity-70">Pontos</span>
                 <span className="text-[26px] font-extrabold">{pontos ?? "—"}</span>
               </div>
-              <span className="opacity-60">=</span>
+              <span className="opacity-70">=</span>
               <div className="flex flex-col">
                 <span className="text-[13px] font-semibold opacity-70">Total</span>
                 <span className="text-[26px] font-extrabold text-pet-destaque-2">
@@ -280,7 +280,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
                 texto={`Lançar para ${selecionados.length} ${selecionados.length === 1 ? "PETiano" : "PETianos"}`}
                 desabilitado={selecionados.length === 0}
               />
-              <p className="text-[14px] font-medium opacity-65">
+              <p className="text-[14px] font-medium opacity-70">
                 O botão fica desabilitado até que ao menos 1 PETiano seja selecionado.
               </p>
             </div>

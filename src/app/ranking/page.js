@@ -64,8 +64,6 @@ export default async function RankingPage({ searchParams }) {
     rotulo: `Semestre ${s.nome}`,
   }))
 
-  const rotuloAoVivo = ehMes ? `mês de ${nomeMes}` : `semestre ${escolhido.semestre.nome}`
-  const rotuloAoVivoMobile = ehMes ? nomeMes : escolhido.semestre.nome
 
   const { data, error: erro } = await supabase.rpc("ranking_periodo", {
     p_inicio: inicio,
@@ -98,13 +96,13 @@ export default async function RankingPage({ searchParams }) {
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[600fr_794fr] lg:items-start lg:gap-5 3xl:gap-[29px]">
         <section className="flex flex-col gap-[10px] rounded-2xl bg-pet-branco p-4 shadow-card lg:gap-5 lg:rounded-[20px] lg:px-6 lg:pt-7 lg:pb-0">
-          <AtualizarRanking rotulo={rotuloAoVivo} rotuloMobile={rotuloAoVivoMobile} />
+          <AtualizarRanking />
           <Podio degraus={degraus} variante="ranking" />
         </section>
 
         <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:self-stretch lg:rounded-[20px]">
           <header className="hidden flex-col gap-1 px-8 py-6 lg:flex">
-            <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Classificação geral</p>
+            <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-70">Classificação geral</p>
             <h2 className="text-[26px] font-bold">Todos os membros</h2>
           </header>
 
@@ -125,7 +123,7 @@ export default async function RankingPage({ searchParams }) {
                       <th className="py-5 pl-4 whitespace-nowrap text-table-head">#</th>
                       <th className="py-5 pr-4 whitespace-nowrap text-table-head uppercase">Membro</th>
                       <th className="hidden py-5 pr-4 whitespace-nowrap text-table-head uppercase xl:table-cell">
-                        Conquistas
+                        Badges no período
                       </th>
                       <th className="py-5 pr-4 text-right whitespace-nowrap text-table-head uppercase">Pontos</th>
                     </tr>

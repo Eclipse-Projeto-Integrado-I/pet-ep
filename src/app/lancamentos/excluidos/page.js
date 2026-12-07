@@ -118,7 +118,7 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
                   <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={40} />
                   <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                     <p className="text-[15px] font-bold">{nomeParaExibir(lancamento.membro)}</p>
-                    <p className="text-[12px] font-medium opacity-65">
+                    <p className="text-[12px] font-medium opacity-70">
                       {lancamento.atividade?.nome ?? "—"} · {dataCurta(lancamento.data_execucao)}
                     </p>
                   </div>
@@ -130,7 +130,7 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge status="excluido" />
-                  <span className="text-[12px] font-medium opacity-65">
+                  <span className="text-[12px] font-medium opacity-70">
                     por {nomeParaExibir(lancamento.excluidor) || "—"} · {formatarDataHora(lancamento.excluido_em)}
                   </span>
                 </div>
@@ -170,7 +170,7 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
                 </thead>
                 <tbody>
                   {lancamentos.map((lancamento) => (
-                    <tr key={lancamento.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                    <tr key={lancamento.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
                       <td className="py-3 pr-4 pl-8">
                         <div className="flex items-center gap-3">
                           <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={36} />

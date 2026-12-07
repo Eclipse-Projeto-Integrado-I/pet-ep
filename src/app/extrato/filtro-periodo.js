@@ -42,7 +42,7 @@ export default function FiltroPeriodo({ opcoes, valorAtual, caminho = "/extrato"
 
       {aberto && (
         <div className="absolute top-full right-0 z-40 mt-2 flex w-[320px] flex-col gap-[2px] rounded-2xl bg-pet-branco p-2 text-pet-escuro shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-          <p className="px-3 py-2 text-[12px] font-extrabold tracking-[0.12em] uppercase opacity-60">Período</p>
+          <p className="px-3 py-2 text-[12px] font-extrabold tracking-[0.12em] uppercase opacity-70">Período</p>
           {opcoes.map((opcao) => {
             const selecionada = opcao.valor === valorAtual
             return (

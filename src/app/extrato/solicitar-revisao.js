@@ -46,6 +46,7 @@ export default function SolicitarRevisao({ lancamento, prazo, variante = "deskto
         variante="primario"
         textoEnviando="Enviando..."
         avisoPrimeiro
+        desabilitado={motivo.trim().length === 0}
       >
         <div className="flex flex-col gap-4 lg:gap-6">
           <CampoLeitura
@@ -75,7 +76,7 @@ export default function SolicitarRevisao({ lancamento, prazo, variante = "deskto
               onChange={(evento) => setMotivo(evento.target.value)}
               placeholder="Descreva o que precisa ser revisado (ex.: carga horária da organização não considerada)…"
             />
-            <p className="text-right text-[13px] font-medium opacity-60">
+            <p className="text-right text-[13px] font-medium opacity-70">
               {motivo.length} / {LIMITE} caracteres
             </p>
           </div>

@@ -135,7 +135,7 @@ export default async function PodioPage({ searchParams }) {
       {escolhido && !erro && alguemPontuou && (
         <>
           <section className="flex flex-col items-center gap-[10px] rounded-2xl bg-pet-branco p-4 text-pet-escuro shadow-card lg:gap-3 lg:rounded-[20px] lg:px-6 lg:pt-8 lg:pb-0">
-            <p className="text-[12px] font-extrabold tracking-[0.1em] uppercase opacity-60 lg:hidden">
+            <p className="text-[12px] font-extrabold tracking-[0.1em] uppercase opacity-70 lg:hidden">
               Semestre encerrado em {fimCurto}
             </p>
             <p className="text-center text-[20px] font-bold lg:hidden">Parabéns, {juntarNomes(campeoes)}!</p>

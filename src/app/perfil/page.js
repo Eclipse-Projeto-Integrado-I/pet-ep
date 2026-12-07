@@ -36,9 +36,9 @@ function LinhaLink({ href, icone: Icone, titulo, descricao, valor }) {
       {Icone && <Icone tamanho={22} className="lg:hidden" />}
       <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
         <span className="text-[15px] font-semibold lg:text-[18px] lg:font-bold">{titulo}</span>
-        {descricao && <span className="hidden text-[15px] font-medium opacity-65 lg:block">{descricao}</span>}
+        {descricao && <span className="hidden text-[15px] font-medium opacity-70 lg:block">{descricao}</span>}
       </span>
-      {valor && <span className="text-[13px] font-medium opacity-65">{valor}</span>}
+      {valor && <span className="text-[13px] font-medium opacity-70">{valor}</span>}
       <IconeChevron tamanho={20} />
     </Link>
   )
@@ -49,7 +49,7 @@ function Dados({ linhas }) {
     <dl className="flex w-full flex-col gap-3 border-t-[1.5px] border-pet-cinza-claro pt-4 text-[15px] lg:text-[16px]">
       {linhas.map(([rotulo, valor]) => (
         <div key={rotulo} className="flex justify-between gap-3">
-          <dt className="font-medium opacity-65">{rotulo}</dt>
+          <dt className="font-medium opacity-70">{rotulo}</dt>
           <dd className="text-right font-bold">{valor}</dd>
         </div>
       ))}
@@ -106,7 +106,6 @@ export default async function PerfilPage() {
 
   const linhas = membro
     ? [
-        ["Curso", perfil?.curso ?? "—"],
         ["Ingresso no PET", dataComAno(perfil?.data_ingresso)],
         ["Semestre atual", semestre?.nome ?? "Sem semestre ativo"],
       ]
@@ -141,7 +140,7 @@ export default async function PerfilPage() {
             </span>
             <div className={`flex min-w-0 flex-col gap-1 lg:items-center lg:gap-3 ${membro ? "" : "items-center"}`}>
               <p className="text-[20px] font-bold lg:text-[26px]">{nome}</p>
-              <p className="text-[13px] font-medium break-all opacity-65 lg:text-[16px]">
+              <p className="text-[13px] font-medium break-all opacity-70 lg:text-[16px]">
                 {perfil?.email}
                 {membro && membroDesde && <span className="lg:hidden"> · Membro desde {membroDesde}</span>}
               </p>
@@ -191,7 +190,7 @@ export default async function PerfilPage() {
 
           <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:rounded-[20px]">
             <header className="hidden flex-col gap-1 border-b-[1.5px] border-pet-cinza-claro px-8 py-6 lg:flex">
-              <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Preferências</p>
+              <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-70">Preferências</p>
               <h2 className="text-[26px] font-bold">Notificações e ajuda</h2>
             </header>
             {membro && (

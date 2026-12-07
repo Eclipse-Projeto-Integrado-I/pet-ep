@@ -49,7 +49,7 @@ export default function SheetMembro({ membro, detalhe }) {
         <Avatar nome={membro.nome} tamanho={40} />
         <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
           <span className="text-[15px] font-bold">{membro.nome}</span>
-          <span className="text-[12px] font-medium break-words opacity-65">{detalhe}</span>
+          <span className="text-[12px] font-medium break-words opacity-70">{detalhe}</span>
         </span>
         <Badge status={ativo ? "ativo" : "inativo"} />
       </button>
@@ -58,7 +58,7 @@ export default function SheetMembro({ membro, detalhe }) {
         ref={dialogo}
         onClick={aoClicar}
         aria-label={`Ações para ${membro.nome}`}
-        className="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl bg-pet-branco p-0 text-pet-escuro backdrop:bg-pet-escuro/60"
+        className="modal-pet mx-0 mt-auto mb-0 w-full max-w-none rounded-t-3xl bg-pet-branco p-0 text-pet-escuro backdrop:bg-pet-escuro/60"
       >
         <div className="flex flex-col gap-4 px-5 pt-3 pb-[34px]">
           <div aria-hidden="true" className="flex justify-center">
@@ -69,7 +69,7 @@ export default function SheetMembro({ membro, detalhe }) {
             <Avatar nome={membro.nome} tamanho={48} />
             <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
               <p className="text-[17px] font-bold">{membro.nome}</p>
-              <p className="text-[12px] font-medium break-words opacity-65">
+              <p className="text-[12px] font-medium break-words opacity-70">
                 {detalhe}
                 {!ativo && " · Inativo"}
               </p>
@@ -93,7 +93,7 @@ export default function SheetMembro({ membro, detalhe }) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <p className="text-[12px] font-extrabold tracking-[0.12em] uppercase opacity-60">Confirmar ação</p>
+            <p className="text-[12px] font-extrabold tracking-[0.12em] uppercase opacity-70">Confirmar ação</p>
             <p className="text-[22px] font-bold">
               {ativo ? `Desativar ${membro.nome}?` : `Reativar ${membro.nome}?`}
             </p>

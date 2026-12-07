@@ -4,7 +4,7 @@ import { periodoDoMes } from "@/lib/periodos"
 import CascaApp from "@/components/navegacao/casca-app"
 import CardIndicador from "@/components/ui/card-indicador"
 import Botao from "@/components/ui/botao"
-import { FOCO } from "@/components/ui/estados-interacao"
+import { FOCO, HOVER_CARD } from "@/components/ui/estados-interacao"
 import Avatar from "@/components/ui/avatar"
 import Badge from "@/components/ui/badge"
 import {
@@ -41,15 +41,15 @@ function SolicitacoesRecentes({ solicitacoes, hoje }) {
     <section className="flex flex-col gap-4 rounded-[20px] bg-pet-branco px-8 py-7 text-pet-escuro shadow-card">
       <div className="flex items-end gap-4">
         <div className="flex flex-1 flex-col gap-1">
-          <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Aguardando revisão</p>
+          <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-70">Aguardando revisão</p>
           <h2 className="text-h2">Solicitações recentes</h2>
         </div>
-        <Link href="/solicitacoes" className={`rounded text-[17px] font-bold underline underline-offset-4 ${FOCO}`}>
+        <Link href="/solicitacoes" className={`rounded text-[17px] font-bold underline-offset-4 hover:underline ${FOCO}`}>
           Ver todas
         </Link>
       </div>
       {solicitacoes.length === 0 ? (
-        <p className="py-4 text-[17px] font-medium opacity-65">Nenhuma solicitação aguardando sua decisão.</p>
+        <p className="py-4 text-[17px] font-medium opacity-70">Nenhuma solicitação aguardando sua decisão.</p>
       ) : (
         <ul className="flex flex-col">
           {solicitacoes.map((s) => (
@@ -60,7 +60,7 @@ function SolicitacoesRecentes({ solicitacoes, hoje }) {
               <Avatar nome={nomeParaExibir(s.membro)} tamanho={44} />
               <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <p className="truncate text-[18px] font-bold">{nomeParaExibir(s.membro)}</p>
-                <p className="truncate text-[15px] font-medium opacity-60">
+                <p className="truncate text-[15px] font-medium opacity-70">
                   {s.lancamento?.atividade?.nome ?? "—"} · {quandoFoi(s.created_at, hoje)}
                 </p>
               </div>
@@ -219,7 +219,7 @@ export default async function VisaoCoordenador({ nome }) {
         </div>
         <Link
           href="/solicitacoes"
-          className={`flex flex-col gap-[6px] rounded-2xl bg-pet-branco p-3 text-pet-escuro shadow-card ${FOCO}`}
+          className={`flex flex-col gap-[6px] rounded-2xl bg-pet-branco p-3 text-pet-escuro shadow-card ${HOVER_CARD} ${FOCO}`}
         >
           <IconeInbox tamanho={20} />
           <p className="text-[22px] font-extrabold">{numero(totalPendentes)}</p>
@@ -256,14 +256,14 @@ export default async function VisaoCoordenador({ nome }) {
             <Link
               key={atalho.href}
               href={atalho.href}
-              className={`flex items-center gap-4 rounded-[18px] bg-pet-branco px-6 py-[22px] text-pet-escuro shadow-card ${FOCO}`}
+              className={`flex items-center gap-4 rounded-[18px] bg-pet-branco px-6 py-[22px] text-pet-escuro shadow-card ${HOVER_CARD} ${FOCO}`}
             >
               <span className="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] bg-pet-destaque-2">
                 <Icone />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <span className="text-[20px] font-bold">{atalho.titulo}</span>
-                <span className="text-[16px] font-medium opacity-60">{atalho.texto}</span>
+                <span className="text-[16px] font-medium opacity-70">{atalho.texto}</span>
               </span>
               <IconeChevron tamanho={22} />
             </Link>
@@ -285,7 +285,7 @@ export default async function VisaoCoordenador({ nome }) {
               </div>
             </div>
             <div className="h-[10px] w-full overflow-hidden rounded-[5px] bg-pet-branco/15">
-              <div className="h-full rounded-[5px] bg-pet-destaque-2" style={{ width: `${andamento.percentual}%` }} />
+              <div className="barra-animada h-full rounded-[5px] bg-pet-destaque-2" style={{ width: `${andamento.percentual}%` }} />
             </div>
             <div className="flex text-[15px] font-semibold opacity-80">
               <p className="flex-1">{andamento.percentual}% concluído</p>

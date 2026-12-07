@@ -17,7 +17,7 @@ function progressoDe(conquista) {
 function Barra({ valor, className = "" }) {
   return (
     <div className={`h-[6px] overflow-hidden rounded-full bg-pet-cinza-claro ${className}`}>
-      <div className="h-full rounded-full bg-pet-destaque-2" style={{ width: `${valor}%` }} />
+      <div className="barra-animada h-full rounded-full bg-pet-destaque-2" style={{ width: `${valor}%` }} />
     </div>
   )
 }
@@ -94,7 +94,7 @@ export default async function MinhasConquistasPage() {
             )}
             <CardIndicador
               rotulo="Sua pontuação"
-              valor={`${numero(eu?.pontos ?? 0)} pts`}
+              valor={semestre ? `${numero(eu?.pontos ?? 0)} pts` : "—"}
               nota={semestre ? `No semestre ${semestre.nome}` : "Sem semestre ativo"}
               icone={IconeChart}
             />
@@ -107,7 +107,7 @@ export default async function MinhasConquistasPage() {
                 {conquistadas.length} de {conquistas.length} conquistadas
               </p>
               {proxima && (
-                <p className="text-[13px] font-medium opacity-65">
+                <p className="text-[13px] font-medium opacity-70">
                   Próxima: {proxima.nome} · faltam {numero(faltam)} pts
                 </p>
               )}
@@ -123,7 +123,7 @@ export default async function MinhasConquistasPage() {
                 <Medalha cor={conquista.cor} conquistada={conquista.conquistada} tamanho={40} />
                 <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                   <p className="text-[16px] font-bold">{conquista.nome}</p>
-                  <p className="text-[13px] font-medium opacity-65">
+                  <p className="text-[13px] font-medium opacity-70">
                     Meta: {conquista.categoria} · {numero(conquista.pontos_meta)} pts
                   </p>
                   {!conquista.conquistada && <Barra valor={progressoDe(conquista)} className="mt-1" />}
@@ -152,7 +152,7 @@ export default async function MinhasConquistasPage() {
                   <Medalha cor={conquista.cor} conquistada={conquista.conquistada} tamanho={56} />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <p className="text-[22px] font-bold">{conquista.nome}</p>
-                    <p className="text-[15px] font-medium opacity-65">
+                    <p className="text-[15px] font-medium opacity-70">
                       Meta: {conquista.categoria} · {numero(conquista.pontos_meta)} pts
                     </p>
                   </div>
@@ -161,7 +161,7 @@ export default async function MinhasConquistasPage() {
                   <div className="flex items-center gap-3">
                     <Badge status="ativo">Conquistada</Badge>
                     {conquista.conquistado_em && (
-                      <span className="text-[15px] font-medium opacity-65">
+                      <span className="text-[15px] font-medium opacity-70">
                         Conquistada em {dataCurta(diaDoMomento(conquista.conquistado_em))}
                       </span>
                     )}
@@ -171,7 +171,7 @@ export default async function MinhasConquistasPage() {
                     <Barra valor={progressoDe(conquista)} />
                     <div className="flex items-center gap-3">
                       <Badge status="pendente">Em progresso</Badge>
-                      <span className="text-[15px] font-medium opacity-65">
+                      <span className="text-[15px] font-medium opacity-70">
                         Faltam {numero(conquista.pontos_meta - conquista.pontos_atuais)} pts
                       </span>
                     </div>

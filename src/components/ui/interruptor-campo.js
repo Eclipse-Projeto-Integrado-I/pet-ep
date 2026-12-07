@@ -3,7 +3,7 @@ export default function InterruptorCampo({ name, rotulo, descricao, defaultCheck
     <label className="flex cursor-pointer items-center gap-4 rounded-xl bg-pet-cinza-claro/70 px-4 py-3 text-pet-escuro lg:px-[14px]">
       <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
         <span className="text-[15px] font-bold lg:text-[16px]">{rotulo}</span>
-        {descricao && <span className="text-[13px] font-medium opacity-65">{descricao}</span>}
+        {descricao && <span className="text-[13px] font-medium opacity-70">{descricao}</span>}
       </span>
       <input type="checkbox" name={name} value="1" defaultChecked={defaultChecked} className="peer sr-only" />
       <span

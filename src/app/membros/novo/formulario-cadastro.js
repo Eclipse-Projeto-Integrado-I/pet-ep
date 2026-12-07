@@ -71,9 +71,7 @@ export default function FormularioCadastro({ erroServidor }) {
       />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:gap-5">
-        <Campo rotulo="Curso *" name="curso" como="select" defaultValue="Engenharia de Produção" required className="lg:flex-1">
-          <option value="Engenharia de Produção">Engenharia de Produção</option>
-        </Campo>
+        <input type="hidden" name="curso" value="Engenharia de Produção" />
         <Campo
           rotulo="Ingresso no PET *"
           name="dataIngresso"

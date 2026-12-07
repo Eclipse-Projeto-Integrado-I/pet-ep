@@ -100,7 +100,7 @@ export default async function NotificacoesPage({ searchParams }) {
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                   <span className="text-[15px] font-bold lg:text-[18px]">{n.titulo}</span>
-                  <span className="text-[12px] font-medium opacity-65 lg:text-[15px]">
+                  <span className="text-[12px] font-medium opacity-70 lg:text-[15px]">
                     {n.detalhe ? `${n.detalhe} · ` : ""}
                     {quando(n.criado_em, hoje)}
                   </span>

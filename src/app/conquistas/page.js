@@ -150,7 +150,7 @@ export default async function ConquistasPage({ searchParams }) {
                     <Medalha cor={conquista.cor} conquistada={ativa} tamanho={40} />
                     <span className="flex min-w-0 flex-col gap-[2px]">
                       <span className="text-[15px] font-bold">{conquista.nome}</span>
-                      <span className="text-[12px] font-medium opacity-65">
+                      <span className="text-[12px] font-medium opacity-70">
                         Meta: {numero(conquista.pontos_meta)} pts · {conquista.categoria} · {conquistaram[conquista.id]}{" "}
                         {conquistaram[conquista.id] === 1 ? "membro" : "membros"}
                         {!ativa && " · Inativa"}
@@ -166,7 +166,7 @@ export default async function ConquistasPage({ searchParams }) {
               )
             })}
           </ul>
-          <p className="text-center text-[13px] font-medium opacity-65 lg:hidden">
+          <p className="text-center text-[13px] font-medium opacity-70 lg:hidden">
             O botão liga e desliga a concessão automática do badge.
           </p>
 
@@ -182,7 +182,7 @@ export default async function ConquistasPage({ searchParams }) {
                     <Medalha cor={conquista.cor} conquistada={ativa} tamanho={56} />
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <p className="text-[22px] font-bold">{conquista.nome}</p>
-                      <p className="text-[15px] font-medium opacity-65">
+                      <p className="text-[15px] font-medium opacity-70">
                         Meta: {numero(conquista.pontos_meta)} pts · {conquista.categoria}
                         {!ativa && " · Inativa"}
                       </p>
@@ -200,7 +200,7 @@ export default async function ConquistasPage({ searchParams }) {
                     <span className="flex-1 text-[15px] font-medium opacity-75">
                       {textoMembros(conquistaram[conquista.id])}
                     </span>
-                    <span className="text-[14px] font-semibold opacity-65">{ativa ? "Ativa" : "Inativa"}</span>
+                    <span className="text-[14px] font-semibold opacity-70">{ativa ? "Ativa" : "Inativa"}</span>
                     <InterruptorStatus
                       ativa={ativa}
                       nome={conquista.nome}

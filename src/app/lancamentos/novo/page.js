@@ -84,7 +84,7 @@ export default async function NovoLancamentoPage({ searchParams }) {
       <section className="hidden overflow-hidden rounded-[20px] bg-pet-branco text-pet-escuro shadow-card lg:block">
         <div className="flex items-center gap-6 px-8 py-6">
           <div className="flex flex-1 flex-col gap-1">
-            <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-60">Histórico</p>
+            <p className="text-[14px] font-extrabold tracking-[0.12em] uppercase opacity-70">Histórico</p>
             <h2 className="text-[26px] font-bold">Últimos lançamentos</h2>
           </div>
           <form action="/lancamentos" className={`flex h-[52px] w-[360px] items-center gap-3 rounded-xl border-[1.5px] border-pet-cinza-escuro px-[18px] ${FOCO_CAMPO}`}>
@@ -94,7 +94,7 @@ export default async function NovoLancamentoPage({ searchParams }) {
               name="busca"
               placeholder="Buscar lançamento…"
               aria-label="Buscar lançamento"
-              className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/55"
+              className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/70"
             />
           </form>
         </div>

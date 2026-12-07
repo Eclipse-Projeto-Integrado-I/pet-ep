@@ -78,7 +78,7 @@ function ConteudoLogin() {
       <div className="relative -mt-[34px] lg:mt-0 lg:flex lg:items-center lg:justify-center lg:py-10 lg:pl-8 lg:pr-[74px]">
         <div className="flex w-full flex-col gap-[18px] rounded-t-[28px] bg-pet-branco px-6 py-7 lg:max-w-[620px] lg:gap-[26px] lg:rounded-[30px] lg:px-[50px] lg:pt-[61px] lg:pb-[72px] lg:shadow-[0_4px_15px_rgba(0,0,0,0.25)]">
           <div className="flex flex-col gap-[18px] lg:gap-2">
-            <p className="text-[12px] font-extrabold tracking-[0.14em] text-pet-escuro/60 uppercase lg:text-[14px] lg:text-pet-destaque-1">
+            <p className="text-[12px] font-extrabold tracking-[0.14em] text-pet-escuro/70 uppercase lg:text-[14px]">
               Bem-vindo de volta
             </p>
             <div className="flex flex-col gap-1 lg:gap-2">
@@ -140,7 +140,7 @@ function ConteudoLogin() {
             <BotaoEntrar />
           </form>
 
-          <p className="flex items-center justify-center gap-[6px] text-[12px] font-medium text-pet-escuro/65 lg:gap-2 lg:text-[14px] lg:text-pet-cinza-escuro">
+          <p className="flex items-center justify-center gap-[6px] text-[12px] font-medium text-pet-escuro/70 lg:gap-2 lg:text-[14px] lg:text-pet-cinza-escuro">
             <IconeLock tamanho={14} className="lg:size-4" />
             <span className="lg:hidden">Acesso exclusivo para membros do PET Produção</span>
             <span className="hidden lg:inline">Acesso exclusivo para membros do PET Produção UFC</span>

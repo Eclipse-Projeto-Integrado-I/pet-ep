@@ -1,5 +1,5 @@
 export function Esqueleto({ className = "" }) {
-  return <div aria-hidden="true" className={`rounded-[10px] bg-pet-cinza-claro ${className}`} />
+  return <div aria-hidden="true" className={`esqueleto-brilho rounded-[10px] bg-pet-cinza-claro ${className}`} />
 }
 
 export function CardEsqueleto({ className = "" }) {

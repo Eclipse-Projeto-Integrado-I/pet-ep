@@ -39,7 +39,7 @@ export default function Campo({
   }
 
   return (
-    <div className={`flex flex-col gap-[6px] ${className}`}>
+    <div className={`flex min-w-0 flex-col gap-[6px] ${className}`}>
       <div className="flex flex-col gap-[10px]">
         <label htmlFor={idCampo} className="text-[15px] lg:text-[18px] font-bold text-pet-escuro">
           {rotulo}

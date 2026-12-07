@@ -41,8 +41,13 @@ function gatilho(tipo, variante) {
     }
   }
   return {
-    conteudo: aprovar ? <IconeCheck tamanho={20} /> : <IconeClose tamanho={20} />,
-    classe: `flex size-10 items-center justify-center rounded-lg ${
+    conteudo: (
+      <span className="flex items-center gap-[6px]">
+        {aprovar ? <IconeCheck tamanho={18} /> : <IconeClose tamanho={18} />}
+        {aprovar ? "Aprovar" : "Rejeitar"}
+      </span>
+    ),
+    classe: `flex h-10 items-center rounded-lg px-3 text-[15px] font-bold whitespace-nowrap ${
       aprovar ? "bg-pet-sucesso/15 text-pet-sucesso" : "bg-pet-erro/15 text-pet-erro"
     } ${HOVER}`,
   }
@@ -99,7 +104,7 @@ export function AprovarSolicitacao({ solicitacao, saldo, variante = "desktop" })
                     required
                     value={pontos}
                     onChange={(evento) => setPontos(evento.target.value)}
-                    className="w-full min-w-0 bg-transparent text-[26px] font-extrabold outline-none lg:text-[34px]"
+                    className="w-[5ch] min-w-[2ch] bg-transparent text-[26px] font-extrabold outline-none [field-sizing:content] lg:text-[34px]"
                   />
                   <span className="text-[26px] font-extrabold lg:text-[34px]">pts</span>
                 </label>
@@ -162,7 +167,7 @@ export function RejeitarSolicitacao({ solicitacao, variante = "desktop" }) {
             onChange={(evento) => setTexto(evento.target.value)}
             placeholder="Explique ao membro por que a pontuação foi mantida."
           />
-          <p className="text-right text-[13px] font-medium opacity-60">
+          <p className="text-right text-[13px] font-medium opacity-70">
             {texto.length} / {LIMITE} caracteres
           </p>
         </div>

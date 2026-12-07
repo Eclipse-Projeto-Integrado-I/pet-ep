@@ -32,7 +32,7 @@ function BadgeSituacao({ valor }) {
 }
 
 function AcoesSemestre({ semestre, futuro }) {
-  if (semestre.encerrado_em) return <span className="opacity-60">—</span>
+  if (semestre.encerrado_em) return <span className="opacity-70">—</span>
 
   return (
     <div className="flex shrink-0 items-center gap-2 lg:gap-3">
@@ -166,7 +166,7 @@ export default async function SemestresPage({ searchParams }) {
             <p className="text-[38px] leading-none font-extrabold lg:hidden">{atual.nome}</p>
             <p className="text-[15px] font-bold lg:hidden">{periodoCurto(atual.data_inicio, atual.data_fim)}</p>
             <div className="h-2 overflow-hidden rounded-full bg-pet-branco/15 lg:hidden">
-              <div className="h-full rounded-full bg-pet-destaque-2" style={{ width: `${progresso}%` }} />
+              <div className="barra-animada h-full rounded-full bg-pet-destaque-2" style={{ width: `${progresso}%` }} />
             </div>
             <div className="hidden flex-col gap-2 lg:flex">
               <h2 className="text-[26px] font-bold">Encerramento oficial</h2>
@@ -275,7 +275,7 @@ export default async function SemestresPage({ searchParams }) {
       {outros.length > 0 ? (
         <section className="overflow-hidden rounded-2xl bg-pet-branco text-pet-escuro shadow-card lg:rounded-[20px]">
           <header className="flex flex-col gap-1 px-4 pt-4 pb-3 lg:px-8 lg:py-6">
-            <p className="text-[12px] font-extrabold tracking-[0.12em] uppercase opacity-60 lg:text-[14px]">
+            <p className="text-[12px] font-extrabold tracking-[0.12em] uppercase opacity-70 lg:text-[14px]">
               Histórico
             </p>
             <h2 className="text-[20px] font-bold lg:text-[26px]">
@@ -294,9 +294,9 @@ export default async function SemestresPage({ searchParams }) {
                       <p className="text-[16px] font-bold">{s.nome}</p>
                       <BadgeSituacao valor={valor} />
                     </div>
-                    <p className="text-[13px] font-medium opacity-65">{periodoCurto(s.data_inicio, s.data_fim)}</p>
+                    <p className="text-[13px] font-medium opacity-70">{periodoCurto(s.data_inicio, s.data_fim)}</p>
                     {campeao && (
-                      <p className="text-[13px] font-medium opacity-65">
+                      <p className="text-[13px] font-medium opacity-70">
                         Campeão: {nomeParaExibir(campeao)} · {numero(campeao.pontos)} pts
                       </p>
                     )}
@@ -324,7 +324,7 @@ export default async function SemestresPage({ searchParams }) {
                   const valor = situacao(s, hoje)
                   const campeao = campeoes[s.id]
                   return (
-                    <tr key={s.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                    <tr key={s.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
                       <td className="py-3 pr-4 pl-8 text-[18px] font-bold">{s.nome}</td>
                       <td className="hidden py-3 pr-4 3xl:table-cell text-[18px] font-medium">
                         {periodoCurto(s.data_inicio, s.data_fim)}
@@ -336,7 +336,7 @@ export default async function SemestresPage({ searchParams }) {
                             <span className="min-w-0 text-[18px] font-bold">{nomeParaExibir(campeao)}</span>
                           </div>
                         ) : (
-                          <span className="text-[16px] font-medium opacity-60">—</span>
+                          <span className="text-[16px] font-medium opacity-70">—</span>
                         )}
                       </td>
                       <td className="py-3 pr-4 text-[18px] font-bold whitespace-nowrap">

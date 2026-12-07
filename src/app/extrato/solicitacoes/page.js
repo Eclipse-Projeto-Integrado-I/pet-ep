@@ -34,12 +34,12 @@ function textoPontos(s) {
 
 function Resposta({ solicitacao }) {
   if (solicitacao.status === "pendente") {
-    return <span className="text-[15px] font-medium opacity-60">Aguardando análise da coordenação</span>
+    return <span className="text-[15px] font-medium opacity-70">Aguardando análise da coordenação</span>
   }
   return (
     <span className="flex flex-col gap-[2px]">
       <span className="text-[17px] font-bold">{solicitacao.justificativa || "Pontuação ajustada."}</span>
-      <span className="text-[14px] font-medium opacity-60">
+      <span className="text-[14px] font-medium opacity-70">
         {solicitacao.decidido_por_nome ? `${solicitacao.decidido_por_nome} · ` : ""}
         {dataCurta(diaDoMomento(solicitacao.decidido_em))}
       </span>
@@ -151,7 +151,7 @@ export default async function MinhasSolicitacoesPage({ searchParams }) {
               <div className="flex items-start gap-[10px]">
                 <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                   <p className="text-[16px] font-bold">{s.atividade ?? "—"}</p>
-                  <p className="text-[13px] font-medium opacity-65">
+                  <p className="text-[13px] font-medium opacity-70">
                     Pedido em {dataCurta(diaDoMomento(s.created_at))} · {textoPontos(s)}
                   </p>
                 </div>
@@ -189,14 +189,14 @@ export default async function MinhasSolicitacoesPage({ searchParams }) {
               </thead>
               <tbody>
                 {solicitacoes.map((s) => (
-                  <tr key={s.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                  <tr key={s.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
                     <td className="py-4 pr-4 pl-8 text-[18px] font-medium whitespace-nowrap">
                       {dataComAno(diaDoMomento(s.created_at))}
                     </td>
                     <td className="py-4 pr-4">
                       <span className="flex flex-col gap-[2px]">
                         <span className="text-[18px] font-bold">{s.atividade ?? "—"}</span>
-                        <span className="text-[14px] font-medium opacity-60">
+                        <span className="text-[14px] font-medium opacity-70">
                           Lançado em {dataCurta(diaDoMomento(s.lancado_em))}
                         </span>
                       </span>
@@ -204,7 +204,7 @@ export default async function MinhasSolicitacoesPage({ searchParams }) {
                     <td className="py-4 pr-4">
                       <span className="flex flex-col gap-[2px]">
                         <span className="text-[18px] font-bold whitespace-nowrap">{textoPontos(s)}</span>
-                        {notaPontos(s) && <span className="text-[14px] font-medium opacity-60">{notaPontos(s)}</span>}
+                        {notaPontos(s) && <span className="text-[14px] font-medium opacity-70">{notaPontos(s)}</span>}
                       </span>
                     </td>
                     <td className="py-4 pr-4">

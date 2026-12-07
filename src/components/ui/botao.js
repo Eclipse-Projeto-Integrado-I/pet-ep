@@ -1,11 +1,11 @@
 import Link from "next/link"
-import { FOCO, HOVER } from "./estados-interacao"
+import { FOCO, HOVER, HOVER_SECUNDARIO } from "./estados-interacao"
 
 const VARIANTES = {
   primario: "bg-pet-destaque-2 text-pet-escuro",
   secundario: "border-2 border-pet-destaque-1 bg-pet-branco text-pet-escuro",
   perigo: "bg-pet-erro text-pet-branco",
-  desabilitado: "cursor-not-allowed bg-pet-cinza-claro text-pet-escuro/55",
+  desabilitado: "cursor-not-allowed bg-pet-cinza-claro text-pet-escuro/70",
 }
 
 export default function Botao({
@@ -26,7 +26,7 @@ export default function Botao({
     "inline-flex items-center justify-center gap-[10px] rounded-full font-bold whitespace-nowrap",
     pequeno ? "px-[18px] py-[9px] text-[16px]" : "px-8 py-[14px] text-[17px] lg:py-4 lg:text-[20px]",
     VARIANTES[visual],
-    disabled ? "" : HOVER,
+    disabled ? "" : visual === "secundario" ? HOVER_SECUNDARIO : HOVER,
     FOCO,
     larguraTotal ? "w-full" : "",
     className,

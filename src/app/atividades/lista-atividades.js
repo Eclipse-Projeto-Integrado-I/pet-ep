@@ -99,7 +99,7 @@ export default function ListaAtividades({ atividades }) {
           onChange={(evento) => setBusca(evento.target.value)}
           placeholder="Buscar atividade…"
           aria-label="Buscar atividade"
-          className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-pet-escuro outline-none placeholder:text-pet-escuro/55"
+          className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-pet-escuro outline-none placeholder:text-pet-escuro/70"
         />
       </label>
 
@@ -114,7 +114,7 @@ export default function ListaAtividades({ atividades }) {
             >
               <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <p className="text-[15px] font-bold">{atividade.nome}</p>
-                <p className="text-[12px] font-medium opacity-65">
+                <p className="text-[12px] font-medium opacity-70">
                   {atividade.categoria} · {codigoAtividade(atividade.id)}
                   {atividade.status !== "ativo" && " · Inativa"}
                 </p>
@@ -141,7 +141,7 @@ export default function ListaAtividades({ atividades }) {
               onChange={(evento) => setBusca(evento.target.value)}
               placeholder="Buscar atividade…"
               aria-label="Buscar atividade"
-              className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/55"
+              className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/70"
             />
           </label>
           <label
@@ -162,7 +162,7 @@ export default function ListaAtividades({ atividades }) {
             </select>
             <IconeChevronDown tamanho={20} />
           </label>
-          <p className="ml-auto text-[16px] font-semibold whitespace-nowrap opacity-65">
+          <p className="ml-auto text-[16px] font-semibold whitespace-nowrap opacity-70">
             {filtradas.length} {filtradas.length === 1 ? "atividade" : "atividades"}
           </p>
         </div>
@@ -184,8 +184,8 @@ export default function ListaAtividades({ atividades }) {
               </thead>
               <tbody>
                 {filtradas.map((atividade) => (
-                  <tr key={atividade.id} className="border-b-[1.5px] border-pet-cinza-claro">
-                    <td className="py-4 pr-4 pl-8 text-[16px] font-medium opacity-60">
+                  <tr key={atividade.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
+                    <td className="py-4 pr-4 pl-8 text-[16px] font-medium opacity-70">
                       {codigoAtividade(atividade.id)}
                     </td>
                     <td className="py-4 pr-4 text-[18px] font-bold">

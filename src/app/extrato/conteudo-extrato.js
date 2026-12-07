@@ -159,7 +159,7 @@ export default async function ConteudoExtrato({
                 <div className="flex items-start gap-[10px]">
                   <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                     <p className="text-[16px] font-bold">{l.atividade?.nome ?? "—"}</p>
-                    <p className="text-[13px] font-medium opacity-65">
+                    <p className="text-[13px] font-medium opacity-70">
                       {dataComAno(l.data_execucao)} · {categoriaDoLancamento(l)}
                     </p>
                   </div>
@@ -175,7 +175,9 @@ export default async function ConteudoExtrato({
                     {l.emAnalise
                       ? ""
                       : l.prazo.aberto
-                        ? `${textoRestante(l.prazo.restantes)} p/ revisar`
+                        ? l.prazo.restantes === 0
+                          ? "Último dia p/ revisar"
+                          : `${l.prazo.restantes} ${l.prazo.restantes === 1 ? "dia" : "dias"} p/ revisar`
                         : "Prazo encerrado"}
                   </p>
                   {visaoMembro && l.prazo.aberto && !l.emAnalise && (
@@ -224,7 +226,10 @@ export default async function ConteudoExtrato({
               </thead>
               <tbody>
                 {lancamentos.map((l) => (
-                  <tr key={l.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                  <tr
+                    key={l.id}
+                    className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro"
+                  >
                     <td className="py-4 pr-4 pl-8 text-[18px] font-medium">{dataComAno(l.data_execucao)}</td>
                     <td className="py-4 pr-4 text-[18px] font-bold">{l.atividade?.nome ?? "—"}</td>
                     <td className="py-4 pr-4 text-[18px] font-medium">{categoriaDoLancamento(l)}</td>
@@ -233,16 +238,16 @@ export default async function ConteudoExtrato({
                     </td>
                     <td className="py-4 pr-4">
                       {l.emAnalise ? (
-                        <span className="text-[15px] font-medium opacity-60">Em análise</span>
+                        <span className="text-[15px] font-medium opacity-70">Em análise</span>
                       ) : l.prazo.aberto ? (
                         <span className="flex flex-col">
                           <span className="text-[17px] font-bold whitespace-nowrap">
                             {textoRestante(l.prazo.restantes)}
                           </span>
-                          <span className="text-[14px] font-medium opacity-60">até {dataCurta(l.prazo.limite)}</span>
+                          <span className="text-[14px] font-medium opacity-70">até {dataCurta(l.prazo.limite)}</span>
                         </span>
                       ) : (
-                        <span className="text-[15px] font-medium opacity-60">Prazo encerrado</span>
+                        <span className="text-[15px] font-medium opacity-70">Prazo encerrado</span>
                       )}
                     </td>
                     <td className="py-4 pr-4">
@@ -255,7 +260,7 @@ export default async function ConteudoExtrato({
                         {l.prazo.aberto && !l.emAnalise ? (
                           <SolicitarRevisao lancamento={l} prazo={l.prazo} />
                         ) : (
-                          <span className="opacity-60">—</span>
+                          <span className="opacity-70">—</span>
                         )}
                       </td>
                     )}

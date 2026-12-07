@@ -58,7 +58,7 @@ export default function AbasExtrato({ ativa, lancamentos, solicitacoes, parametr
               aria-current={atual ? "page" : undefined}
               className={`flex flex-col gap-[10px] rounded px-2 pt-1 ${FOCO}`}
             >
-              <span className={`text-[19px] ${atual ? "font-extrabold" : "font-semibold opacity-60"}`}>
+              <span className={`text-[19px] ${atual ? "font-extrabold" : "font-semibold opacity-70"}`}>
                 {aba.rotulo} ({aba.total})
               </span>
               <span className={`h-1 w-full rounded-[2px] ${atual ? "bg-pet-destaque-1" : "bg-transparent"}`} />

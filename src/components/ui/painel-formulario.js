@@ -12,7 +12,7 @@ export default function PainelFormulario({ eyebrow, titulo, descricao, voltarPar
       <header className="flex items-start gap-4">
         <div className="flex flex-1 flex-col gap-1 lg:gap-[6px]">
           {eyebrow && (
-            <p className="text-[12px] lg:text-[14px] font-extrabold uppercase tracking-[0.12em] opacity-60">
+            <p className="text-[12px] lg:text-[14px] font-extrabold uppercase tracking-[0.12em] opacity-70">
               {eyebrow}
             </p>
           )}

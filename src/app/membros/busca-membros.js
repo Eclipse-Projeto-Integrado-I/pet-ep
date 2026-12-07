@@ -34,7 +34,7 @@ export default function BuscaMembros({ variante = "desktop", busca, status, tota
             defaultValue={busca}
             placeholder="Buscar por nome ou e-mail…"
             aria-label="Buscar por nome ou e-mail"
-            className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-pet-escuro outline-none placeholder:text-pet-escuro/55"
+            className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-pet-escuro outline-none placeholder:text-pet-escuro/70"
           />
         </form>
 
@@ -71,7 +71,7 @@ export default function BuscaMembros({ variante = "desktop", busca, status, tota
           defaultValue={busca}
           placeholder="Buscar por nome ou e-mail…"
           aria-label="Buscar por nome ou e-mail"
-          className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/55"
+          className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/70"
         />
       </label>
 
@@ -90,7 +90,7 @@ export default function BuscaMembros({ variante = "desktop", busca, status, tota
         <IconeChevronDown tamanho={20} className="pointer-events-none absolute right-[18px]" />
       </label>
 
-      <p className="ml-auto text-[16px] font-semibold whitespace-nowrap opacity-65">
+      <p className="ml-auto text-[16px] font-semibold whitespace-nowrap opacity-70">
         {total} {total === 1 ? "membro encontrado" : "membros encontrados"}
       </p>
     </form>

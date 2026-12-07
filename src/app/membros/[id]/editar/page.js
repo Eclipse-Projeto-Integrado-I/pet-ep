@@ -52,16 +52,7 @@ export default async function EditarMembroPage({ params, searchParams }) {
           />
 
           <div className="flex flex-col gap-4 lg:flex-row lg:gap-5">
-            <Campo
-              rotulo="Curso *"
-              name="curso"
-              como="select"
-              required
-              defaultValue={membro.curso ?? "Engenharia de Produção"}
-              className="lg:flex-1"
-            >
-              <option value="Engenharia de Produção">Engenharia de Produção</option>
-            </Campo>
+            <input type="hidden" name="curso" value="Engenharia de Produção" />
             <Campo
               rotulo="Ingresso no PET *"
               name="dataIngresso"

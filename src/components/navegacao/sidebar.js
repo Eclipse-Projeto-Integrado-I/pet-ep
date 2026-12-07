@@ -30,15 +30,15 @@ export default function Sidebar({ nome, papel, pendentes = 0 }) {
         </Link>
       </aside>
 
-      <aside className="sticky top-0 hidden h-screen w-[300px] flex-col bg-pet-escuro px-8 pt-11 pb-8 text-pet-branco shadow-[0_0_4.3px_rgba(0,0,0,0.3)] xl:flex 3xl:w-[355px]">
+      <aside className="sticky top-0 hidden h-screen w-[300px] flex-col overflow-y-auto bg-pet-escuro px-8 pt-11 pb-8 [scrollbar-width:thin] [scrollbar-color:rgb(255_255_255/0.2)_transparent] [@media(max-height:860px)]:pt-7 text-pet-branco shadow-[0_0_4.3px_rgba(0,0,0,0.3)] xl:flex 3xl:w-[355px]">
         <Image src="/logo/logo-pet-producao.svg" alt="PET Produção" width={220} height={60} priority unoptimized />
 
-        <div className="mt-10 flex w-full items-center gap-[10px] rounded-xl bg-pet-branco/8 px-4 py-[10px]">
+        <div className="mt-10 flex w-full items-center [@media(max-height:860px)]:mt-6 gap-[10px] rounded-xl bg-pet-branco/8 px-4 py-[10px]">
           <IconePerfil tamanho={20} />
           <p className="text-[16px] font-bold">{coordenador ? "Painel do coordenador" : "Área do membro"}</p>
         </div>
 
-        <p className="mt-8 mb-[14px] text-[14px] font-bold tracking-[0.1em] uppercase">Menu principal</p>
+        <p className="mt-8 mb-[14px] text-[14px] [@media(max-height:860px)]:mt-5 font-bold tracking-[0.1em] uppercase">Menu principal</p>
 
         <MenuSidebar papel={papel} pendentes={pendentes} />
 

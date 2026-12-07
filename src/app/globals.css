@@ -56,3 +56,131 @@
   --text-table-head--font-weight: 800;
   --text-table-head--letter-spacing: 0.04em;
 }
+:root {
+  --duracao-rapida: 120ms;
+  --duracao-media: 200ms;
+  --duracao-lenta: 300ms;
+  --curva-saida: cubic-bezier(0.2, 0, 0, 1);
+  --curva-entrada: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes modal-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+}
+
+@keyframes sheet-entrada {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fundo-entrada {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes toast-entrada-lado {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes toast-entrada-baixo {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes toast-saida {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes toast-barra {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes brilho {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes barra-cresce {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+dialog.modal-pet[open] {
+  animation: sheet-entrada var(--duracao-lenta) var(--curva-saida);
+}
+
+dialog.modal-pet[open]::backdrop {
+  animation: fundo-entrada var(--duracao-lenta) var(--curva-saida);
+}
+
+@media (min-width: 64rem) {
+  dialog.modal-pet[open] {
+    animation-name: modal-entrada;
+  }
+}
+
+.barra-animada {
+  transform-origin: left;
+  animation: barra-cresce 600ms var(--curva-saida);
+}
+
+.esqueleto-brilho {
+  position: relative;
+  overflow: hidden;
+}
+
+.esqueleto-brilho::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: brilho 1.2s linear infinite;
+}
+
+.girando {
+  animation: girar 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+
+  .toast-barra {
+    animation-duration: 4s !important;
+  }
+}

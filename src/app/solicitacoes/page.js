@@ -163,7 +163,7 @@ export default async function SolicitacoesPage({ searchParams }) {
               key={a.chave}
               href={`/solicitacoes?aba=${a.chave}`}
               aria-current={atual ? "page" : undefined}
-              className={`rounded-full border-[1.5px] px-4 py-2 text-[15px] whitespace-nowrap ${FOCO} ${
+              className={`shrink-0 rounded-full border-[1.5px] px-3 py-2 text-[14px] whitespace-nowrap ${FOCO} ${
                 atual
                   ? "border-pet-escuro bg-pet-escuro font-bold text-pet-branco"
                   : "border-pet-cinza-escuro bg-pet-branco font-semibold text-pet-escuro"
@@ -189,19 +189,19 @@ export default async function SolicitacoesPage({ searchParams }) {
                 <Avatar nome={s.membro} tamanho={40} />
                 <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                   <p className="text-[16px] font-bold">{s.membro}</p>
-                  <p className="text-[13px] font-medium opacity-65">
+                  <p className="text-[13px] font-medium opacity-70">
                     {s.atividade} · {quandoFoi(s.created_at, hoje)}
                   </p>
                 </div>
                 <Badge status={s.status}>{ROTULOS[s.status]}</Badge>
               </div>
               <div className="rounded-xl bg-pet-cinza-claro px-3 py-[10px]">
-                <p className="text-[12px] font-bold opacity-60">Motivo</p>
+                <p className="text-[12px] font-bold opacity-70">Motivo</p>
                 <p className="text-[15px] font-medium">“{s.motivo}”</p>
               </div>
               {s.status !== "pendente" && s.justificativa && (
                 <div className="rounded-xl bg-pet-cinza-claro px-3 py-[10px]">
-                  <p className="text-[12px] font-bold opacity-60">Resposta</p>
+                  <p className="text-[12px] font-bold opacity-70">Resposta</p>
                   <p className="text-[15px] font-medium">{s.justificativa}</p>
                 </div>
               )}
@@ -231,7 +231,7 @@ export default async function SolicitacoesPage({ searchParams }) {
                 aria-current={atual ? "page" : undefined}
                 className={`flex flex-col gap-[10px] rounded px-2 pt-1 ${FOCO}`}
               >
-                <span className={`text-[19px] ${atual ? "font-extrabold" : "font-semibold opacity-60"}`}>
+                <span className={`text-[19px] ${atual ? "font-extrabold" : "font-semibold opacity-70"}`}>
                   {a.rotulo} ({contagem[a.chave]})
                 </span>
                 <span className={`h-1 w-full rounded-[2px] ${atual ? "bg-pet-destaque-1" : "bg-transparent"}`} />
@@ -259,7 +259,7 @@ export default async function SolicitacoesPage({ searchParams }) {
               </thead>
               <tbody>
                 {visiveis.map((s) => (
-                  <tr key={s.id} className="border-b-[1.5px] border-pet-cinza-claro">
+                  <tr key={s.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
                     <td className="py-4 pr-4 pl-8">
                       <div className="flex items-center gap-3">
                         <Avatar nome={s.membro} tamanho={36} />
@@ -269,7 +269,7 @@ export default async function SolicitacoesPage({ searchParams }) {
                     <td className="py-4 pr-4">
                       <span className="flex flex-col gap-[2px]">
                         <span className="text-[17px] font-bold">{s.atividade}</span>
-                        <span className="text-[14px] font-medium opacity-60">
+                        <span className="text-[14px] font-medium opacity-70">
                           {dataCurta(s.data_execucao)} · {numero(s.pontos_atuais)} pts
                         </span>
                       </span>

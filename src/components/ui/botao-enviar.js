@@ -1,5 +1,6 @@
 "use client"
 
+import Girador from "./girador"
 import { useFormStatus } from "react-dom"
 import { IconeCheck } from "@/components/icones"
 import Botao from "./botao"
@@ -11,7 +12,7 @@ export default function BotaoEnviar({ texto, textoEnviando = "Salvando...", icon
     <Botao
       type="submit"
       variante={variante}
-      icone={icone ?? <IconeCheck tamanho={22} />}
+      icone={pending ? <Girador tamanho={20} /> : (icone ?? <IconeCheck tamanho={22} />)}
       disabled={pending}
       className={className}
     >

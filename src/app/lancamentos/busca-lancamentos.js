@@ -34,7 +34,7 @@ export default function BuscaLancamentos({ variante = "desktop", caminho, busca,
             defaultValue={busca}
             placeholder="Buscar por membro ou atividade…"
             aria-label="Buscar por membro ou atividade"
-            className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-pet-escuro outline-none placeholder:text-pet-escuro/55"
+            className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-pet-escuro outline-none placeholder:text-pet-escuro/70"
           />
         </form>
 
@@ -73,7 +73,7 @@ export default function BuscaLancamentos({ variante = "desktop", caminho, busca,
           defaultValue={busca}
           placeholder="Buscar por membro ou atividade…"
           aria-label="Buscar por membro ou atividade"
-          className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/55"
+          className="min-w-0 flex-1 bg-transparent text-[17px] font-medium outline-none placeholder:text-pet-escuro/70"
         />
       </label>
 
@@ -94,7 +94,7 @@ export default function BuscaLancamentos({ variante = "desktop", caminho, busca,
         </label>
       )}
 
-      <p className="ml-auto text-[16px] font-semibold whitespace-nowrap opacity-65">
+      <p className="ml-auto text-[16px] font-semibold whitespace-nowrap opacity-70">
         {total} {total === 1 ? "lançamento" : "lançamentos"}
       </p>
     </form>

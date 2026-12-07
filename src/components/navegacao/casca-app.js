@@ -72,7 +72,7 @@ export default async function CascaApp({
           <header className="hidden flex-wrap items-center gap-x-6 gap-y-4 lg:flex">
             <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-[6px]">
               {eyebrow && (
-                <p className="text-[15px] font-extrabold tracking-[0.12em] uppercase opacity-60">{eyebrow}</p>
+                <p className="text-[15px] font-extrabold tracking-[0.12em] uppercase opacity-70">{eyebrow}</p>
               )}
               <h1 className="text-h1">{titulo}</h1>
               {descricao && <p className="text-[20px] font-medium opacity-72">{descricao}</p>}
