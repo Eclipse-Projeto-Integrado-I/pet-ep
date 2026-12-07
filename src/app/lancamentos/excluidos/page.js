@@ -159,18 +159,21 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
               <table className="w-full">
                 <thead className="bg-pet-destaque-1 text-left">
                   <tr>
-                    <th className="py-5 pr-4 pl-8 text-table-head uppercase min-w-[240px]">Membro</th>
+                    <th className="min-w-[180px] py-5 pr-4 pl-8 text-table-head uppercase 3xl:min-w-[240px]">Membro</th>
                     <th className="py-5 pr-4 text-table-head uppercase">Atividade</th>
                     <th className="py-5 pr-4 text-table-head uppercase">Data</th>
                     <th className="py-5 pr-4 text-table-head uppercase min-w-[90px]">Pontos</th>
-                    <th className="py-5 pr-4 text-table-head uppercase">Status</th>
+                    <th className="hidden py-5 pr-4 text-table-head uppercase 3xl:table-cell">Status</th>
                     <th className="py-5 pr-4 text-table-head uppercase">Excluído por</th>
                     <th className="py-5 pr-8 text-table-head uppercase">Excluído em</th>
                   </tr>
                 </thead>
                 <tbody>
                   {lancamentos.map((lancamento) => (
-                    <tr key={lancamento.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
+                    <tr
+                      key={lancamento.id}
+                      className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro"
+                    >
                       <td className="py-3 pr-4 pl-8">
                         <div className="flex items-center gap-3">
                           <Avatar nome={nomeParaExibir(lancamento.membro)} tamanho={36} />
@@ -184,7 +187,7 @@ export default async function LancamentosExcluidosPage({ searchParams }) {
                       >
                         {pontosComSinal(lancamento.pontos)}
                       </td>
-                      <td className="py-3 pr-4">
+                      <td className="hidden 3xl:table-cell py-3 pr-4">
                         <Badge status="excluido" />
                       </td>
                       <td className="py-3 pr-4 text-[18px] font-medium">

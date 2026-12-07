@@ -250,9 +250,9 @@ export default async function SolicitacoesPage({ searchParams }) {
                 <tr>
                   <th className="py-5 pr-4 pl-8 text-table-head uppercase">Membro</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Lançamento</th>
-                  <th className="min-w-[240px] py-5 pr-4 text-table-head uppercase">Motivo</th>
+                  <th className="min-w-[180px] py-5 pr-4 text-table-head uppercase 3xl:min-w-[240px]">Motivo</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Pontos</th>
-                  <th className="hidden py-5 pr-4 text-table-head uppercase xl:table-cell">Enviada</th>
+                  <th className="hidden py-5 pr-4 text-table-head uppercase 3xl:table-cell">Enviada</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Status</th>
                   <th className="py-5 pr-8 text-table-head uppercase">Decisão</th>
                 </tr>
@@ -265,7 +265,7 @@ export default async function SolicitacoesPage({ searchParams }) {
                   >
                     <td className="py-4 pr-4 pl-8">
                       <div className="flex items-center gap-3">
-                        <span className="hidden xl:block">
+                        <span className="hidden 3xl:block">
                           <Avatar nome={s.membro} tamanho={36} />
                         </span>
                         <span className="text-[17px] font-bold whitespace-nowrap">{s.membro}</span>
@@ -281,7 +281,7 @@ export default async function SolicitacoesPage({ searchParams }) {
                     </td>
                     <td className="py-4 pr-4 text-[16px] font-medium">{s.motivo}</td>
                     <td className="py-4 pr-4 text-[17px] font-extrabold whitespace-nowrap">{textoPontos(s)}</td>
-                    <td className="hidden py-4 pr-4 text-[16px] font-medium whitespace-nowrap xl:table-cell">
+                    <td className="hidden py-4 pr-4 text-[16px] font-medium whitespace-nowrap 3xl:table-cell">
                       {quandoFoi(s.created_at, hoje)}
                     </td>
                     <td className="py-4 pr-4">

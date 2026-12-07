@@ -178,13 +178,16 @@ export default function ListaAtividades({ atividades }) {
                   <th className="py-5 pr-4 text-table-head uppercase min-w-[240px]">Atividade</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Categoria</th>
                   <th className="py-5 pr-4 text-table-head uppercase">Pontuação padrão</th>
-                  <th className="py-5 pr-4 text-table-head uppercase">Atualizado em</th>
+                  <th className="hidden py-5 pr-4 text-table-head uppercase xl:table-cell">Atualizado em</th>
                   <th className="py-5 pr-8 text-table-head uppercase">Ações</th>
                 </tr>
               </thead>
               <tbody>
                 {filtradas.map((atividade) => (
-                  <tr key={atividade.id} className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro">
+                  <tr
+                    key={atividade.id}
+                    className="transition-colors duration-[120ms] hover:bg-pet-destaque-1/6 border-b-[1.5px] border-pet-cinza-claro"
+                  >
                     <td className="py-4 pr-4 pl-8 text-[16px] font-medium opacity-70">
                       {codigoAtividade(atividade.id)}
                     </td>
@@ -198,7 +201,7 @@ export default function ListaAtividades({ atividades }) {
                     <td className={`py-4 pr-4 text-[18px] font-extrabold ${corDosPontos(atividade.pontuacao)}`}>
                       {pontosComSinal(atividade.pontuacao)}
                     </td>
-                    <td className="py-4 pr-4 text-[16px] font-medium whitespace-nowrap opacity-75">
+                    <td className="hidden xl:table-cell py-4 pr-4 text-[16px] font-medium whitespace-nowrap opacity-75">
                       {dataComAno(diaDoMomento(atividade.atualizado_em ?? atividade.created_at))}
                     </td>
                     <td className="py-4 pr-8">

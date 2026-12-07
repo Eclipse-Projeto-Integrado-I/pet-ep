@@ -177,7 +177,7 @@ export default function FormularioLancamento({ membros, atividades, hoje, modoIn
           <div className="order-2 flex flex-col gap-4 lg:order-1">
             <div className="flex items-center gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="text-[17px] font-bold lg:text-[24px]">Selecione os PETianos</p>
+                <p className="text-[17px] font-bold lg:text-[20px] 3xl:text-[24px]">Selecione os PETianos</p>
                 <p className="hidden text-[16px] font-medium opacity-70 lg:block">
                   A mesma atividade e pontuação serão aplicadas a todos.
                 </p>
