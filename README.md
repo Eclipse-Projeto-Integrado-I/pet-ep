@@ -89,17 +89,17 @@ Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
 | RF11 | Lançar Pontuação em Lote | Permitir que o coordenador registre pontuação para múltiplos membros simultaneamente, para atividades realizadas em grupo. | Média | RF10 |Concluído |
 | RF12 | Consultar Extrato de Pontos | Permitir que o membro visualize seu histórico individual de pontuação, detalhado por data, tipo de atividade e pontos ganhos. | Alta | RF01, RF10 | Concluído |
 | RF13 | Exibir Painel de Líderes | Exibir, em tempo real, o ranking dos membros ordenado por pontuação semestral decrescente, atualizando automaticamente a cada novo lançamento. | Alta | RF10 | Concluído |
-| RF14 | Filtrar Painel de Líderes | Permitir que o usuário filtre o Painel de Líderes por período específico (mês atual, semestre corrente ou semestres anteriores). | Média | RF13 | Não iniciado |
-| RF15 | Cadastrar Meta de Conquista | Permitir que o coordenador defina metas de pontuação associadas a conquistas/badges digitais. | Média | RF06 | Não iniciado |
-| RF16 | Atribuir Badge Automaticamente | Atribuir automaticamente uma medalha/badge digital ao membro assim que ele atingir a meta de pontos configurada. | Média | RF10, RF15 | Não iniciado |
-| RF17 | Enviar Notificação de Pontuação | Enviar automaticamente uma notificação por e-mail ao membro sempre que novos pontos forem creditados em seu extrato. | Baixa | RF10 | Não iniciado |
-| RF18 | Solicitar Ajuste de Pontos | Permitir que o membro abra uma solicitação de revisão caso identifique uma divergência em seu extrato, dentro do prazo de 10 dias corridos após a publicação do lançamento. | Média | RF12 | Não iniciado |
-| RF19 | Visualizar Solicitações de Ajuste | Permitir que o coordenador visualize a lista de solicitações de ajuste de pontos enviadas pelos membros, com seus respectivos status. | Média | RF18 | Não iniciado |
-| RF20 | Aprovar Solicitação de Ajuste | Permitir que o coordenador aprove uma solicitação de ajuste, atualizando automaticamente a pontuação do membro conforme o pedido. | Média | RF18 | Não iniciado |
-| RF21 | Rejeitar Solicitação de Ajuste | Permitir que o coordenador rejeite uma solicitação de ajuste, mantendo a pontuação original e informando o motivo ao membro. | Média | RF18 | Não iniciado |
+| RF14 | Filtrar Painel de Líderes | Permitir que o usuário filtre o Painel de Líderes por período específico (mês atual, semestre corrente ou semestres anteriores). | Média | RF13 | Concluído |
+| RF15 | Cadastrar Meta de Conquista | Permitir que o coordenador defina metas de pontuação associadas a conquistas/badges digitais. | Média | RF06 | Concluído |
+| RF16 | Atribuir Badge Automaticamente | Atribuir automaticamente uma medalha/badge digital ao membro assim que ele atingir a meta de pontos configurada. | Média | RF10, RF15 | Concluído |
+| RF17 | Enviar Notificação de Pontuação | Enviar automaticamente uma notificação dentro do sistema ao membro sempre que novos pontos forem creditados em seu extrato. | Baixa | RF10 | Concluído |
+| RF18 | Solicitar Ajuste de Pontos | Permitir que o membro abra uma solicitação de revisão caso identifique uma divergência em seu extrato, dentro do prazo de 10 dias corridos após a publicação do lançamento. | Média | RF12 | Concluído |
+| RF19 | Visualizar Solicitações de Ajuste | Permitir que o coordenador visualize a lista de solicitações de ajuste de pontos enviadas pelos membros, com seus respectivos status. | Média | RF18 | Concluído |
+| RF20 | Aprovar Solicitação de Ajuste | Permitir que o coordenador aprove uma solicitação de ajuste, atualizando automaticamente a pontuação do membro conforme o pedido. | Média | RF18 | Concluído |
+| RF21 | Rejeitar Solicitação de Ajuste | Permitir que o coordenador rejeite uma solicitação de ajuste, mantendo a pontuação original e informando o motivo ao membro. | Média | RF18 | Concluído |
 | RF22 | Configurar Semestre Letivo | Permitir que o coordenador defina as datas de início e término do semestre letivo, incluindo a configuração do zeramento automático do ranking. | Alta | Nenhum | Concluído |
 | RF23 | Editar Lançamento de Pontuação | Permitir que o coordenador corrija um lançamento de pontuação realizado com erro de digitação. | Alta | RF10 | Concluído |
 | RF24 | Excluir Lançamento de Pontuação | Permitir que o coordenador exclua um lançamento de pontuação realizado indevidamente. | Alta | RF10 |Concluído |
-| RF25 | Exibir Pódio do Semestre | Exibir uma interface em destaque com os três primeiros colocados (1º, 2º e 3º lugares) ao final do período letivo, oficializando os vencedores do semestre. | Alta | RF13, RF22 | Não iniciado |
+| RF25 | Exibir Pódio do Semestre | Exibir uma interface em destaque com os três primeiros colocados (1º, 2º e 3º lugares) ao final do período letivo, oficializando os vencedores do semestre. | Alta | RF13, RF22 | Concluído |
 
 </details>
